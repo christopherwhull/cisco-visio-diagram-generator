@@ -436,7 +436,9 @@ try {
             $connIdx++
 
             $connector.CellsU('BeginX').GlueTo($fromShape.CellsU('PinX'))
+            $connector.CellsU('BeginY').GlueTo($fromShape.CellsU('PinY'))
             $connector.CellsU('EndX').GlueTo($toShape.CellsU('PinX'))
+            $connector.CellsU('EndY').GlueTo($toShape.CellsU('PinY'))
 
             $fromSideVal = if ($conn.PSObject.Properties['fromSide']) { $conn.fromSide } else { '' }
             if ($fromSideVal -eq 'left') {
