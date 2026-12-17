@@ -22,7 +22,8 @@ param(
     [Parameter(Mandatory)][string]$SpecPath,
     [Parameter(Mandatory)][string]$OutputPath,
     [string]$PreviewPath,
-    [switch]$Force
+    [switch]$Force,
+    [switch]$ListMasters   # dump all master names from every loaded stencil then exit
 )
 
 Set-StrictMode -Version 2.0
@@ -63,11 +64,24 @@ $pageSpecs   = if ($isMultiPage) { [array]$spec.pages } else { @($spec) }
 $topSite     = if ($spec.PSObject.Properties['site']) { $spec.site } else { $null }
 $topProject = if ($spec.PSObject.Properties['project']) { $spec.project } else { $null }
 
-# Stencil
-$stencilFile = "C:\Program Files\Microsoft Office\root\Office16\Visio Content\1033\CISCONETWORKSHAPES_M.VSSX"
-if (-not (Test-Path $stencilFile)) {
-    $stencilFile = "$env:USERPROFILE\Documents\My Shapes\Cisco\CISCONETWORKSHAPES_M.VSSX"
-    if (-not (Test-Path $stencilFile)) { throw "Cisco stencil not found." }
+# Built-in Cisco stencil — resolved at startup
+$builtInStencil = "C:\Program Files\Microsoft Office\root\Office16\Visio Content\1033\CISCONETWORKSHAPES_M.VSSX"
+if (-not (Test-Path $builtInStencil)) {
+    $builtInStencil = "$env:USERPROFILE\Documents\My Shapes\Cisco\CISCONETWORKSHAPES_M.VSSX"
+    if (-not (Test-Path $builtInStencil)) { throw "Cisco stencil not found." }
+}
+
+# Extra stencils from spec.stencils[] (resolved at runtime after spec load)
+$extraStencilPaths = @()
+if ($spec.PSObject.Properties['stencils']) {
+    foreach ($p in $spec.stencils) {
+        $expanded = [System.Environment]::ExpandEnvironmentVariables($p)
+        if (Test-Path $expanded) {
+            $extraStencilPaths += $expanded
+        } else {
+            Write-Warning "Stencil not found (skipped): $p"
+        }
+    }
 }
 
 function To-VisBgr([string]$hex) {
@@ -166,9 +180,37 @@ try {
 }
 
 try {
-    Write-Host "Loading stencil..."
-    $stencil = $visio.Documents.OpenEx($stencilFile, 64)
-    Write-Host "  $($stencil.Masters.Count) masters loaded."
+    # Open built-in stencil first, then any extras from spec.stencils[]
+    $allStencils = @()
+    Write-Host "Loading stencils..."
+    foreach ($sf in (@($builtInStencil) + $extraStencilPaths)) {
+        $st = $visio.Documents.OpenEx($sf, 64)
+        $allStencils += $st
+        Write-Host "  $([System.IO.Path]::GetFileName($sf)): $($st.Masters.Count) masters"
+    }
+
+    # Build a flat name→master lookup across all stencils (first match wins)
+    $masterIndex = @{}
+    foreach ($st in $allStencils) {
+        foreach ($m in $st.Masters) {
+            $key = $m.Name.ToLower()
+            if (-not $masterIndex.ContainsKey($key)) { $masterIndex[$key] = $m }
+        }
+    }
+    Write-Host "  $($masterIndex.Count) unique masters across $($allStencils.Count) stencil(s)."
+
+    function Find-Master([string]$name) {
+        $k = $name.ToLower()
+        if ($masterIndex.ContainsKey($k)) { return $masterIndex[$k] }
+        return $null
+    }
+
+    # -ListMasters: dump all names sorted and exit
+    if ($ListMasters) {
+        $masterIndex.Keys | Sort-Object | ForEach-Object { Write-Host $_ }
+        foreach ($st in $allStencils) { try { $st.Close() } catch {} }
+        exit 0
+    }
 
     $doc = $visio.Documents.Add('')
     $firstVPage      = $true
@@ -277,8 +319,7 @@ try {
         $shapeMap = @{}
 
         foreach ($node in $ps.nodes) {
-            $master = $null
-            try { $master = $stencil.Masters.ItemU($node.master) } catch {}
+            $master = Find-Master $node.master
 
             if ($master) {
                 $cx    = $node.x + ($node.width  / 2)
@@ -645,6 +686,7 @@ try {
 
 } finally {
     if ($doc -ne $null)   { try { $doc.Close() } catch {} }
+    if ($allStencils)     { foreach ($st in $allStencils) { try { $st.Close() } catch {} } }
     if ($ownProc -and $visio -ne $null) { try { $visio.Quit() } catch {} }
     if ($visio -ne $null) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($visio) | Out-Null }
     [GC]::Collect()
