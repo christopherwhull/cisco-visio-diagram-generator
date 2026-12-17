@@ -167,14 +167,18 @@ $doc     = $null
 $ownProc = $false
 
 Write-Host "Connecting to Visio..."
+# Always kill hung Visio processes and wipe the recovery folder before starting
+Get-Process -Name "VISIO" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 1
+Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Visio" -ErrorAction SilentlyContinue |
+    Remove-Item -Force -Recurse -ErrorAction SilentlyContinue
+Write-Host "  Recovery folder cleared."
+
 try {
     $visio = [System.Runtime.InteropServices.Marshal]::GetActiveObject("Visio.Application")
     Write-Host "  Attached to running Visio."
 } catch {
     Write-Host "  Launching Visio..."
-    # Clear all autorecover files from C:\Users\<user>\AppData\Local\Microsoft\Visio
-    Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Visio" -ErrorAction SilentlyContinue |
-        Remove-Item -Force -Recurse -ErrorAction SilentlyContinue
     Start-Process -FilePath "VISIO.EXE"
     $visio = $null
     $waited = 0
