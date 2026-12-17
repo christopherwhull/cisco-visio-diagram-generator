@@ -176,10 +176,63 @@ The included `samples/Company-Network-Branch-Offices.json` builds a 4-tab diagra
 | HOU-01 | Houston branch — single WAN, same downstream topology |
 | ACCESS-01 | Campus access layer — Tabloid 17×11", dual internet → dual router → dual distro → 10 access switches → 30 APs (3 per switch), PoE totals |
 
+## Stencils & shape names
+
+The script loads the built-in Cisco stencil (`CISCONETWORKSHAPES_M.VSSX`) automatically. Add extra stencil files via `spec.stencils[]` — any `.vssx` or `.vss` file Visio can open.
+
+**Available stencils** (extract ZIPs from [cisco.com/c/en/us/about/brand-center/network-topology-icons.html](https://www.cisco.com/c/en/us/about/brand-center/network-topology-icons.html) into `%USERPROFILE%\Documents\My Shapes\Cisco\`):
+
+| File | Masters | Description |
+|------|---------|-------------|
+| `CISCONETWORKSHAPES_M.vssx` | 289 | Built-in with Visio — loaded automatically |
+| `doc.vss` | 89 | Grey / black-and-white topology icons |
+| `PPT.vss` | 36 | Colour PPT set (access point, router, gateway …) |
+| `Telepresence.vss` | 15 | TelePresence endpoints, codecs, servers |
+| `3015.vss` | 11 | PMS colour set — mostly duplicates built-in |
+
+**440 unique master names** across all five stencils are catalogued in [`references/master-index.json`](references/master-index.json).
+
+### Discover shape names
+
+```powershell
+# List every master name and its source stencil — no diagram is drawn
+.\scripts\New-CiscoVisioDiagram.ps1 `
+    -SpecPath "samples\Company-Network-Branch-Offices.json" `
+    -OutputPath "out\diag.vsdx" `
+    -ListMasters
+```
+
+Output is tab-separated (`MasterName <TAB> Stencil`), so pipe to a file for easy searching:
+
+```powershell
+.\scripts\New-CiscoVisioDiagram.ps1 ... -ListMasters | Out-File masters.tsv
+```
+
+### Use a shape from an extra stencil
+
+```json
+{
+  "stencils": [
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\doc.vss",
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\PPT.vss"
+  ],
+  "pages": [ ... ]
+}
+```
+
+Then reference the master name exactly as listed (lowercase):
+
+```json
+{ "id": "ap1", "master": "access point", "label": "AP-01", ... }
+```
+
+Master names are matched case-insensitively. The built-in stencil is searched first; extra stencils fill in anything not already covered.
+
 ## References
 
 - `references/spec-schema.md` — full JSON spec field reference
-- `references/stencil-map.md` — all 292 Cisco master shape names
+- `references/master-index.json` — all 440 master names catalogued by stencil
+- `references/stencil-map.md` — common master name quick-reference
 - `references/color-guide.md` — color conventions
 - `references/diagram-types.md` — layout patterns by diagram type
 

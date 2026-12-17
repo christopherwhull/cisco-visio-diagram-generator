@@ -115,6 +115,7 @@
     <a href="#quickstart">Quick Start</a>
     <a href="#schema">Schema</a>
     <a href="#layout">Layout &amp; Style</a>
+    <a href="#stencils">Stencils</a>
     <a href="#linktypes">Link Types</a>
     <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator">GitHub</a>
   </div>
@@ -415,6 +416,40 @@ cd cisco-visio-diagram-generator</code></pre>
     "legend": { "yFromTop": 1.80 }
   }
 }</code></pre>
+</section>
+
+<section id="stencils">
+  <h2>Stencils &amp; shape names</h2>
+  <p>The built-in Cisco stencil (<code>CISCONETWORKSHAPES_M.VSSX</code>) is loaded automatically from your Visio installation. Add extra stencil files via <code>spec.stencils[]</code> to access grey icons, TelePresence shapes, and more.</p>
+
+  <h3>Available stencils</h3>
+  <table>
+    <tr><th>File</th><th>Masters</th><th>Description</th><th>Source</th></tr>
+    <tr><td><code>CISCONETWORKSHAPES_M.vssx</code></td><td>289</td><td>Built-in with Visio — loaded automatically, no extra config needed</td><td>Ships with Visio</td></tr>
+    <tr><td><code>doc.vss</code></td><td>89</td><td>Grey / black-and-white topology icons</td><td rowspan="4"><a href="https://www.cisco.com/c/en/us/about/brand-center/network-topology-icons.html" target="_blank" rel="noopener">cisco.com network topology icons</a></td></tr>
+    <tr><td><code>PPT.vss</code></td><td>36</td><td>Colour PPT set — <code>access point</code>, <code>router</code>, <code>gateway</code> …</td></tr>
+    <tr><td><code>Telepresence.vss</code></td><td>15</td><td>TelePresence endpoints, codecs, servers</td></tr>
+    <tr><td><code>3015.vss</code></td><td>11</td><td>PMS colour set — mostly duplicates the built-in</td></tr>
+  </table>
+  <p>Extract downloaded ZIPs into <code>%USERPROFILE%\Documents\My Shapes\Cisco\</code>. All 440 unique master names are catalogued in <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/references/master-index.json" target="_blank" rel="noopener"><code>references/master-index.json</code></a>.</p>
+
+  <h3>Using extra stencils</h3>
+  <pre><code>{
+  "stencils": [
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\doc.vss",
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\PPT.vss"
+  ],
+  "pages": [ ... ]
+}</code></pre>
+  <p>Master names are matched case-insensitively. The built-in stencil is searched first; extra stencils fill in anything not already covered. If a name isn't found in any stencil the node falls back to a colored rectangle.</p>
+
+  <h3>Discover available shape names</h3>
+  <pre><code># Print every master name + source stencil — no diagram is drawn
+.\scripts\New-CiscoVisioDiagram.ps1 `
+    -SpecPath "samples\Company-Network-Branch-Offices.json" `
+    -OutputPath "out\diag.vsdx" `
+    -ListMasters | Out-File masters.tsv</code></pre>
+  <p>Output is tab-separated: <code>MasterName &lt;TAB&gt; Stencil</code>. Use the exact name (case-insensitive) as the <code>master</code> field on a node.</p>
 </section>
 
 <section id="linktypes">
