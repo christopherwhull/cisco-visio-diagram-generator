@@ -1,4 +1,4 @@
----
+co---
 name: cisco-visio
 description: >
   Generates Cisco-centric Visio diagrams (.vsdx) using Visio COM automation and the user's
@@ -61,6 +61,7 @@ Create a spec file following the format in `references/spec-schema.md`.
 - `tier` — `core`, `distribution`, `access`, `wan`, `dmz`, `datacenter`, `management`
 - `poeW` — PoE watts drawn; non-zero values are summed and shown beside each upstream switch
 - `fontSize` — label font size in pt (default 7)
+- `labelInside` — `true` to center the label inside the shape boundary (use on Cloud/Internet shapes)
 
 **Key fields per connector:**
 - `from`, `to` — node IDs to connect

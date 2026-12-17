@@ -151,7 +151,7 @@
   </div>
   <div id="tab-campus" class="tab-panel">
     <img src="preview-campus.png" alt="Campus Access Layer Topology">
-    <div class="preview-caption">Campus Access Layer &mdash; ACCESS-01 &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; Dual Internet &rarr; Dual Router (redundancy + diagonal cross-connects) &rarr; Dual Distro &rarr; 10 Access Switches &rarr; 30 APs (3 per switch) &nbsp;|&nbsp; PoE totals per switch</div>
+    <div class="preview-caption">Campus Access Layer &mdash; ACCESS-01 &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; Dual Internet &rarr; ASA HA Firewall Pair &rarr; Dual Router &rarr; Dual Distro &rarr; 10 Access Switches &rarr; 30 APs (3 per switch) &nbsp;|&nbsp; Port labels on every link &nbsp;|&nbsp; PoE totals per switch</div>
   </div>
 </div>
 <script>
@@ -200,6 +200,11 @@ function showTab(id, btn) {
       <div class="icon">&#128210;</div>
       <h3>Print setup JSON-driven</h3>
       <p>Defaults to Tabloid landscape fit-1&times;1. Override paper size, orientation, and scale per page via <code>diagram.printSetup</code>.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#9729;</div>
+      <h3>Label inside shape</h3>
+      <p>Add <code>"labelInside": true</code> to any node to center its text block inside the shape — perfect for Cloud and Internet icons.</p>
     </div>
     <div class="feat">
       <div class="icon">&#127775;</div>
@@ -318,6 +323,7 @@ cd cisco-visio-diagram-generator</code></pre>
     <tr><td><code>tier</code></td><td>string</td><td>Background tint: <code>wan</code> · <code>dmz</code> · <code>core</code> · <code>distribution</code> · <code>access</code> · <code>datacenter</code> · <code>management</code></td></tr>
     <tr><td><code>fontSize</code></td><td>number</td><td>Label font size in pt (default 7)</td></tr>
     <tr><td><code>poeW</code></td><td>number</td><td>PoE draw in watts. Non-zero value appended to label; summed beside each upstream switch</td></tr>
+    <tr><td><code>labelInside</code></td><td>boolean</td><td>When <code>true</code>, centers the text block inside the shape boundary — ideal for Cloud and Internet shapes whose default label appears below the icon</td></tr>
     <tr><td><code>row</code></td><td>string/number</td><td>Auto-layout row group: nodes with the same <code>row</code> value and no <code>x</code> are spaced evenly across the page</td></tr>
   </table>
 

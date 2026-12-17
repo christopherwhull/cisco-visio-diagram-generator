@@ -98,6 +98,19 @@ The output filename is auto-timestamped. If the spec has a `site.name`, that bec
 }
 ```
 
+### Node fields
+| Field | Description |
+|---|---|
+| `id` | Unique identifier (letters, numbers, hyphens) |
+| `master` | Stencil master name — case-insensitive; see `references/master-index.json` |
+| `label` | Shape label — use `\n` for multi-line |
+| `x`, `y` | Position in inches from top-left of page |
+| `width`, `height` | Shape size in inches |
+| `tier` | Controls fallback rectangle color (see tiers below) |
+| `fontSize` | Label font size in pt (default 7) |
+| `poeW` | PoE watts drawn — summed and shown beside upstream switch |
+| `labelInside` | `true` to center the label text block inside the shape boundary (useful for Cloud, Internet shapes) |
+
 ### Node tiers (control background color)
 `wan` · `dmz` · `core` · `distribution` · `access` · `datacenter` · `management`
 
@@ -174,7 +187,7 @@ The included `samples/Company-Network-Branch-Offices.json` builds a 4-tab diagra
 | AUS-01 | Austin branch — dual WAN HA (ISR4331 pair), SDN-FW, C9300, access switch, WLC, 3 APs |
 | DAL-01 | Dallas branch — single WAN, same downstream topology |
 | HOU-01 | Houston branch — single WAN, same downstream topology |
-| ACCESS-01 | Campus access layer — Tabloid 17×11", dual internet → dual router → dual distro → 10 access switches → 30 APs (3 per switch), PoE totals |
+| ACCESS-01 | Campus access layer — Tabloid 17×11", dual internet → ASA HA firewall pair → dual router → dual distro → 10 access switches → 30 APs (3 per switch), PoE totals, port labels on every link |
 
 ## Stencils & shape names
 
