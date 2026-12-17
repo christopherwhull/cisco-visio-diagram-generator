@@ -29,10 +29,10 @@
         "emergency": "(512) 555-0100"
       },
       "nodes": [
-        { "id": "internet",  "master": "Cloud",            "label": "Internet\n(Primary)",   "x": 0.35, "y": 0.65, "width": 0.44, "height": 0.27, "tier": "wan",    "fontSize": 6, "labelInside": true },
+        { "id": "internet",  "master": "Cloud",            "label": "Internet\n(Primary)",   "x": 0.35, "y": 0.65, "width": 0.44, "height": 0.27, "tier": "wan",    "fontSize": 6 },
         { "id": "isr",       "master": "Router",           "label": "ISR4331-1\n10.1.0.1",  "x": 1.55, "y": 0.65, "width": 0.35, "height": 0.27, "tier": "wan",    "fontSize": 6 },
         { "id": "isr2",      "master": "Router",           "label": "ISR4331-2\n10.1.0.5",  "x": 3.90, "y": 0.65, "width": 0.35, "height": 0.27, "tier": "wan",    "fontSize": 6 },
-        { "id": "internet2", "master": "Cloud",            "label": "Internet\n(Backup)",   "x": 5.15, "y": 0.65, "width": 0.44, "height": 0.27, "tier": "wan",    "fontSize": 6, "labelInside": true },
+        { "id": "internet2", "master": "Cloud",            "label": "Internet\n(Backup)",   "x": 5.15, "y": 0.65, "width": 0.44, "height": 0.27, "tier": "wan",    "fontSize": 6 },
         { "id": "sdn-fw",    "master": "ASA 5500",         "label": "SDN-FW\n10.1.1.1",    "x": 2.95, "y": 1.65, "width": 0.35, "height": 0.27, "tier": "dmz",    "fontSize": 6 },
         { "id": "core-sw",   "master": "Layer 3 switch",   "label": "C9300-48P\n10.1.40.1","x": 2.95, "y": 2.65, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
         { "id": "access-sw", "master": "Workgroup switch", "label": "C9200-24P\n10.1.40.10","x": 1.20, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "access", "fontSize": 6 },
@@ -91,7 +91,7 @@
         "emergency": "(214) 555-0200"
       },
       "nodes": [
-        { "id": "internet",  "master": "Cloud",            "label": "Internet",              "x": 0.50, "y": 0.65, "width": 0.44, "height": 0.27, "tier": "wan",    "fontSize": 6, "labelInside": true },
+        { "id": "internet",  "master": "Cloud",            "label": "Internet",              "x": 0.50, "y": 0.65, "width": 0.44, "height": 0.27, "tier": "wan",    "fontSize": 6 },
         { "id": "isr",       "master": "Router",           "label": "ISR4331\n10.2.0.1",    "x": 2.95, "y": 0.65, "width": 0.35, "height": 0.27, "tier": "wan",    "fontSize": 6 },
         { "id": "sdn-fw",    "master": "ASA 5500",         "label": "SDN-FW\n10.2.1.1",     "x": 2.95, "y": 1.65, "width": 0.35, "height": 0.27, "tier": "dmz",    "fontSize": 6 },
         { "id": "core-sw",   "master": "Layer 3 switch",   "label": "C9300-48P\n10.2.40.1", "x": 2.95, "y": 2.65, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
@@ -149,7 +149,7 @@
         "emergency": "(713) 555-0300"
       },
       "nodes": [
-        { "id": "internet",  "master": "Cloud",            "label": "Internet",              "x": 0.50, "y": 0.65, "width": 0.44, "height": 0.27, "tier": "wan",    "fontSize": 6, "labelInside": true },
+        { "id": "internet",  "master": "Cloud",            "label": "Internet",              "x": 0.50, "y": 0.65, "width": 0.44, "height": 0.27, "tier": "wan",    "fontSize": 6 },
         { "id": "isr",       "master": "Router",           "label": "ISR4331\n10.3.0.1",    "x": 2.95, "y": 0.65, "width": 0.35, "height": 0.27, "tier": "wan",    "fontSize": 6 },
         { "id": "sdn-fw",    "master": "ASA 5500",         "label": "SDN-FW\n10.3.1.1",     "x": 2.95, "y": 1.65, "width": 0.35, "height": 0.27, "tier": "dmz",    "fontSize": 6 },
         { "id": "core-sw",   "master": "Layer 3 switch",   "label": "C9300-48P\n10.3.40.1", "x": 2.95, "y": 2.65, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
@@ -201,8 +201,8 @@
         "legendYTop": 1.80
       },
       "nodes": [
-        { "id": "inet1",  "master": "Cloud",           "label": "Internet 1\n(Primary)", "x": 4.5,  "y": 0.4,  "width": 1.25, "height": 0.75, "tier": "wan", "labelInside": true },
-        { "id": "inet2",  "master": "Cloud",           "label": "Internet 2\n(Backup)",  "x": 10.25,"y": 0.4,  "width": 1.25, "height": 0.75, "tier": "wan", "labelInside": true },
+        { "id": "inet1",  "master": "Cloud",           "label": "Internet 1\n(Primary)", "x": 4.5,  "y": 0.4,  "width": 1.25, "height": 0.75, "tier": "wan" },
+        { "id": "inet2",  "master": "Cloud",           "label": "Internet 2\n(Backup)",  "x": 10.25,"y": 0.4,  "width": 1.25, "height": 0.75, "tier": "wan" },
         { "id": "fw1",    "master": "ASA 5500",        "label": "ASA-FW01\n10.0.253.1", "x": 5.0,  "y": 1.5,  "width": 1.0,  "height": 0.75, "tier": "dmz" },
         { "id": "fw2",    "master": "ASA 5500",        "label": "ASA-FW02\n10.0.253.2", "x": 10.5, "y": 1.5,  "width": 1.0,  "height": 0.75, "tier": "dmz" },
         { "id": "rtr1",   "master": "Router",          "label": "RTR-01\n10.0.0.1",      "x": 5.0,  "y": 2.75, "width": 1.0,  "height": 0.75, "tier": "wan" },

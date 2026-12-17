@@ -358,10 +358,25 @@ try {
             }
             $shape.Text = $nodeLabel
 
-            $nodeFontSize = if ($node.PSObject.Properties['fontSize']) { $node.fontSize } else { 7 }
+            $nodeFontSize = if ($node.PSObject.Properties['fontSize']) { $node.fontSize } else { 9 }
             $shape.CellsU('Char.Size').FormulaU = "$nodeFontSize pt"
 
-            if ($node.PSObject.Properties['labelInside'] -and [bool]$node.labelInside) {
+            # Default: white label. Override with "labelColor": "#RRGGBB" or named color.
+            $rawColor = if ($node.PSObject.Properties['labelColor']) { $node.labelColor } else { '#FFFFFF' }
+            if ($rawColor -match '^#([0-9A-Fa-f]{6})$') {
+                $r = [Convert]::ToInt32($Matches[1].Substring(0,2),16)
+                $g = [Convert]::ToInt32($Matches[1].Substring(2,2),16)
+                $b = [Convert]::ToInt32($Matches[1].Substring(4,2),16)
+                $visioRgb = "RGB($r,$g,$b)"
+            } elseif ($rawColor -eq 'black') { $visioRgb = 'RGB(0,0,0)'
+            } elseif ($rawColor -eq 'auto')   { $visioRgb = $null
+            } else { $visioRgb = 'RGB(255,255,255)' }
+            if ($visioRgb) { $shape.CellsU('Char.Color').FormulaU = $visioRgb }
+
+            # Default: label sits on the device. Opt out with "labelInside": false.
+            $labelInside = $true
+            if ($node.PSObject.Properties['labelInside'] -and -not [bool]$node.labelInside) { $labelInside = $false }
+            if ($labelInside) {
                 $shape.CellsU('TxtPinX').FormulaU    = 'Width*0.5'
                 $shape.CellsU('TxtPinY').FormulaU    = 'Height*0.5'
                 $shape.CellsU('TxtLocPinX').FormulaU = 'TxtWidth*0.5'
@@ -369,6 +384,28 @@ try {
                 $shape.CellsU('TxtWidth').FormulaU   = 'Width*0.85'
                 $shape.CellsU('TxtHeight').FormulaU  = 'Height*0.85'
                 $shape.CellsU('VerticalAlign').FormulaU = '1'
+            }
+
+            # Write Shape Data (Prop rows) — fields from the node JSON
+            $nodeMeta = [ordered]@{
+                'NodeID'    = $node.id
+                'Master'    = if ($node.PSObject.Properties['master'])  { $node.master  } else { '' }
+                'Tier'      = if ($node.PSObject.Properties['tier'])    { $node.tier    } else { '' }
+                'Model'     = if ($node.PSObject.Properties['model'])   { $node.model   } else { '' }
+                'IPAddress' = if ($node.PSObject.Properties['ip'])      { $node.ip      } else { '' }
+                'PoeW'      = if ($node.PSObject.Properties['poeW'])    { "$($node.poeW)W" } else { '' }
+            }
+            foreach ($kv in $nodeMeta.GetEnumerator()) {
+                if ($kv.Value -ne '') {
+                    try {
+                        $shape.AddNamedRow(243, $kv.Key, 0) 2>$null | Out-Null
+                        $shape.CellsU("Prop.$($kv.Key)").FormulaU       = """$($kv.Value -replace '"',"'")"""
+                        $shape.CellsU("Prop.$($kv.Key).Label").FormulaU = """$($kv.Key)"""
+                    } catch [System.Runtime.InteropServices.COMException] {
+                        # Row may already exist — try updating in place
+                        try { $shape.CellsU("Prop.$($kv.Key)").FormulaU = """$($kv.Value -replace '"',"'")""" } catch {}
+                    } catch {}
+                }
             }
 
             $shapeMap[$node.id] = $shape
@@ -418,6 +455,29 @@ try {
             if ($connLabel) {
                 $connector.Text = $connLabel
                 $connector.CellsU('Char.Size').FormulaU = "$(Get-StVal 'connector' 'labelFontSize' 5) pt"
+            }
+
+            # Write Shape Data to connector
+            $connMeta = [ordered]@{
+                'LinkType' = $lt
+                'FromNode' = $conn.from
+                'ToNode'   = $conn.to
+                'APort'    = if ($conn.PSObject.Properties['aPort']) { $conn.aPort } else { '' }
+                'ZPort'    = if ($conn.PSObject.Properties['zPort']) { $conn.zPort } else { '' }
+                'AIP'      = if ($conn.PSObject.Properties['aIp'])   { $conn.aIp  } else { '' }
+                'ZIP'      = if ($conn.PSObject.Properties['zIp'])   { $conn.zIp  } else { '' }
+                'Label'    = if ($conn.PSObject.Properties['label']) { $conn.label } else { '' }
+            }
+            foreach ($kv in $connMeta.GetEnumerator()) {
+                if ($kv.Value -ne '') {
+                    try {
+                        $connector.AddNamedRow(243, $kv.Key, 0) 2>$null | Out-Null
+                        $connector.CellsU("Prop.$($kv.Key)").FormulaU       = """$($kv.Value -replace '"',"'")"""
+                        $connector.CellsU("Prop.$($kv.Key).Label").FormulaU = """$($kv.Key)"""
+                    } catch [System.Runtime.InteropServices.COMException] {
+                        try { $connector.CellsU("Prop.$($kv.Key)").FormulaU = """$($kv.Value -replace '"',"'")""" } catch {}
+                    } catch {}
+                }
             }
 
             Write-Host "    Connected: $($conn.from) -> $($conn.to)"
