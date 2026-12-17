@@ -13,3 +13,7 @@ samples/*.png
 # Windows
 Thumbs.db
 desktop.ini
+
+# Visio lock files and old scratch specs
+samples/~$*.~vsdx
+samples/branch-office-spec.json
