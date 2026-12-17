@@ -360,6 +360,17 @@ try {
 
             $nodeFontSize = if ($node.PSObject.Properties['fontSize']) { $node.fontSize } else { 7 }
             $shape.CellsU('Char.Size').FormulaU = "$nodeFontSize pt"
+
+            if ($node.PSObject.Properties['labelInside'] -and [bool]$node.labelInside) {
+                $shape.CellsU('TxtPinX').FormulaU    = 'Width*0.5'
+                $shape.CellsU('TxtPinY').FormulaU    = 'Height*0.5'
+                $shape.CellsU('TxtLocPinX').FormulaU = 'TxtWidth*0.5'
+                $shape.CellsU('TxtLocPinY').FormulaU = 'TxtHeight*0.5'
+                $shape.CellsU('TxtWidth').FormulaU   = 'Width*0.85'
+                $shape.CellsU('TxtHeight').FormulaU  = 'Height*0.85'
+                $shape.CellsU('VerticalAlign').FormulaU = '1'
+            }
+
             $shapeMap[$node.id] = $shape
             Write-Host "    Placed: $($node.id)"
         }
