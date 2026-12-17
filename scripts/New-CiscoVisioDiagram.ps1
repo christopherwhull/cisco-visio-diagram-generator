@@ -187,6 +187,16 @@ try {
     Write-Host "  Visio $($visio.Version) ready (waited ${waited}s)."
 }
 
+# Close any open/recovered documents so we start with a clean slate
+$visio.AlertResponse = 2  # auto-dismiss alerts (2 = No/Don't Save)
+$docsToClose = @()
+foreach ($d in $visio.Documents) { $docsToClose += $d }
+foreach ($d in $docsToClose) {
+    try { $d.Saved = $true; $d.Close() } catch {}
+}
+$visio.AlertResponse = 0  # restore normal alert handling
+Write-Host "  Closed $($docsToClose.Count) existing document(s)."
+
 try {
     # Open built-in stencil first, then any extras from spec.stencils[]
     $allStencils = @()
