@@ -28,6 +28,16 @@
   nav a { color: #ccc; text-decoration: none; font-size: 0.875rem; margin-left: 1.5rem; }
   nav a:hover { color: #fff; }
 
+  /* Prerequisites */
+  .req-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .req-card { background: var(--gray); border-radius: 8px; padding: 1.1rem 1.25rem; border-top: 3px solid var(--navy); }
+  .req-card .req-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 0.25rem; }
+  .req-card .req-val { font-size: 1.1rem; font-weight: 700; color: var(--dark); }
+  .req-card .req-note { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+  .path-list { list-style: none; margin: 0.5rem 0 1rem; }
+  .path-list li { font-family: "Cascadia Code","Fira Code",Consolas,monospace; font-size: 0.78rem; background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.4rem 0.75rem; margin-bottom: 0.4rem; word-break: break-all; }
+  .path-list li::before { content: "→ "; color: var(--navy); font-weight: 700; }
+
   /* Hero */
   .hero { background: linear-gradient(135deg, var(--dark) 0%, #0a1628 60%, #001850 100%); color: #fff; padding: 5rem 2rem 4rem; text-align: center; }
   .hero h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 1rem; }
@@ -101,6 +111,7 @@
 <nav>
   <div class="logo">&#9670; Cisco <span>Visio</span> Diagram Generator</div>
   <div>
+    <a href="#prerequisites">Prerequisites</a>
     <a href="#quickstart">Quick Start</a>
     <a href="#schema">Schema</a>
     <a href="#layout">Layout &amp; Style</a>
@@ -195,6 +206,53 @@ function showTab(id, btn) {
       <p>Includes a <code>SKILL.md</code> so Claude can generate or update diagrams conversationally — just describe the change.</p>
     </div>
   </div>
+</section>
+
+<section id="prerequisites">
+  <h2>Prerequisites</h2>
+
+  <div class="req-grid">
+    <div class="req-card">
+      <div class="req-label">PowerShell</div>
+      <div class="req-val">5.1 minimum</div>
+      <div class="req-note">Ships with Windows 10 &amp; 11. PowerShell 7 also works. Declared via <code>#Requires -Version 5.1</code>.</div>
+    </div>
+    <div class="req-card">
+      <div class="req-label">Microsoft Visio</div>
+      <div class="req-val">2016 (16.0) minimum</div>
+      <div class="req-note">Desktop app required — Standard or Professional. Click-to-Run (Microsoft 365) and MSI installs both work. Visio web-only does <strong>not</strong> expose COM automation.</div>
+    </div>
+    <div class="req-card">
+      <div class="req-label">Windows</div>
+      <div class="req-val">10 / Server 2016+</div>
+      <div class="req-note">COM automation is Windows-only. macOS and Linux are not supported.</div>
+    </div>
+  </div>
+
+  <h3>Cisco stencil — <code>CISCONETWORKSHAPES_M.VSSX</code></h3>
+  <p>The script checks these two paths in order. The first one that exists is used.</p>
+  <ul class="path-list">
+    <li>C:\Program Files\Microsoft Office\root\Office16\Visio Content\1033\CISCONETWORKSHAPES_M.VSSX</li>
+    <li>%USERPROFILE%\Documents\My Shapes\Cisco\CISCONETWORKSHAPES_M.VSSX</li>
+  </ul>
+  <p>The first path is populated automatically by a Click-to-Run / Microsoft 365 Visio install. For a standalone or older install, create the <code>Cisco\</code> subfolder under <code>My Shapes</code> and place the file there. The stencil is a free download from <a href="https://www.cisco.com/c/en/us/products/visio-stencil-listing.html" target="_blank" rel="noopener">cisco.com</a>.</p>
+
+  <h3>Directory layout</h3>
+  <pre><code>cisco-visio-diagram-generator\
+├── scripts\
+│   └── New-CiscoVisioDiagram.ps1       &lt;-- generator script
+├── samples\
+│   └── Company-Network-Branch-Offices.json  &lt;-- sample spec
+└── output\                               &lt;-- writable folder for .vsdx and .png output</code></pre>
+  <p>The <code>output\</code> folder must exist before running. It can be anywhere — the path is passed as the <code>-OutputPath</code> argument.</p>
+
+  <h3>Quick install check</h3>
+  <pre><code># PowerShell version (must be 5.1+)
+$PSVersionTable.PSVersion
+
+# Stencil present — one of these must return True
+Test-Path "C:\Program Files\Microsoft Office\root\Office16\Visio Content\1033\CISCONETWORKSHAPES_M.VSSX"
+Test-Path "$env:USERPROFILE\Documents\My Shapes\Cisco\CISCONETWORKSHAPES_M.VSSX"</code></pre>
 </section>
 
 <section id="quickstart">

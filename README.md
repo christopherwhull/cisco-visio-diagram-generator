@@ -18,10 +18,48 @@ A PowerShell script that generates multi-page Cisco network topology diagrams (`
 
 ## Requirements
 
-- Windows with Microsoft Visio (desktop, Click-to-Run) installed
-- Cisco Network Shapes stencil (`CISCONETWORKSHAPES_M.VSSX`)
-  - Installed with Visio, or place in `~/Documents/My Shapes/Cisco/`
-- PowerShell 5.1+
+| Component | Minimum | Notes |
+|-----------|---------|-------|
+| **PowerShell** | 5.1 | Declared via `#Requires -Version 5.1`. Ships with Windows 10/11. PowerShell 7 also works. |
+| **Microsoft Visio** | 2016 (16.0) | Desktop app required — Standard or Professional. Visio web-only does not expose COM automation. Click-to-Run (Microsoft 365) and MSI installs both work. |
+| **Windows** | 10 / Server 2016 | COM automation is Windows-only. |
+
+### Cisco stencil — `CISCONETWORKSHAPES_M.VSSX`
+
+The script checks two paths in order:
+
+```
+C:\Program Files\Microsoft Office\root\Office16\Visio Content\1033\CISCONETWORKSHAPES_M.VSSX
+%USERPROFILE%\Documents\My Shapes\Cisco\CISCONETWORKSHAPES_M.VSSX
+```
+
+The first path is populated automatically by a Click-to-Run / Microsoft 365 Visio install.  
+If you have a standalone or older install, create the `Cisco\` subfolder under `My Shapes` and copy the file there.  
+The stencil is a free download from [cisco.com](https://www.cisco.com/c/en/us/products/visio-stencil-listing.html).
+
+### Quick install check
+
+```powershell
+# PowerShell version (must be 5.1+)
+$PSVersionTable.PSVersion
+
+# Stencil present — one of these must return True
+Test-Path "C:\Program Files\Microsoft Office\root\Office16\Visio Content\1033\CISCONETWORKSHAPES_M.VSSX"
+Test-Path "$env:USERPROFILE\Documents\My Shapes\Cisco\CISCONETWORKSHAPES_M.VSSX"
+```
+
+### Directory layout
+
+```
+cisco-visio-diagram-generator\
+├── scripts\
+│   └── New-CiscoVisioDiagram.ps1   ← generator script
+├── samples\
+│   └── Company-Network-Branch-Offices.json  ← sample spec
+└── output\                          ← writable folder for .vsdx and .png output
+```
+
+The `output\` folder must exist before running. It can be anywhere — the path is passed on the command line.
 
 ## Usage
 
