@@ -409,13 +409,23 @@ try {
             }
 
             # Write Shape Data (Prop rows) — fields from the node JSON
+            $labelLines = ($nodeLabel -split "`n")
+            $nodeHostname  = $labelLines[0]
+            $nodeIPAddress = if ($node.PSObject.Properties['ip']) { $node.ip }
+                             elseif ($labelLines.Count -gt 1)     { $labelLines[1] }
+                             else { '' }
             $nodeMeta = [ordered]@{
                 'NodeID'    = $node.id
+                'Hostname'  = $nodeHostname
+                'IPAddress' = $nodeIPAddress
                 'Master'    = if ($node.PSObject.Properties['master'])  { $node.master  } else { '' }
                 'Tier'      = if ($node.PSObject.Properties['tier'])    { $node.tier    } else { '' }
                 'Model'     = if ($node.PSObject.Properties['model'])   { $node.model   } else { '' }
-                'IPAddress' = if ($node.PSObject.Properties['ip'])      { $node.ip      } else { '' }
                 'PoeW'      = if ($node.PSObject.Properties['poeW'])    { "$($node.poeW)W" } else { '' }
+                'PosX'      = "$($node.x) in"
+                'PosY'      = "$($node.y) in"
+                'Width'     = "$($node.width) in"
+                'Height'    = "$($node.height) in"
             }
             foreach ($kv in $nodeMeta.GetEnumerator()) {
                 if ($kv.Value -ne '') {
@@ -487,14 +497,15 @@ try {
 
             # Write Shape Data to connector
             $connMeta = [ordered]@{
-                'LinkType' = $lt
-                'FromNode' = $conn.from
-                'ToNode'   = $conn.to
-                'APort'    = if ($conn.PSObject.Properties['aPort']) { $conn.aPort } else { '' }
-                'ZPort'    = if ($conn.PSObject.Properties['zPort']) { $conn.zPort } else { '' }
-                'AIP'      = if ($conn.PSObject.Properties['aIp'])   { $conn.aIp  } else { '' }
-                'ZIP'      = if ($conn.PSObject.Properties['zIp'])   { $conn.zIp  } else { '' }
-                'Label'    = if ($conn.PSObject.Properties['label']) { $conn.label } else { '' }
+                'LinkType'  = $lt
+                'FromNode'  = $conn.from
+                'ToNode'    = $conn.to
+                'APort'     = if ($conn.PSObject.Properties['aPort'])  { $conn.aPort  } else { '' }
+                'ZPort'     = if ($conn.PSObject.Properties['zPort'])  { $conn.zPort  } else { '' }
+                'AIP'       = if ($conn.PSObject.Properties['aIp'])    { $conn.aIp    } else { '' }
+                'ZIP'       = if ($conn.PSObject.Properties['zIp'])    { $conn.zIp    } else { '' }
+                'VLAN'      = if ($conn.PSObject.Properties['vlan'])   { "$($conn.vlan)" } else { '' }
+                'Label'     = if ($connLabel) { $connLabel } elseif ($conn.PSObject.Properties['label']) { $conn.label } else { '' }
             }
             foreach ($kv in $connMeta.GetEnumerator()) {
                 if ($kv.Value -ne '') {
