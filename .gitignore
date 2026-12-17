@@ -1,0 +1,10 @@
+# Generated Visio output files
+samples/*.vsdx
+samples/*.png
+
+# Keep docs screenshots
+!docs/*.png
+
+# Windows
+Thumbs.db
+desktop.ini

@@ -1,0 +1,264 @@
+﻿{
+  "site": {
+    "name": "Company Network - Branch Offices",
+    "code": "TX-REGION",
+    "noc": "noc@company.com",
+    "emergency": "(800) 555-0911"
+  },
+  "project": {
+    "name": "TX Branch Network Refresh",
+    "start": "2026-01-15",
+    "end": "2026-06-30",
+    "funded": "2025-12-01",
+    "clientAcceptance": "2026-07-15",
+    "designAcceptedBy": "John Smith, Network Architect"
+  },
+  "pages": [
+    {
+      "diagram": {
+        "title": "Austin Branch - L3 Topology",
+        "pageName": "AUS-01",
+        "pageWidthIn": 9,
+        "pageHeightIn": 6.5
+      },
+      "branchInfo": {
+        "name": "Austin Branch Office",
+        "code": "AUS-01",
+        "address": "123 Main St, Suite 400\nAustin, TX  78701",
+        "noc": "noc@company.com",
+        "emergency": "(512) 555-0100"
+      },
+      "nodes": [
+        { "id": "internet",  "master": "Cloud",            "label": "Internet",                     "x": 0.50, "y": 0.65, "width": 0.44, "height": 0.27, "tier": "wan",    "fontSize": 6 },
+        { "id": "isr",       "master": "Router",           "label": "ISR4331\n10.1.0.1",            "x": 2.95, "y": 0.65, "width": 0.35, "height": 0.27, "tier": "wan",    "fontSize": 6 },
+        { "id": "sdn-fw",    "master": "ASA 5500",         "label": "SDN-FW\n10.1.1.1",             "x": 2.95, "y": 1.65, "width": 0.35, "height": 0.27, "tier": "dmz",    "fontSize": 6 },
+        { "id": "core-sw",   "master": "Layer 3 switch",   "label": "C9300-48P\n10.1.40.1",         "x": 2.95, "y": 2.65, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
+        { "id": "access-sw", "master": "Workgroup switch", "label": "C9200-24P\n10.1.40.10",        "x": 1.20, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "access", "fontSize": 6 },
+        { "id": "wlc",       "master": "WLAN controller",  "label": "C9800-40\n10.1.40.5",          "x": 4.70, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
+        { "id": "pc1",       "master": "Workstation",      "label": "User PC\n10.1.10.10",          "x": 0.50, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6 },
+        { "id": "phone1",    "master": "IP phone",         "label": "IP Phone\n10.1.20.10",         "x": 1.38, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 15.4 },
+        { "id": "ap1",       "master": "AccessPoint",      "label": "AP-9120-1\n10.1.40.21",        "x": 4.13, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap2",       "master": "AccessPoint",      "label": "AP-9120-2\n10.1.40.22",        "x": 4.88, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap3",       "master": "AccessPoint",      "label": "AP-9120-3\n10.1.40.23",        "x": 5.63, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 }
+      ],
+      "connectors": [
+        { "from": "internet",  "to": "isr",       "linkType": "wan",
+          "aPort": "ISP-GE",   "aIp": "203.0.113.1/30",
+          "zPort": "Gi0/0/0",  "zIp": "203.0.113.2/30",  "zGw": "203.0.113.1" },
+        { "from": "isr",       "to": "sdn-fw",    "linkType": "routed",
+          "aPort": "Gi0/0/1",  "aIp": "10.1.0.1/30",    "aGw": "10.1.0.2",
+          "zPort": "Gi0/0",    "zIp": "10.1.0.2/30",    "zGw": "10.1.0.1" },
+        { "from": "sdn-fw",    "to": "core-sw",   "linkType": "routed",
+          "aPort": "Gi1/1",    "aIp": "10.1.1.1/30",    "aGw": "10.1.1.2",
+          "zPort": "Gi1/1",    "zIp": "10.1.1.2/30",    "zGw": "10.1.1.1" },
+        { "from": "core-sw",   "to": "access-sw", "linkType": "trunk",    "fromSide": "left",  "diagonal": true,
+          "aPort": "Gi1/0/1",  "aIp": "Trunk",
+          "zPort": "Gi0/24",   "zIp": "Trunk" },
+        { "from": "core-sw",   "to": "wlc",       "linkType": "trunk",    "fromSide": "right", "diagonal": true,
+          "aPort": "Gi1/0/48", "aIp": "Trunk",
+          "zPort": "Gi1/0/1",  "zIp": "Trunk" },
+        { "from": "wlc",       "to": "ap1",       "linkType": "wireless", "diagonal": true,
+          "aPort": "Gi1/0/1",  "zPort": "Eth0" },
+        { "from": "wlc",       "to": "ap2",       "linkType": "wireless", "diagonal": true,
+          "aPort": "Gi1/0/2",  "zPort": "Eth0" },
+        { "from": "wlc",       "to": "ap3",       "linkType": "wireless", "diagonal": true,
+          "aPort": "Gi1/0/3",  "zPort": "Eth0" },
+        { "from": "access-sw", "to": "pc1",       "linkType": "access",   "diagonal": true,
+          "aPort": "Gi0/1",    "aIp": "VLAN 10",
+          "zPort": "NIC",      "zIp": "VLAN 10" },
+        { "from": "access-sw", "to": "phone1",    "linkType": "access",   "diagonal": true,
+          "aPort": "Gi0/2",    "aIp": "VLAN 20",
+          "zPort": "NIC",      "zIp": "VLAN 20" }
+      ],
+      "vlans": [
+        { "id": 10, "name": "Users",      "subnet": "10.1.10.0/24", "gw": "10.1.10.1" },
+        { "id": 20, "name": "Voice",      "subnet": "10.1.20.0/24", "gw": "10.1.20.1" },
+        { "id": 30, "name": "Corp-WiFi",  "subnet": "10.1.30.0/24", "gw": "10.1.30.1" },
+        { "id": 31, "name": "Guest-WiFi", "subnet": "10.1.31.0/24", "gw": "10.1.31.1" },
+        { "id": 32, "name": "IoT",        "subnet": "10.1.32.0/24", "gw": "10.1.32.1" },
+        { "id": 40, "name": "Management", "subnet": "10.1.40.0/24", "gw": "10.1.40.1" },
+        { "id": 99, "name": "Native",     "subnet": "(untagged)" }
+      ],
+      "ssids": [
+        { "name": "Corp-Secure", "vlan": 30, "security": "WPA3-Ent", "band": "5GHz" },
+        { "name": "Corp-Guest",  "vlan": 31, "security": "WPA3-PSK", "band": "Dual" },
+        { "name": "Corp-IoT",    "vlan": 32, "security": "WPA2-PSK", "band": "2.4G" },
+        { "name": "Corp-Voice",  "vlan": 20, "security": "WPA2-Ent", "band": "5GHz" }
+      ],
+      "textBoxes": [
+        {
+          "id": "vlan-ssid-table",
+          "x": 6.15, "y": 1.80,
+          "width": 2.70, "height": 2.50,
+          "fontSize": 6,
+          "bgColor": "#F0F7ED",
+          "generateFrom": "vlans-ssids"
+        }
+      ]
+    },
+    {
+      "diagram": {
+        "title": "Dallas Branch - L3 Topology",
+        "pageName": "DAL-01",
+        "pageWidthIn": 9,
+        "pageHeightIn": 6.5
+      },
+      "branchInfo": {
+        "name": "Dallas Branch Office",
+        "code": "DAL-01",
+        "address": "456 Commerce St, Suite 200\nDallas, TX  75201",
+        "noc": "noc@company.com",
+        "emergency": "(214) 555-0200"
+      },
+      "nodes": [
+        { "id": "internet",  "master": "Cloud",            "label": "Internet",                     "x": 0.50, "y": 0.65, "width": 0.44, "height": 0.27, "tier": "wan",    "fontSize": 6 },
+        { "id": "isr",       "master": "Router",           "label": "ISR4331\n10.2.0.1",            "x": 2.95, "y": 0.65, "width": 0.35, "height": 0.27, "tier": "wan",    "fontSize": 6 },
+        { "id": "sdn-fw",    "master": "ASA 5500",         "label": "SDN-FW\n10.2.1.1",             "x": 2.95, "y": 1.65, "width": 0.35, "height": 0.27, "tier": "dmz",    "fontSize": 6 },
+        { "id": "core-sw",   "master": "Layer 3 switch",   "label": "C9300-48P\n10.2.40.1",         "x": 2.95, "y": 2.65, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
+        { "id": "access-sw", "master": "Workgroup switch", "label": "C9200-24P\n10.2.40.10",        "x": 1.20, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "access", "fontSize": 6 },
+        { "id": "wlc",       "master": "WLAN controller",  "label": "C9800-40\n10.2.40.5",          "x": 4.70, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
+        { "id": "pc1",       "master": "Workstation",      "label": "User PC\n10.2.10.10",          "x": 0.50, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6 },
+        { "id": "phone1",    "master": "IP phone",         "label": "IP Phone\n10.2.20.10",         "x": 1.38, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 15.4 },
+        { "id": "ap1",       "master": "AccessPoint",      "label": "AP-9120-1\n10.2.40.21",        "x": 4.13, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap2",       "master": "AccessPoint",      "label": "AP-9120-2\n10.2.40.22",        "x": 4.88, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap3",       "master": "AccessPoint",      "label": "AP-9120-3\n10.2.40.23",        "x": 5.63, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 }
+      ],
+      "connectors": [
+        { "from": "internet",  "to": "isr",       "linkType": "wan",
+          "aPort": "ISP-GE",   "aIp": "198.51.100.1/30",
+          "zPort": "Gi0/0/0",  "zIp": "198.51.100.2/30", "zGw": "198.51.100.1" },
+        { "from": "isr",       "to": "sdn-fw",    "linkType": "routed",
+          "aPort": "Gi0/0/1",  "aIp": "10.2.0.1/30",    "aGw": "10.2.0.2",
+          "zPort": "Gi0/0",    "zIp": "10.2.0.2/30",    "zGw": "10.2.0.1" },
+        { "from": "sdn-fw",    "to": "core-sw",   "linkType": "routed",
+          "aPort": "Gi1/1",    "aIp": "10.2.1.1/30",    "aGw": "10.2.1.2",
+          "zPort": "Gi1/1",    "zIp": "10.2.1.2/30",    "zGw": "10.2.1.1" },
+        { "from": "core-sw",   "to": "access-sw", "linkType": "trunk",    "fromSide": "left",  "diagonal": true,
+          "aPort": "Gi1/0/1",  "aIp": "Trunk",
+          "zPort": "Gi0/24",   "zIp": "Trunk" },
+        { "from": "core-sw",   "to": "wlc",       "linkType": "trunk",    "fromSide": "right", "diagonal": true,
+          "aPort": "Gi1/0/48", "aIp": "Trunk",
+          "zPort": "Gi1/0/1",  "zIp": "Trunk" },
+        { "from": "wlc",       "to": "ap1",       "linkType": "wireless", "diagonal": true,
+          "aPort": "Gi1/0/1",  "zPort": "Eth0" },
+        { "from": "wlc",       "to": "ap2",       "linkType": "wireless", "diagonal": true,
+          "aPort": "Gi1/0/2",  "zPort": "Eth0" },
+        { "from": "wlc",       "to": "ap3",       "linkType": "wireless", "diagonal": true,
+          "aPort": "Gi1/0/3",  "zPort": "Eth0" },
+        { "from": "access-sw", "to": "pc1",       "linkType": "access",   "diagonal": true,
+          "aPort": "Gi0/1",    "aIp": "VLAN 10",
+          "zPort": "NIC",      "zIp": "VLAN 10" },
+        { "from": "access-sw", "to": "phone1",    "linkType": "access",   "diagonal": true,
+          "aPort": "Gi0/2",    "aIp": "VLAN 20",
+          "zPort": "NIC",      "zIp": "VLAN 20" }
+      ],
+      "vlans": [
+        { "id": 10, "name": "Users",      "subnet": "10.2.10.0/24", "gw": "10.2.10.1" },
+        { "id": 20, "name": "Voice",      "subnet": "10.2.20.0/24", "gw": "10.2.20.1" },
+        { "id": 30, "name": "Corp-WiFi",  "subnet": "10.2.30.0/24", "gw": "10.2.30.1" },
+        { "id": 31, "name": "Guest-WiFi", "subnet": "10.2.31.0/24", "gw": "10.2.31.1" },
+        { "id": 32, "name": "IoT",        "subnet": "10.2.32.0/24", "gw": "10.2.32.1" },
+        { "id": 40, "name": "Management", "subnet": "10.2.40.0/24", "gw": "10.2.40.1" },
+        { "id": 99, "name": "Native",     "subnet": "(untagged)" }
+      ],
+      "ssids": [
+        { "name": "Corp-Secure", "vlan": 30, "security": "WPA3-Ent", "band": "5GHz" },
+        { "name": "Corp-Guest",  "vlan": 31, "security": "WPA3-PSK", "band": "Dual" },
+        { "name": "Corp-IoT",    "vlan": 32, "security": "WPA2-PSK", "band": "2.4G" },
+        { "name": "Corp-Voice",  "vlan": 20, "security": "WPA2-Ent", "band": "5GHz" }
+      ],
+      "textBoxes": [
+        {
+          "id": "vlan-ssid-table",
+          "x": 6.15, "y": 1.80,
+          "width": 2.70, "height": 2.50,
+          "fontSize": 6,
+          "bgColor": "#F0F7ED",
+          "generateFrom": "vlans-ssids"
+        }
+      ]
+    },
+    {
+      "diagram": {
+        "title": "Houston Branch - L3 Topology",
+        "pageName": "HOU-01",
+        "pageWidthIn": 9,
+        "pageHeightIn": 6.5
+      },
+      "branchInfo": {
+        "name": "Houston Branch Office",
+        "code": "HOU-01",
+        "address": "789 Main St, Suite 100\nHouston, TX  77002",
+        "noc": "noc@company.com",
+        "emergency": "(713) 555-0300"
+      },
+      "nodes": [
+        { "id": "internet",  "master": "Cloud",            "label": "Internet",                     "x": 0.50, "y": 0.65, "width": 0.44, "height": 0.27, "tier": "wan",    "fontSize": 6 },
+        { "id": "isr",       "master": "Router",           "label": "ISR4331\n10.3.0.1",            "x": 2.95, "y": 0.65, "width": 0.35, "height": 0.27, "tier": "wan",    "fontSize": 6 },
+        { "id": "sdn-fw",    "master": "ASA 5500",         "label": "SDN-FW\n10.3.1.1",             "x": 2.95, "y": 1.65, "width": 0.35, "height": 0.27, "tier": "dmz",    "fontSize": 6 },
+        { "id": "core-sw",   "master": "Layer 3 switch",   "label": "C9300-48P\n10.3.40.1",         "x": 2.95, "y": 2.65, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
+        { "id": "access-sw", "master": "Workgroup switch", "label": "C9200-24P\n10.3.40.10",        "x": 1.20, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "access", "fontSize": 6 },
+        { "id": "wlc",       "master": "WLAN controller",  "label": "C9800-40\n10.3.40.5",          "x": 4.70, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
+        { "id": "pc1",       "master": "Workstation",      "label": "User PC\n10.3.10.10",          "x": 0.50, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6 },
+        { "id": "phone1",    "master": "IP phone",         "label": "IP Phone\n10.3.20.10",         "x": 1.38, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 15.4 },
+        { "id": "ap1",       "master": "AccessPoint",      "label": "AP-9120-1\n10.3.40.21",        "x": 4.13, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap2",       "master": "AccessPoint",      "label": "AP-9120-2\n10.3.40.22",        "x": 4.88, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap3",       "master": "AccessPoint",      "label": "AP-9120-3\n10.3.40.23",        "x": 5.63, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 }
+      ],
+      "connectors": [
+        { "from": "internet",  "to": "isr",       "linkType": "wan",
+          "aPort": "ISP-GE",   "aIp": "192.0.2.1/30",
+          "zPort": "Gi0/0/0",  "zIp": "192.0.2.2/30",   "zGw": "192.0.2.1" },
+        { "from": "isr",       "to": "sdn-fw",    "linkType": "routed",
+          "aPort": "Gi0/0/1",  "aIp": "10.3.0.1/30",    "aGw": "10.3.0.2",
+          "zPort": "Gi0/0",    "zIp": "10.3.0.2/30",    "zGw": "10.3.0.1" },
+        { "from": "sdn-fw",    "to": "core-sw",   "linkType": "routed",
+          "aPort": "Gi1/1",    "aIp": "10.3.1.1/30",    "aGw": "10.3.1.2",
+          "zPort": "Gi1/1",    "zIp": "10.3.1.2/30",    "zGw": "10.3.1.1" },
+        { "from": "core-sw",   "to": "access-sw", "linkType": "trunk",    "fromSide": "left",  "diagonal": true,
+          "aPort": "Gi1/0/1",  "aIp": "Trunk",
+          "zPort": "Gi0/24",   "zIp": "Trunk" },
+        { "from": "core-sw",   "to": "wlc",       "linkType": "trunk",    "fromSide": "right", "diagonal": true,
+          "aPort": "Gi1/0/48", "aIp": "Trunk",
+          "zPort": "Gi1/0/1",  "zIp": "Trunk" },
+        { "from": "wlc",       "to": "ap1",       "linkType": "wireless", "diagonal": true,
+          "aPort": "Gi1/0/1",  "zPort": "Eth0" },
+        { "from": "wlc",       "to": "ap2",       "linkType": "wireless", "diagonal": true,
+          "aPort": "Gi1/0/2",  "zPort": "Eth0" },
+        { "from": "wlc",       "to": "ap3",       "linkType": "wireless", "diagonal": true,
+          "aPort": "Gi1/0/3",  "zPort": "Eth0" },
+        { "from": "access-sw", "to": "pc1",       "linkType": "access",   "diagonal": true,
+          "aPort": "Gi0/1",    "aIp": "VLAN 10",
+          "zPort": "NIC",      "zIp": "VLAN 10" },
+        { "from": "access-sw", "to": "phone1",    "linkType": "access",   "diagonal": true,
+          "aPort": "Gi0/2",    "aIp": "VLAN 20",
+          "zPort": "NIC",      "zIp": "VLAN 20" }
+      ],
+      "vlans": [
+        { "id": 10, "name": "Users",      "subnet": "10.3.10.0/24", "gw": "10.3.10.1" },
+        { "id": 20, "name": "Voice",      "subnet": "10.3.20.0/24", "gw": "10.3.20.1" },
+        { "id": 30, "name": "Corp-WiFi",  "subnet": "10.3.30.0/24", "gw": "10.3.30.1" },
+        { "id": 31, "name": "Guest-WiFi", "subnet": "10.3.31.0/24", "gw": "10.3.31.1" },
+        { "id": 32, "name": "IoT",        "subnet": "10.3.32.0/24", "gw": "10.3.32.1" },
+        { "id": 40, "name": "Management", "subnet": "10.3.40.0/24", "gw": "10.3.40.1" },
+        { "id": 99, "name": "Native",     "subnet": "(untagged)" }
+      ],
+      "ssids": [
+        { "name": "Corp-Secure", "vlan": 30, "security": "WPA3-Ent", "band": "5GHz" },
+        { "name": "Corp-Guest",  "vlan": 31, "security": "WPA3-PSK", "band": "Dual" },
+        { "name": "Corp-IoT",    "vlan": 32, "security": "WPA2-PSK", "band": "2.4G" },
+        { "name": "Corp-Voice",  "vlan": 20, "security": "WPA2-Ent", "band": "5GHz" }
+      ],
+      "textBoxes": [
+        {
+          "id": "vlan-ssid-table",
+          "x": 6.15, "y": 1.80,
+          "width": 2.70, "height": 2.50,
+          "fontSize": 6,
+          "bgColor": "#F0F7ED",
+          "generateFrom": "vlans-ssids"
+        }
+      ]
+    }
+  ]
+}

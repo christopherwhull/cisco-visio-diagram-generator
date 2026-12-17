@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cisco Visio Diagram Generator</title>
+<style>
+  :root {
+    --navy:   #003087;
+    --teal:   #00B0F0;
+    --orange: #E07000;
+    --red:    #C00000;
+    --purple: #7030A0;
+    --gray:   #f4f6f8;
+    --dark:   #1a1f2e;
+    --text:   #222;
+    --muted:  #555;
+    --border: #dde1e7;
+    --code-bg:#eef2f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--text); background: #fff; line-height: 1.6; }
+
+  /* Nav */
+  nav { background: var(--dark); color: #fff; padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+  nav .logo { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+  nav .logo span { color: var(--teal); }
+  nav a { color: #ccc; text-decoration: none; font-size: 0.875rem; margin-left: 1.5rem; }
+  nav a:hover { color: #fff; }
+
+  /* Hero */
+  .hero { background: linear-gradient(135deg, var(--dark) 0%, #0a1628 60%, #001850 100%); color: #fff; padding: 5rem 2rem 4rem; text-align: center; }
+  .hero h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 1rem; }
+  .hero h1 span { color: var(--teal); }
+  .hero p { font-size: 1.1rem; color: #aab4c8; max-width: 640px; margin: 0 auto 2rem; }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 0.65rem 1.5rem; border-radius: 6px; font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: opacity .15s; }
+  .btn-primary { background: var(--teal); color: #fff; }
+  .btn-secondary { background: transparent; color: #fff; border: 1.5px solid #445; }
+  .btn:hover { opacity: 0.85; }
+
+  /* Preview gallery */
+  .preview-wrap { background: var(--gray); padding: 3rem 2rem 2rem; border-bottom: 1px solid var(--border); }
+  .tab-bar { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .tab-btn { padding: 0.4rem 1.1rem; border-radius: 20px; border: 1.5px solid var(--border); background: #fff; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--muted); transition: all .15s; }
+  .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .tab-panel { display: none; text-align: center; }
+  .tab-panel.active { display: block; }
+  .tab-panel img { max-width: 960px; width: 100%; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,.18); border: 1px solid var(--border); }
+  .preview-caption { margin-top: 0.75rem; color: var(--muted); font-size: 0.85rem; }
+
+  /* Sections */
+  section { padding: 4rem 2rem; max-width: 960px; margin: 0 auto; }
+  section + section { border-top: 1px solid var(--border); }
+  h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--navy); }
+  h3 { font-size: 1rem; font-weight: 600; margin: 1.5rem 0 0.5rem; color: var(--dark); }
+  p { margin-bottom: 0.75rem; color: var(--muted); }
+
+  /* Features grid */
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+  .feat { background: var(--gray); border-radius: 8px; padding: 1.25rem 1.5rem; border-left: 4px solid var(--navy); }
+  .feat .icon { font-size: 1.4rem; margin-bottom: 0.4rem; }
+  .feat h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+  .feat p { margin: 0; font-size: 0.875rem; }
+
+  /* Code blocks */
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 1.1rem 1.25rem; overflow-x: auto; font-size: 0.82rem; line-height: 1.6; margin: 0.75rem 0 1.25rem; }
+  code { font-family: "Cascadia Code", "Fira Code", Consolas, monospace; }
+  p code, li code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 3px; padding: 0.1em 0.4em; font-size: 0.85em; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin-bottom: 1.5rem; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 0.5rem 0.75rem; font-weight: 600; }
+  td { padding: 0.45rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--gray); }
+  td code { font-size: 0.8rem; }
+
+  /* Link types */
+  .link-types { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; }
+  .lt { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; color: #fff; }
+  .lt-line { width: 24px; height: 3px; border-radius: 2px; }
+
+  /* Steps */
+  .steps { counter-reset: step; list-style: none; }
+  .steps li { counter-increment: step; padding: 0.75rem 0 0.75rem 3.5rem; position: relative; border-bottom: 1px solid var(--border); }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before { content: counter(step); position: absolute; left: 0; top: 0.7rem; width: 2rem; height: 2rem; background: var(--navy); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+  .steps li strong { display: block; color: var(--dark); margin-bottom: 0.25rem; }
+
+  /* Footer */
+  footer { background: var(--dark); color: #aab4c8; text-align: center; padding: 2rem; font-size: 0.85rem; }
+  footer a { color: var(--teal); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">&#9670; Cisco <span>Visio</span> Diagram Generator</div>
+  <div>
+    <a href="#quickstart">Quick Start</a>
+    <a href="#schema">Schema</a>
+    <a href="#linktypes">Link Types</a>
+    <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator">GitHub</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Generate Cisco <span>Visio Diagrams</span><br>from JSON</h1>
+  <p>A PowerShell script that builds professional multi-page network topology diagrams using Visio COM automation and official Cisco stencils — driven entirely by a structured JSON spec.</p>
+  <div class="hero-btns">
+    <a class="btn btn-primary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator">View on GitHub</a>
+    <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/raw/main/samples/Company-Network-Branch-Offices.json">Download Sample JSON</a>
+  </div>
+</div>
+
+<div class="preview-wrap">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('aus',this)">AUS-01 &mdash; Austin</button>
+    <button class="tab-btn" onclick="showTab('dal',this)">DAL-01 &mdash; Dallas</button>
+    <button class="tab-btn" onclick="showTab('hou',this)">HOU-01 &mdash; Houston</button>
+  </div>
+  <div id="tab-aus" class="tab-panel active">
+    <img src="preview-aus.png" alt="Austin Branch L3 Topology">
+    <div class="preview-caption">Austin Branch Office &mdash; AUS-01 &nbsp;|&nbsp; WAN: 203.0.113.0/30 &nbsp;|&nbsp; Subnets: 10.1.x.x</div>
+  </div>
+  <div id="tab-dal" class="tab-panel">
+    <img src="preview-dal.png" alt="Dallas Branch L3 Topology">
+    <div class="preview-caption">Dallas Branch Office &mdash; DAL-01 &nbsp;|&nbsp; WAN: 198.51.100.0/30 &nbsp;|&nbsp; Subnets: 10.2.x.x</div>
+  </div>
+  <div id="tab-hou" class="tab-panel">
+    <img src="preview-hou.png" alt="Houston Branch L3 Topology">
+    <div class="preview-caption">Houston Branch Office &mdash; HOU-01 &nbsp;|&nbsp; WAN: 192.0.2.0/30 &nbsp;|&nbsp; Subnets: 10.3.x.x</div>
+  </div>
+</div>
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+
+<section id="features">
+  <h2>What it does</h2>
+  <div class="features">
+    <div class="feat">
+      <div class="icon">&#128196;</div>
+      <h3>Multi-page diagrams</h3>
+      <p>One JSON spec drives any number of tabs. Each page is a full branch topology with its own nodes, connectors, and metadata.</p>
+    </div>
+    <div class="feat">
+      <div class="icon">&#128279;</div>
+      <h3>A/Z end connector labels</h3>
+      <p>Every link shows the port assignment, IP address, and gateway for both endpoints — structured fields in JSON, not freeform text.</p>
+    </div>
+    <div class="feat">
+      <div class="icon">&#9889;</div>
+      <h3>PoE budget totals</h3>
+      <p>Add <code>poeW</code> to any node and the script automatically sums and displays PoE watts above each upstream switch.</p>
+    </div>
+    <div class="feat">
+      <div class="icon">&#128249;</div>
+      <h3>Structured VLANs &amp; SSIDs</h3>
+      <p>Define VLANs and SSIDs as typed JSON arrays. The table is generated and formatted automatically — no manual text alignment.</p>
+    </div>
+    <div class="feat">
+      <div class="icon">&#128196;</div>
+      <h3>Document footer</h3>
+      <p>Auto-stamped with file path, creation date, script run time, and all project fields from the JSON.</p>
+    </div>
+    <div class="feat">
+      <div class="icon">&#127775;</div>
+      <h3>Claude Code skill</h3>
+      <p>Includes a <code>SKILL.md</code> so Claude can generate or update diagrams conversationally — just describe the change.</p>
+    </div>
+  </div>
+</section>
+
+<section id="quickstart">
+  <h2>Quick start</h2>
+  <ol class="steps">
+    <li>
+      <strong>Prerequisites</strong>
+      Microsoft Visio (desktop) with the Cisco Network Shapes stencil (<code>CISCONETWORKSHAPES_M.VSSX</code>) installed. PowerShell 5.1+.
+    </li>
+    <li>
+      <strong>Clone the repo</strong>
+      <pre><code>git clone https://github.com/christopherwhull/cisco-visio-diagram-generator.git
+cd cisco-visio-diagram-generator</code></pre>
+    </li>
+    <li>
+      <strong>Run the generator</strong>
+      <pre><code>.\scripts\New-CiscoVisioDiagram.ps1 `
+    -SpecPath  "samples\Company-Network-Branch-Offices.json" `
+    -OutputPath "output\diagram.vsdx"</code></pre>
+      Visio opens (or attaches to a running instance), builds every page, exports a PNG preview, and saves the <code>.vsdx</code>. The filename is auto-timestamped.
+    </li>
+    <li>
+      <strong>Edit the JSON spec</strong>
+      Modify <code>samples/Company-Network-Branch-Offices.json</code> — change IPs, add nodes, add VLANs. Re-run the script to rebuild.
+    </li>
+  </ol>
+</section>
+
+<section id="schema">
+  <h2>JSON spec schema</h2>
+  <h3>Top-level structure</h3>
+  <pre><code>{
+  "site":    { "name": "...", "code": "...", "noc": "...", "emergency": "..." },
+  "project": { "name": "...", "start": "YYYY-MM-DD", "end": "YYYY-MM-DD",
+               "funded": "YYYY-MM-DD", "clientAcceptance": "YYYY-MM-DD",
+               "designAcceptedBy": "..." },
+  "pages":   [ /* one object per tab */ ]
+}</code></pre>
+
+  <h3>Page object</h3>
+  <pre><code>{
+  "diagram":    { "title": "Austin Branch - L3 Topology", "pageName": "AUS-01",
+                  "pageWidthIn": 9, "pageHeightIn": 6.5 },
+  "branchInfo": { "name": "...", "code": "...", "address": "...",
+                  "noc": "...", "emergency": "..." },
+  "nodes":      [ ... ],
+  "connectors": [ ... ],
+  "vlans":      [ ... ],
+  "ssids":      [ ... ],
+  "textBoxes":  [ ... ]
+}</code></pre>
+
+  <h3>Node fields</h3>
+  <table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>id</code></td><td>string</td><td>Unique identifier referenced by connectors</td></tr>
+    <tr><td><code>master</code></td><td>string</td><td>Cisco stencil master name (e.g. <code>"Router"</code>, <code>"Layer 3 switch"</code>)</td></tr>
+    <tr><td><code>label</code></td><td>string</td><td>Display text. Use <code>\n</code> for the IP address line</td></tr>
+    <tr><td><code>x</code> / <code>y</code></td><td>number</td><td>Position in inches from top-left of page</td></tr>
+    <tr><td><code>width</code> / <code>height</code></td><td>number</td><td>Shape size in inches</td></tr>
+    <tr><td><code>tier</code></td><td>string</td><td>Controls background tint: <code>wan</code> · <code>dmz</code> · <code>core</code> · <code>distribution</code> · <code>access</code> · <code>datacenter</code> · <code>management</code></td></tr>
+    <tr><td><code>fontSize</code></td><td>number</td><td>Label font size in pt (default 8)</td></tr>
+    <tr><td><code>poeW</code></td><td>number</td><td>PoE draw in watts. Non-zero value appended to label; summed above upstream switch</td></tr>
+  </table>
+
+  <h3>Connector fields</h3>
+  <table>
+    <tr><th>Field</th><th>Description</th></tr>
+    <tr><td><code>from</code> / <code>to</code></td><td>Node IDs for the two endpoints</td></tr>
+    <tr><td><code>linkType</code></td><td>Controls line color and weight — see Link Types below</td></tr>
+    <tr><td><code>aPort</code> / <code>zPort</code></td><td>Interface name on the A (from) and Z (to) end</td></tr>
+    <tr><td><code>aIp</code> / <code>zIp</code></td><td>IP address or mode string (<code>Trunk</code>, <code>VLAN 10</code>) for each end</td></tr>
+    <tr><td><code>aGw</code> / <code>zGw</code></td><td>Gateway IP for routed links</td></tr>
+    <tr><td><code>diagonal</code></td><td><code>true</code> — straight diagonal line instead of right-angle routing</td></tr>
+    <tr><td><code>fromSide</code></td><td><code>"left"</code> or <code>"right"</code> — offset A-end attachment point for trunk separation</td></tr>
+  </table>
+
+  <h3>VLAN entry</h3>
+  <pre><code>{ "id": 10, "name": "Users", "subnet": "10.1.10.0/24", "gw": "10.1.10.1" }</code></pre>
+
+  <h3>SSID entry</h3>
+  <pre><code>{ "name": "Corp-Secure", "vlan": 30, "security": "WPA3-Ent", "band": "5GHz" }</code></pre>
+
+  <h3>Text box — auto-generated table</h3>
+  <pre><code>{
+  "id": "vlan-ssid-table",
+  "x": 6.15, "y": 1.80, "width": 2.70, "height": 2.50,
+  "fontSize": 6, "bgColor": "#F0F7ED",
+  "generateFrom": "vlans-ssids"
+}</code></pre>
+  <p>When <code>generateFrom</code> is <code>"vlans-ssids"</code>, the content is built from the page's <code>vlans</code> and <code>ssids</code> arrays automatically.</p>
+</section>
+
+<section id="linktypes">
+  <h2>Link types</h2>
+  <div class="link-types">
+    <div class="lt" style="background:#C00000"><div class="lt-line" style="background:#ff9999"></div>wan</div>
+    <div class="lt" style="background:#003087"><div class="lt-line" style="background:#99b8f0"></div>routed</div>
+    <div class="lt" style="background:#E07000"><div class="lt-line" style="background:#ffd099"></div>trunk</div>
+    <div class="lt" style="background:#808080"><div class="lt-line" style="background:#ccc"></div>access</div>
+    <div class="lt" style="background:#00B0F0"><div class="lt-line" style="background:#b3eeff"></div>wireless</div>
+    <div class="lt" style="background:#7030A0"><div class="lt-line" style="background:#d4a0f0; border-top: 2px dashed #fff; height:0; width:24px; border-radius:0"></div>management</div>
+    <div class="lt" style="background:#C55A11"><div class="lt-line" style="background:#f5c89a"></div>portchannel</div>
+  </div>
+  <table>
+    <tr><th>linkType</th><th>Color</th><th>Weight</th><th>Style</th></tr>
+    <tr><td><code>wan</code></td><td>Dark red #C00000</td><td>2 pt</td><td>Solid</td></tr>
+    <tr><td><code>routed</code></td><td>Navy #003087</td><td>2 pt</td><td>Solid</td></tr>
+    <tr><td><code>trunk</code></td><td>Orange #E07000</td><td>1.5 pt</td><td>Solid</td></tr>
+    <tr><td><code>access</code></td><td>Gray #808080</td><td>1 pt</td><td>Solid</td></tr>
+    <tr><td><code>wireless</code></td><td>Cyan #00B0F0</td><td>1 pt</td><td>Solid</td></tr>
+    <tr><td><code>management</code></td><td>Purple #7030A0</td><td>0.75 pt</td><td>Dashed</td></tr>
+    <tr><td><code>portchannel</code></td><td>Burnt orange #C55A11</td><td>1.5 pt</td><td>Solid</td></tr>
+  </table>
+</section>
+
+<footer>
+  <p>cisco-visio-diagram-generator &mdash; <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator">github.com/christopherwhull/cisco-visio-diagram-generator</a></p>
+  <p style="margin-top:0.5rem; font-size:0.8rem;">Requires Microsoft Visio and Cisco Network Shapes stencil. Not affiliated with Cisco Systems.</p>
+</footer>
+
+</body>
+</html>
