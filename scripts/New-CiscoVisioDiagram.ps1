@@ -172,9 +172,9 @@ try {
     Write-Host "  Attached to running Visio."
 } catch {
     Write-Host "  Launching Visio..."
-    # Clear autorecover files so Visio starts without recovery dialogs
-    Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Visio" -Filter "VSO*.vsdm.tmp" -ErrorAction SilentlyContinue |
-        Remove-Item -Force -ErrorAction SilentlyContinue
+    # Clear all autorecover files from C:\Users\<user>\AppData\Local\Microsoft\Visio
+    Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Visio" -ErrorAction SilentlyContinue |
+        Remove-Item -Force -Recurse -ErrorAction SilentlyContinue
     Start-Process -FilePath "VISIO.EXE"
     $visio = $null
     $waited = 0
