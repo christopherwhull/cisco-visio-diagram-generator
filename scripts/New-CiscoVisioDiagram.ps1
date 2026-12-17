@@ -205,9 +205,21 @@ try {
         return $null
     }
 
-    # -ListMasters: dump all names sorted and exit
+    # -ListMasters: dump all names + source stencil as TSV, then exit
     if ($ListMasters) {
-        $masterIndex.Keys | Sort-Object | ForEach-Object { Write-Host $_ }
+        # Build reverse map: master name → stencil filename
+        $masterSource = @{}
+        foreach ($st in $allStencils) {
+            $stName = [System.IO.Path]::GetFileName($st.FullName)
+            foreach ($m in $st.Masters) {
+                $k = $m.Name.ToLower()
+                if (-not $masterSource.ContainsKey($k)) { $masterSource[$k] = $stName }
+            }
+        }
+        Write-Output "MasterName`tStencil"
+        $masterSource.GetEnumerator() | Sort-Object Key | ForEach-Object {
+            Write-Output "$($_.Key)`t$($_.Value)"
+        }
         foreach ($st in $allStencils) { try { $st.Close() } catch {} }
         exit 0
     }
