@@ -438,7 +438,6 @@ try {
         $fDoc.CellsU('Char.Size').FormulaU       = '6 pt'
         $fDoc.CellsU('Para.HorzAlign').FormulaU = '0'
         $fDoc.CellsU('VerticalAlign').FormulaU  = '0'
-        $fDoc.SendToBack()
 
         # Project info (right half) — all fields from project{} rendered dynamically
         if ($topProject) {
@@ -455,7 +454,6 @@ try {
             $fProj.CellsU('Char.Size').FormulaU       = '6 pt'
             $fProj.CellsU('Para.HorzAlign').FormulaU = '0'
             $fProj.CellsU('VerticalAlign').FormulaU  = '0'
-            $fProj.SendToBack()
         }
         Write-Host "  [$pgName] Added doc footer."
 
@@ -472,9 +470,9 @@ try {
         $lgX    = $pgW - 2.70 - 0.15
         $lgYTop = 4.40
         $lgW    = 2.70
-        $lgH    = 0.90
+        $lgH    = 1.20
         $lgPad  = 0.08
-        $lgRowH = 0.090
+        $lgRowH = 0.115
         $lgSwW  = 0.22
 
         # Background box
@@ -495,12 +493,11 @@ try {
         $lgHdr.CellsU('Char.Style').FormulaU     = '17'
         $lgHdr.CellsU('Para.HorzAlign').FormulaU = '0'
         $lgHdr.CellsU('VerticalAlign').FormulaU  = '0'
-        $lgHdr.SendToBack()
 
         # Swatch line + text label per link type
         for ($li = 0; $li -lt $lgndDefs.Count; $li++) {
             $ld      = $lgndDefs[$li]
-            $rowYtop = $lgYTop + 0.13 + $li * $lgRowH
+            $rowYtop = $lgYTop + 0.20 + $li * $lgRowH
             $lineY   = $pgH - $rowYtop - ($lgRowH / 2)
 
             $lLine = $page.DrawLine(($lgX + $lgPad), $lineY, ($lgX + $lgPad + $lgSwW), $lineY)
@@ -519,8 +516,7 @@ try {
             $lbl.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#FAFAFA'))"
             $lbl.CellsU('Char.Size').FormulaU       = '6 pt'
             $lbl.CellsU('Para.HorzAlign').FormulaU = '0'
-            $lbl.CellsU('VerticalAlign').FormulaU  = '0'
-            $lbl.SendToBack()
+            $lbl.CellsU('VerticalAlign').FormulaU  = '1'
         }
         Write-Host "  [$pgName] Added legend."
 
