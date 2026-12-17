@@ -452,9 +452,13 @@ try {
 
             $fromSideVal = if ($conn.PSObject.Properties['fromSide']) { $conn.fromSide } else { '' }
             if ($fromSideVal -eq 'left') {
-                $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX - 0.13 in"
+                $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX - 0.30 in"
+                $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY - $($fromShape.Name)!Height*0.5"
             } elseif ($fromSideVal -eq 'right') {
-                $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX + 0.13 in"
+                $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX + 0.30 in"
+                $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY - $($fromShape.Name)!Height*0.5"
+            } elseif ($fromSideVal -eq 'center') {
+                $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY - $($fromShape.Name)!Height*0.5"
             }
 
             $isDiagonal = $conn.PSObject.Properties['diagonal'] -and $conn.diagonal
