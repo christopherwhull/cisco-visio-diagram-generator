@@ -114,12 +114,10 @@ function Build-ConnLabel($conn) {
     $aLines = @()
     if ($conn.PSObject.Properties['aPort'] -and $conn.aPort) { $aLines += $conn.aPort }
     if ($conn.PSObject.Properties['aIp']   -and $conn.aIp)   { $aLines += $conn.aIp   }
-    if ($conn.PSObject.Properties['aGw']   -and $conn.aGw)   { $aLines += "GW: $($conn.aGw)" }
 
     $zLines = @()
     if ($conn.PSObject.Properties['zPort'] -and $conn.zPort) { $zLines += $conn.zPort }
     if ($conn.PSObject.Properties['zIp']   -and $conn.zIp)   { $zLines += $conn.zIp   }
-    if ($conn.PSObject.Properties['zGw']   -and $conn.zGw)   { $zLines += "GW: $($conn.zGw)" }
 
     if ($aLines.Count -gt 0 -or $zLines.Count -gt 0) {
         return ($aLines + @('') + $zLines) -join "`n"
@@ -201,9 +199,11 @@ try {
         $titleShape.Name = 'diagram_title'
         $titleShape.CellsU('LineColor').FormulaU      = 'THEMEGUARD(RGB(255,255,255))'
         $titleShape.CellsU('FillForegnd').FormulaU    = 'THEMEGUARD(RGB(255,255,255))'
-        $titleShape.CellsU('Char.Size').FormulaU      = '14 pt'
-        $titleShape.CellsU('Char.Style').FormulaU     = '17'
-        $titleShape.CellsU('Para.HorzAlign').FormulaU = '0'
+        $titleShape.CellsU('Char.Size').FormulaU        = '14 pt'
+        $titleShape.CellsU('Char.Style').FormulaU      = '17'
+        $titleShape.CellsU('Para.HorzAlign').FormulaU  = '0'
+        $titleShape.CellsU('VerticalAlign').FormulaU   = '0'
+        $titleShape.SendToBack()
 
         # Row auto-layout: nodes with 'row' but no 'x' get evenly-spaced X
         $layoutStart = if ($ps.diagram.PSObject.Properties['contentStartX']) { $ps.diagram.contentStartX } else { 0.4 }
@@ -338,7 +338,9 @@ try {
                 $poeBox.CellsU('FillPattern').FormulaU    = '0'
                 $poeBox.CellsU('Char.Size').FormulaU      = '5 pt'
                 $poeBox.CellsU('Para.HorzAlign').FormulaU = '1'
+                $poeBox.CellsU('VerticalAlign').FormulaU  = '0'
                 $poeBox.CellsU('Char.Color').FormulaU     = "THEMEGUARD($(To-VisBgr '#7030A0'))"
+                $poeBox.SendToBack()
             }
         }
         Write-Host "  [$pgName] Added PoE budget labels."
@@ -372,7 +374,9 @@ try {
                 if ($bold) { $tbShape.CellsU('Char.Style').FormulaU = '17' }
 
                 $align = if ($tb.PSObject.Properties['align']) { $tb.align } else { 'left' }
-                $tbShape.CellsU('Para.HorzAlign').FormulaU = switch ($align) { 'center' { '1' } 'right' { '2' } default { '0' } }
+                $tbShape.CellsU('Para.HorzAlign').FormulaU  = switch ($align) { 'center' { '1' } 'right' { '2' } default { '0' } }
+                $tbShape.CellsU('VerticalAlign').FormulaU   = '0'
+                $tbShape.SendToBack()
 
                 Write-Host "    Text box: $($tb.id)"
             }
@@ -400,8 +404,10 @@ try {
 
             $ibShape.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr '#EBF3FB'))"
             $ibShape.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#7BAFD4'))"
-            $ibShape.CellsU('Char.Size').FormulaU      = '6 pt'
+            $ibShape.CellsU('Char.Size').FormulaU       = '6 pt'
             $ibShape.CellsU('Para.HorzAlign').FormulaU = '0'
+            $ibShape.CellsU('VerticalAlign').FormulaU  = '0'
+            $ibShape.SendToBack()
             Write-Host "  [$pgName] Added branch-info box."
         }
 
@@ -418,8 +424,9 @@ try {
         $fBg = $page.DrawRectangle($fL, $fTopV, $fR, $fBotV)
         $fBg.Name = 'footer_bg'
         $fBg.Text = ''
-        $fBg.CellsU('FillForegnd').FormulaU = "THEMEGUARD($(To-VisBgr '#F2F2F2'))"
-        $fBg.CellsU('LineColor').FormulaU   = "THEMEGUARD($(To-VisBgr '#AAAAAA'))"
+        $fBg.CellsU('FillForegnd').FormulaU  = "THEMEGUARD($(To-VisBgr '#F2F2F2'))"
+        $fBg.CellsU('LineColor').FormulaU    = "THEMEGUARD($(To-VisBgr '#AAAAAA'))"
+        $fBg.SendToBack()
 
         # Doc info (left half)
         $fDoc = $page.DrawRectangle(($fL + 0.08), ($fTopV - 0.06), ($fMid - 0.05), ($fBotV + 0.06))
@@ -428,8 +435,10 @@ try {
         $fDoc.Text = "Document: $pgTitle`nFile: $fFileName`nPath: $OutputPath`nCreated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  |  Run time: $([math]::Round($elapsed.TotalSeconds,1))s"
         $fDoc.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr '#F2F2F2'))"
         $fDoc.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#F2F2F2'))"
-        $fDoc.CellsU('Char.Size').FormulaU      = '6 pt'
+        $fDoc.CellsU('Char.Size').FormulaU       = '6 pt'
         $fDoc.CellsU('Para.HorzAlign').FormulaU = '0'
+        $fDoc.CellsU('VerticalAlign').FormulaU  = '0'
+        $fDoc.SendToBack()
 
         # Project info (right half) — all fields from project{} rendered dynamically
         if ($topProject) {
@@ -443,8 +452,10 @@ try {
             $fProj.Text = $pLines -join "`n"
             $fProj.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr '#EBF3FB'))"
             $fProj.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#F2F2F2'))"
-            $fProj.CellsU('Char.Size').FormulaU      = '6 pt'
+            $fProj.CellsU('Char.Size').FormulaU       = '6 pt'
             $fProj.CellsU('Para.HorzAlign').FormulaU = '0'
+            $fProj.CellsU('VerticalAlign').FormulaU  = '0'
+            $fProj.SendToBack()
         }
         Write-Host "  [$pgName] Added doc footer."
 
@@ -480,9 +491,11 @@ try {
         $lgHdr.Text = 'CONNECTION LEGEND'
         $lgHdr.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr '#FAFAFA'))"
         $lgHdr.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#FAFAFA'))"
-        $lgHdr.CellsU('Char.Size').FormulaU      = '6 pt'
+        $lgHdr.CellsU('Char.Size').FormulaU       = '6 pt'
         $lgHdr.CellsU('Char.Style').FormulaU     = '17'
         $lgHdr.CellsU('Para.HorzAlign').FormulaU = '0'
+        $lgHdr.CellsU('VerticalAlign').FormulaU  = '0'
+        $lgHdr.SendToBack()
 
         # Swatch line + text label per link type
         for ($li = 0; $li -lt $lgndDefs.Count; $li++) {
@@ -504,8 +517,10 @@ try {
             $lbl.Text  = $ld.name
             $lbl.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr '#FAFAFA'))"
             $lbl.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#FAFAFA'))"
-            $lbl.CellsU('Char.Size').FormulaU      = '6 pt'
+            $lbl.CellsU('Char.Size').FormulaU       = '6 pt'
             $lbl.CellsU('Para.HorzAlign').FormulaU = '0'
+            $lbl.CellsU('VerticalAlign').FormulaU  = '0'
+            $lbl.SendToBack()
         }
         Write-Host "  [$pgName] Added legend."
 

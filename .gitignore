@@ -1,9 +1,14 @@
-# Generated Visio output files
-samples/*.vsdx
+# Generated Visio output files (keep the named sample, exclude timestamped builds)
+samples/*-2026*.vsdx
+samples/*-2025*.vsdx
+samples/branch-office*.vsdx
+samples/single-router*.vsdx
+samples/circle-test*.vsdx
 samples/*.png
 
-# Keep docs screenshots
+# Keep docs screenshots and the sample VSDX
 !docs/*.png
+!samples/Company-Network-Branch-Offices.vsdx
 
 # Windows
 Thumbs.db

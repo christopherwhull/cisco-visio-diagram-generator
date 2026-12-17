@@ -35,11 +35,11 @@
         { "id": "core-sw",   "master": "Layer 3 switch",   "label": "C9300-48P\n10.1.40.1",         "x": 2.95, "y": 2.65, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
         { "id": "access-sw", "master": "Workgroup switch", "label": "C9200-24P\n10.1.40.10",        "x": 1.20, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "access", "fontSize": 6 },
         { "id": "wlc",       "master": "WLAN controller",  "label": "C9800-40\n10.1.40.5",          "x": 4.70, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
-        { "id": "pc1",       "master": "Workstation",      "label": "User PC\n10.1.10.10",          "x": 0.50, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6 },
-        { "id": "phone1",    "master": "IP phone",         "label": "IP Phone\n10.1.20.10",         "x": 1.38, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 15.4 },
-        { "id": "ap1",       "master": "AccessPoint",      "label": "AP-9120-1\n10.1.40.21",        "x": 4.13, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
-        { "id": "ap2",       "master": "AccessPoint",      "label": "AP-9120-2\n10.1.40.22",        "x": 4.88, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
-        { "id": "ap3",       "master": "AccessPoint",      "label": "AP-9120-3\n10.1.40.23",        "x": 5.63, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 }
+        { "id": "pc1",       "master": "Workstation",      "label": "User PC\n10.1.10.10",          "x": 0.50, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6 },
+        { "id": "phone1",    "master": "IP phone",         "label": "IP Phone\n10.1.20.10",         "x": 1.38, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 15.4 },
+        { "id": "ap1",       "master": "AccessPoint",      "label": "AP-9120-1\n10.1.40.21",        "x": 4.13, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap2",       "master": "AccessPoint",      "label": "AP-9120-2\n10.1.40.22",        "x": 4.88, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap3",       "master": "AccessPoint",      "label": "AP-9120-3\n10.1.40.23",        "x": 5.63, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 }
       ],
       "connectors": [
         { "from": "internet",  "to": "isr",       "linkType": "wan",
@@ -117,11 +117,11 @@
         { "id": "core-sw",   "master": "Layer 3 switch",   "label": "C9300-48P\n10.2.40.1",         "x": 2.95, "y": 2.65, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
         { "id": "access-sw", "master": "Workgroup switch", "label": "C9200-24P\n10.2.40.10",        "x": 1.20, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "access", "fontSize": 6 },
         { "id": "wlc",       "master": "WLAN controller",  "label": "C9800-40\n10.2.40.5",          "x": 4.70, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
-        { "id": "pc1",       "master": "Workstation",      "label": "User PC\n10.2.10.10",          "x": 0.50, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6 },
-        { "id": "phone1",    "master": "IP phone",         "label": "IP Phone\n10.2.20.10",         "x": 1.38, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 15.4 },
-        { "id": "ap1",       "master": "AccessPoint",      "label": "AP-9120-1\n10.2.40.21",        "x": 4.13, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
-        { "id": "ap2",       "master": "AccessPoint",      "label": "AP-9120-2\n10.2.40.22",        "x": 4.88, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
-        { "id": "ap3",       "master": "AccessPoint",      "label": "AP-9120-3\n10.2.40.23",        "x": 5.63, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 }
+        { "id": "pc1",       "master": "Workstation",      "label": "User PC\n10.2.10.10",          "x": 0.50, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6 },
+        { "id": "phone1",    "master": "IP phone",         "label": "IP Phone\n10.2.20.10",         "x": 1.38, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 15.4 },
+        { "id": "ap1",       "master": "AccessPoint",      "label": "AP-9120-1\n10.2.40.21",        "x": 4.13, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap2",       "master": "AccessPoint",      "label": "AP-9120-2\n10.2.40.22",        "x": 4.88, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap3",       "master": "AccessPoint",      "label": "AP-9120-3\n10.2.40.23",        "x": 5.63, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 }
       ],
       "connectors": [
         { "from": "internet",  "to": "isr",       "linkType": "wan",
@@ -199,11 +199,11 @@
         { "id": "core-sw",   "master": "Layer 3 switch",   "label": "C9300-48P\n10.3.40.1",         "x": 2.95, "y": 2.65, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
         { "id": "access-sw", "master": "Workgroup switch", "label": "C9200-24P\n10.3.40.10",        "x": 1.20, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "access", "fontSize": 6 },
         { "id": "wlc",       "master": "WLAN controller",  "label": "C9800-40\n10.3.40.5",          "x": 4.70, "y": 3.70, "width": 0.35, "height": 0.27, "tier": "core",   "fontSize": 6 },
-        { "id": "pc1",       "master": "Workstation",      "label": "User PC\n10.3.10.10",          "x": 0.50, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6 },
-        { "id": "phone1",    "master": "IP phone",         "label": "IP Phone\n10.3.20.10",         "x": 1.38, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 15.4 },
-        { "id": "ap1",       "master": "AccessPoint",      "label": "AP-9120-1\n10.3.40.21",        "x": 4.13, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
-        { "id": "ap2",       "master": "AccessPoint",      "label": "AP-9120-2\n10.3.40.22",        "x": 4.88, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
-        { "id": "ap3",       "master": "AccessPoint",      "label": "AP-9120-3\n10.3.40.23",        "x": 5.63, "y": 4.70, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 }
+        { "id": "pc1",       "master": "Workstation",      "label": "User PC\n10.3.10.10",          "x": 0.50, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6 },
+        { "id": "phone1",    "master": "IP phone",         "label": "IP Phone\n10.3.20.10",         "x": 1.38, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 15.4 },
+        { "id": "ap1",       "master": "AccessPoint",      "label": "AP-9120-1\n10.3.40.21",        "x": 4.13, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap2",       "master": "AccessPoint",      "label": "AP-9120-2\n10.3.40.22",        "x": 4.88, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 },
+        { "id": "ap3",       "master": "AccessPoint",      "label": "AP-9120-3\n10.3.40.23",        "x": 5.63, "y": 4.40, "width": 0.27, "height": 0.27, "tier": "access", "fontSize": 6, "poeW": 20.0 }
       ],
       "connectors": [
         { "from": "internet",  "to": "isr",       "linkType": "wan",
