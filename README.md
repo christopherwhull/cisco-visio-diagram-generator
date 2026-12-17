@@ -7,11 +7,14 @@ A PowerShell script that generates multi-page Cisco network topology diagrams (`
 - **Multi-page diagrams** — one tab per branch/site, all from a single JSON spec
 - **A/Z end connector labels** — each link shows port, IP, and gateway for both endpoints
 - **Structured VLAN & SSID tables** — defined as JSON arrays, rendered automatically
-- **PoE budget totals** — calculates and displays cumulative PoE watts above each switch
-- **Branch info box** — dynamic top-right panel rendered from JSON fields (no hardcoding)
+- **PoE budget totals** — calculates and displays cumulative PoE watts beside each switch
+- **Branch info box** — dynamic top-right panel rendered from JSON fields
 - **Document footer** — file path, creation date, script run time, project metadata
-- **Connection legend** — colored line swatches matching actual connector styles
-- **SDN / virtual device support** — node master shapes and labels fully configurable
+- **Connection legend** — colored line swatches matching actual connector styles; custom entries supported
+- **Fully JSON-driven layout** — every auto-placed element (title, info box, legend, footer, PoE labels) has pixel-exact overrides with hardcoded defaults
+- **Style overrides** — colors and font sizes per element via `diagram.style`
+- **Show/hide toggles** — suppress any panel per page via `diagram.show`
+- **Print setup** — tabloid landscape fit-1×1 by default; paper size, orientation, scale all JSON-driven
 
 ## Requirements
 
@@ -34,7 +37,7 @@ The output filename is auto-timestamped. If the spec has a `site.name`, that bec
 
 ```json
 {
-  "site": { "name": "...", "code": "...", "noc": "...", "emergency": "..." },
+  "site":    { "name": "...", "code": "...", "noc": "...", "emergency": "..." },
   "project": { "name": "...", "start": "...", "end": "...", "funded": "...",
                "clientAcceptance": "...", "designAcceptedBy": "..." },
   "pages": [
@@ -43,15 +46,15 @@ The output filename is auto-timestamped. If the spec has a `site.name`, that bec
       "branchInfo": { "name": "...", "code": "...", "address": "...", "noc": "...", "emergency": "..." },
       "nodes":      [ { "id": "isr", "master": "Router", "label": "ISR4331\n10.1.0.1",
                         "x": 2.95, "y": 0.65, "width": 0.35, "height": 0.27,
-                        "tier": "wan", "fontSize": 6, "poeW": 0 } ],
+                        "tier": "wan", "fontSize": 6 } ],
       "connectors": [ { "from": "internet", "to": "isr", "linkType": "wan",
                         "aPort": "ISP-GE", "aIp": "203.0.113.1/30",
-                        "zPort": "Gi0/0/0", "zIp": "203.0.113.2/30", "zGw": "203.0.113.1" } ],
-      "vlans": [ { "id": 10, "name": "Users", "subnet": "10.1.10.0/24", "gw": "10.1.10.1" } ],
-      "ssids": [ { "name": "Corp-Secure", "vlan": 30, "security": "WPA3-Ent", "band": "5GHz" } ],
-      "textBoxes": [ { "id": "vlan-ssid-table", "x": 6.15, "y": 1.80,
-                       "width": 2.70, "height": 2.50, "fontSize": 6,
-                       "bgColor": "#F0F7ED", "generateFrom": "vlans-ssids" } ]
+                        "zPort": "Gi0/0/0", "zIp": "203.0.113.2/30" } ],
+      "vlans":      [ { "id": 10, "name": "Users", "subnet": "10.1.10.0/24", "gw": "10.1.10.1" } ],
+      "ssids":      [ { "name": "Corp-Secure", "vlan": 30, "security": "WPA3-Ent", "band": "5GHz" } ],
+      "textBoxes":  [ { "id": "vlan-ssid-table", "x": 0.4, "y": 0.4,
+                        "width": 3.5, "height": 2.75, "fontSize": 6,
+                        "bgColor": "#F0F7ED", "generateFrom": "vlans-ssids" } ]
     }
   ]
 }
@@ -72,9 +75,75 @@ The output filename is auto-timestamped. If the spec has a `site.name`, that bec
 | `diagonal` | `true` for straight diagonal routing |
 | `fromSide` | `"left"` or `"right"` to offset the A-end attachment point |
 
+## Layout, Style & Show Overrides
+
+All box placements and styles have hardcoded defaults. Add any of these to `diagram` to override — omit any field to keep the default.
+
+### Print setup
+```json
+"printSetup": {
+  "paperKind": 5,     // 5=Tabloid (11×17"), 1=Letter, 9=A4
+  "landscape": true,
+  "fitPagesX": 1,
+  "fitPagesY": 1
+}
+```
+
+### Show/hide panels
+```json
+"show": {
+  "titleBox": true,
+  "infoBox":  true,
+  "footer":   true,
+  "legend":   true
+}
+```
+
+### Box positions (`diagram.layout`)
+| Section | Fields | Defaults |
+|---------|--------|----------|
+| `titleBox` | `x`, `yFromTop`, `width`, `height` | 0.4, 0.1, 5.1, 0.4 |
+| `infoBox` | `xFromRight`, `yFromTop`, `width`, `height` | 0.15, 0.25, 2.70, 1.40 |
+| `legend` | `xFromRight`, `yFromTop`, `width`, `height`, `rowHeight`, `swatchWidth` | 0.15, 4.40, 2.70, 1.20, 0.115, 0.22 |
+| `footer` | `height`, `bottomMargin`, `sideMargin`, `splitRatio` | 1.10, 0.20, 0.15, 0.50 |
+| `poeLabel` | `offsetX`, `width`, `halfHeight` | 0.05, 0.90, 0.08 |
+
+### Colors & fonts (`diagram.style`)
+| Section | Fields | Defaults |
+|---------|--------|----------|
+| `titleBox` | `fontSize`, `fillColor`, `lineColor` | 14, #FFFFFF, #FFFFFF |
+| `infoBox` | `fontSize`, `fillColor`, `lineColor` | 6, #EBF3FB, #7BAFD4 |
+| `legend` | `fontSize`, `bgColor`, `borderColor` | 6, #FAFAFA, #AAAAAA |
+| `footer` | `fontSize`, `bgColor`, `rightFillColor` | 6, #F2F2F2, #EBF3FB |
+| `poeLabel` | `fontSize`, `color` | 5, #7030A0 |
+| `connector` | `labelFontSize` | 5 |
+
+### Custom legend entries
+```json
+"legendEntries": [
+  { "name": "WAN Uplink",   "color": "#C00000", "weight": "2 pt",    "dash": false },
+  { "name": "Routed L3",    "color": "#003087", "weight": "2 pt",    "dash": false },
+  { "name": "Management",   "color": "#7030A0", "weight": "0.75 pt", "dash": true  }
+]
+```
+
 ## Sample
 
-The included `samples/Company-Network-Branch-Offices.json` spec builds a 3-tab diagram for Austin, Dallas, and Houston branches (ISR → SDN-FW → Core Switch → Access/WLC → endpoints).
+The included `samples/Company-Network-Branch-Offices.json` builds a 4-tab diagram:
+
+| Tab | Description |
+|-----|-------------|
+| AUS-01 | Austin branch — dual WAN HA (ISR4331 pair), SDN-FW, C9300, access switch, WLC, 3 APs |
+| DAL-01 | Dallas branch — single WAN, same downstream topology |
+| HOU-01 | Houston branch — single WAN, same downstream topology |
+| ACCESS-01 | Campus access layer — Tabloid 17×11", dual internet → dual router → dual distro → 10 access switches → 30 APs (3 per switch), PoE totals |
+
+## References
+
+- `references/spec-schema.md` — full JSON spec field reference
+- `references/stencil-map.md` — all 292 Cisco master shape names
+- `references/color-guide.md` — color conventions
+- `references/diagram-types.md` — layout patterns by diagram type
 
 ## Claude Code Skill
 
