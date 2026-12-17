@@ -23,6 +23,65 @@ origin at top-left of the page.
 | `pageName` | No | `Network` | Visio page tab name |
 | `pageWidthIn` | No | `11` | Page width in inches |
 | `pageHeightIn` | No | `8.5` | Page height in inches |
+| `legendYTop` | No | `4.40` | Legend top edge, inches from page top (deprecated; prefer `layout.legend.yFromTop`) |
+| `printSetup` | No | tabloid/landscape/fit-1×1 | Print settings — see **`printSetup` object** below |
+| `layout` | No | — | Override box placements — see **`layout` object** below |
+
+---
+
+## `diagram.printSetup` object
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| `paperKind` | `5` | Windows paper kind (5=Tabloid/11×17, 1=Letter, 9=A4) |
+| `landscape` | `true` | `true` for landscape, `false` for portrait |
+| `fitPagesX` | `1` | Fit-to-page columns (0 = use scalePct instead) |
+| `fitPagesY` | `1` | Fit-to-page rows |
+| `scalePct` | — | Fixed scale percent; setting this disables fit-to-page |
+
+---
+
+## `diagram.layout` object
+
+Override any auto-placed box. All measurements in inches. Omit any field to use the default.
+
+### `layout.titleBox`
+| Field | Default | Description |
+|-------|---------|-------------|
+| `x` | `0.4` | Left edge from page left |
+| `yFromTop` | `0.1` | Top edge from page top |
+| `width` | `5.1` | Box width |
+| `height` | `0.4` | Box height |
+
+### `layout.infoBox`
+| Field | Default | Description |
+|-------|---------|-------------|
+| `xFromRight` | `0.15` | Right margin from page right |
+| `yFromTop` | `0.25` | Top edge from page top |
+| `width` | `2.70` | Box width |
+| `height` | `1.40` | Box height |
+
+### `layout.legend`
+| Field | Default | Description |
+|-------|---------|-------------|
+| `xFromRight` | `0.15` | Right margin from page right |
+| `yFromTop` | `4.40` | Top edge from page top |
+| `width` | `2.70` | Box width |
+| `height` | `1.20` | Box height |
+
+### `layout.footer`
+| Field | Default | Description |
+|-------|---------|-------------|
+| `height` | `1.10` | Footer band height |
+| `bottomMargin` | `0.20` | Gap between footer and page bottom |
+| `sideMargin` | `0.15` | Left/right margin |
+
+### `layout.poeLabel`
+| Field | Default | Description |
+|-------|---------|-------------|
+| `offsetX` | `0.05` | Gap between switch right edge and label left |
+| `width` | `0.90` | Label box width |
+| `halfHeight` | `0.08` | Half the label box height (centered on switch)|
 
 ---
 

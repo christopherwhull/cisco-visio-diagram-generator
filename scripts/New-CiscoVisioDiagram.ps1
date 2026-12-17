@@ -193,17 +193,64 @@ try {
         $page.PageSheet.CellsSRC(1,0,0).FormulaU = "$pgW in"
         $page.PageSheet.CellsSRC(1,0,1).FormulaU = "$pgH in"
 
-        # Title box (top-left)
-        $titleShape = $page.DrawRectangle(0.4, ($pgH - 0.1), 5.5, ($pgH - 0.5))
+        # Print setup — default: tabloid (5), landscape (2), fit 1x1
+        $psPaperKind = 5; $psOrient = 2; $psFitX = 1; $psFitY = 1; $psScalePct = 0
+        if ($ps.diagram.PSObject.Properties['printSetup']) {
+            $psu = $ps.diagram.printSetup
+            if ($psu.PSObject.Properties['paperKind'])  { $psPaperKind = [int]$psu.paperKind }
+            if ($psu.PSObject.Properties['landscape'])  { $psOrient    = if ($psu.landscape) { 2 } else { 1 } }
+            if ($psu.PSObject.Properties['fitPagesX'])  { $psFitX      = [int]$psu.fitPagesX }
+            if ($psu.PSObject.Properties['fitPagesY'])  { $psFitY      = [int]$psu.fitPagesY }
+            if ($psu.PSObject.Properties['scalePct'])   { $psScalePct  = [int]$psu.scalePct; $psFitX = 0; $psFitY = 0 }
+        }
+        try {
+            $page.PageSheet.CellsU('PaperKind').FormulaU            = "$psPaperKind"
+            $page.PageSheet.CellsU('PrintPageOrientation').FormulaU = "$psOrient"
+            $page.PageSheet.CellsU('PagesX').FormulaU               = "$psFitX"
+            $page.PageSheet.CellsU('PagesY').FormulaU               = "$psFitY"
+        } catch { Write-Warning "Print setup skipped on $pgName`: $($_.Exception.Message)" }
+
+        # Layout defaults — all box placements; each can be overridden via diagram.layout in JSON
+        $ly = if ($ps.diagram.PSObject.Properties['layout']) { $ps.diagram.layout } else { $null }
+        $sh = if ($ps.diagram.PSObject.Properties['style'])  { $ps.diagram.style  } else { $null }
+        $showCfg = if ($ps.diagram.PSObject.Properties['show']) { $ps.diagram.show } else { $null }
+
+        function Get-LyVal($section, $key, $default) {
+            if ($ly -and $ly.PSObject.Properties[$section]) {
+                $sec = $ly.PSObject.Properties[$section].Value
+                if ($sec.PSObject.Properties[$key]) { return [double]$sec.PSObject.Properties[$key].Value }
+            }
+            return $default
+        }
+        function Get-StVal($section, $key, $default) {
+            if ($sh -and $sh.PSObject.Properties[$section]) {
+                $sec = $sh.PSObject.Properties[$section].Value
+                if ($sec.PSObject.Properties[$key]) { return $sec.PSObject.Properties[$key].Value }
+            }
+            return $default
+        }
+        function Get-ShowVal($key) {
+            if ($showCfg -and $showCfg.PSObject.Properties[$key]) { return [bool]($showCfg.PSObject.Properties[$key].Value) }
+            return $true
+        }
+
+        # Title box defaults: x=0.4, yFromTop=0.1, width=5.1, height=0.4
+        $tbX       = Get-LyVal 'titleBox' 'x'         0.4
+        $tbYFrom   = Get-LyVal 'titleBox' 'yFromTop'  0.1
+        $tbWidth   = Get-LyVal 'titleBox' 'width'     5.1
+        $tbHeight  = Get-LyVal 'titleBox' 'height'    0.4
+        if (Get-ShowVal 'titleBox') {
+        $titleShape = $page.DrawRectangle($tbX, ($pgH - $tbYFrom), ($tbX + $tbWidth), ($pgH - $tbYFrom - $tbHeight))
         $titleShape.Text = $pgTitle
         $titleShape.Name = 'diagram_title'
-        $titleShape.CellsU('LineColor').FormulaU      = 'THEMEGUARD(RGB(255,255,255))'
-        $titleShape.CellsU('FillForegnd').FormulaU    = 'THEMEGUARD(RGB(255,255,255))'
-        $titleShape.CellsU('Char.Size').FormulaU        = '14 pt'
-        $titleShape.CellsU('Char.Style').FormulaU      = '17'
-        $titleShape.CellsU('Para.HorzAlign').FormulaU  = '0'
-        $titleShape.CellsU('VerticalAlign').FormulaU   = '0'
+        $titleShape.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr (Get-StVal 'titleBox' 'lineColor' '#FFFFFF')))"
+        $titleShape.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr (Get-StVal 'titleBox' 'fillColor' '#FFFFFF')))"
+        $titleShape.CellsU('Char.Size').FormulaU      = "$(Get-StVal 'titleBox' 'fontSize' 14) pt"
+        $titleShape.CellsU('Char.Style').FormulaU     = '17'
+        $titleShape.CellsU('Para.HorzAlign').FormulaU = '0'
+        $titleShape.CellsU('VerticalAlign').FormulaU  = '0'
         $titleShape.SendToBack()
+        }
 
         # Row auto-layout: nodes with 'row' but no 'x' get evenly-spaced X
         $layoutStart = if ($ps.diagram.PSObject.Properties['contentStartX']) { $ps.diagram.contentStartX } else { 0.4 }
@@ -306,7 +353,7 @@ try {
             $connLabel = Build-ConnLabel $conn
             if ($connLabel) {
                 $connector.Text = $connLabel
-                $connector.CellsU('Char.Size').FormulaU = '5 pt'
+                $connector.CellsU('Char.Size').FormulaU = "$(Get-StVal 'connector' 'labelFontSize' 5) pt"
             }
 
             Write-Host "    Connected: $($conn.from) -> $($conn.to)"
@@ -330,16 +377,20 @@ try {
             $totalPoe = $switchPoeTotals[$swId]
             if ($totalPoe -gt 0 -and $shapeMap.ContainsKey($swId)) {
                 $swNode = $ps.nodes | Where-Object { $_.id -eq $swId } | Select-Object -First 1
-                $cx     = $swNode.x + $swNode.width  / 2
-                $topV   = $pgH - $swNode.y
-                $poeBox = $page.DrawRectangle(($cx - 0.50), ($topV + 0.22), ($cx + 0.50), ($topV + 0.07))
+                # poeLabel defaults: offsetX=0.05, width=0.90, halfHeight=0.08
+                $plOffX = Get-LyVal 'poeLabel' 'offsetX'    0.05
+                $plW    = Get-LyVal 'poeLabel' 'width'      0.90
+                $plHH   = Get-LyVal 'poeLabel' 'halfHeight' 0.08
+                $rightX = $swNode.x + $swNode.width + $plOffX
+                $midV   = $pgH - $swNode.y - $swNode.height / 2
+                $poeBox = $page.DrawRectangle($rightX, ($midV + $plHH), ($rightX + $plW), ($midV - $plHH))
                 $poeBox.Text = "PoE: $($totalPoe.ToString('F1'))W"
                 $poeBox.CellsU('LinePattern').FormulaU    = '0'
                 $poeBox.CellsU('FillPattern').FormulaU    = '0'
-                $poeBox.CellsU('Char.Size').FormulaU      = '5 pt'
+                $poeBox.CellsU('Char.Size').FormulaU      = "$(Get-StVal 'poeLabel' 'fontSize' 5) pt"
                 $poeBox.CellsU('Para.HorzAlign').FormulaU = '1'
                 $poeBox.CellsU('VerticalAlign').FormulaU  = '0'
-                $poeBox.CellsU('Char.Color').FormulaU     = "THEMEGUARD($(To-VisBgr '#7030A0'))"
+                $poeBox.CellsU('Char.Color').FormulaU     = "THEMEGUARD($(To-VisBgr (Get-StVal 'poeLabel' 'color' '#7030A0')))"
                 $poeBox.SendToBack()
             }
         }
@@ -384,13 +435,16 @@ try {
 
         # Branch-info box (top-right) - all fields from branchInfo rendered dynamically
         $branchInfo = if ($ps.PSObject.Properties['branchInfo']) { $ps.branchInfo } elseif ($topSite) { $topSite } else { $null }
-        if ($branchInfo) {
-            $ibW    = 2.70
-            $ibH    = 1.40
-            $ibL    = $pgW - $ibW - 0.15
-            $ibR    = $pgW - 0.15
-            $ibTopV = $pgH - 0.25
-            $ibBotV = $pgH - 0.25 - $ibH
+        if ($branchInfo -and (Get-ShowVal 'infoBox')) {
+            # infoBox defaults: xFromRight=0.15, yFromTop=0.25, width=2.70, height=1.40
+            $ibW    = Get-LyVal 'infoBox' 'width'       2.70
+            $ibH    = Get-LyVal 'infoBox' 'height'      1.40
+            $ibXR   = Get-LyVal 'infoBox' 'xFromRight'  0.15
+            $ibYT   = Get-LyVal 'infoBox' 'yFromTop'    0.25
+            $ibL    = $pgW - $ibW - $ibXR
+            $ibR    = $pgW - $ibXR
+            $ibTopV = $pgH - $ibYT
+            $ibBotV = $pgH - $ibYT - $ibH
 
             $ibShape = $page.DrawRectangle($ibL, $ibTopV, $ibR, $ibBotV)
             $ibShape.Name = 'branch_info'
@@ -402,9 +456,9 @@ try {
             }
             $ibShape.Text = $lines -join "`n"
 
-            $ibShape.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr '#EBF3FB'))"
-            $ibShape.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#7BAFD4'))"
-            $ibShape.CellsU('Char.Size').FormulaU       = '6 pt'
+            $ibShape.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr (Get-StVal 'infoBox' 'fillColor' '#EBF3FB')))"
+            $ibShape.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr (Get-StVal 'infoBox' 'lineColor' '#7BAFD4')))"
+            $ibShape.CellsU('Char.Size').FormulaU      = "$(Get-StVal 'infoBox' 'fontSize' 6) pt"
             $ibShape.CellsU('Para.HorzAlign').FormulaU = '0'
             $ibShape.CellsU('VerticalAlign').FormulaU  = '0'
             $ibShape.SendToBack()
@@ -412,19 +466,28 @@ try {
         }
 
         # Document footer — left: doc/file info  |  right: project info (if present)
+        if (Get-ShowVal 'footer') {
         $elapsed   = (Get-Date) - $scriptStart
-        $fH        = 1.10
-        $fTopV     = 0.20 + $fH
-        $fBotV     = 0.20
-        $fL        = 0.15
-        $fR        = $pgW - 0.15
-        $fMid      = $fL + ($fR - $fL) * 0.50
+        # footer defaults: height=1.10, bottomMargin=0.20, sideMargin=0.15
+        $fH        = Get-LyVal 'footer' 'height'       1.10
+        $fBotMgn   = Get-LyVal 'footer' 'bottomMargin' 0.20
+        $fSideMgn  = Get-LyVal 'footer' 'sideMargin'   0.15
+        $fTopV     = $fBotMgn + $fH
+        $fBotV     = $fBotMgn
+        $fL        = $fSideMgn
+        $fR        = $pgW - $fSideMgn
+        $fSplit    = Get-LyVal 'footer' 'splitRatio'    0.50
+        $fMid      = $fL + ($fR - $fL) * $fSplit
+
+        $fBgColor  = Get-StVal 'footer' 'bgColor'         '#F2F2F2'
+        $fRtColor  = Get-StVal 'footer' 'rightFillColor'  '#EBF3FB'
+        $fFontSize = Get-StVal 'footer' 'fontSize'        6
 
         # Background
         $fBg = $page.DrawRectangle($fL, $fTopV, $fR, $fBotV)
         $fBg.Name = 'footer_bg'
         $fBg.Text = ''
-        $fBg.CellsU('FillForegnd').FormulaU  = "THEMEGUARD($(To-VisBgr '#F2F2F2'))"
+        $fBg.CellsU('FillForegnd').FormulaU  = "THEMEGUARD($(To-VisBgr $fBgColor))"
         $fBg.CellsU('LineColor').FormulaU    = "THEMEGUARD($(To-VisBgr '#AAAAAA'))"
         $fBg.SendToBack()
 
@@ -433,9 +496,9 @@ try {
         $fDoc.Name = 'footer_doc'
         $fFileName = [System.IO.Path]::GetFileName($OutputPath)
         $fDoc.Text = "Document: $pgTitle`nFile: $fFileName`nPath: $OutputPath`nCreated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  |  Run time: $([math]::Round($elapsed.TotalSeconds,1))s"
-        $fDoc.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr '#F2F2F2'))"
-        $fDoc.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#F2F2F2'))"
-        $fDoc.CellsU('Char.Size').FormulaU       = '6 pt'
+        $fDoc.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr $fBgColor))"
+        $fDoc.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr $fBgColor))"
+        $fDoc.CellsU('Char.Size').FormulaU      = "$fFontSize pt"
         $fDoc.CellsU('Para.HorzAlign').FormulaU = '0'
         $fDoc.CellsU('VerticalAlign').FormulaU  = '0'
 
@@ -449,15 +512,17 @@ try {
                 $pLines += "${label}: $($prop.Value)"
             }
             $fProj.Text = $pLines -join "`n"
-            $fProj.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr '#EBF3FB'))"
-            $fProj.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#F2F2F2'))"
-            $fProj.CellsU('Char.Size').FormulaU       = '6 pt'
+            $fProj.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr $fRtColor))"
+            $fProj.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr $fBgColor))"
+            $fProj.CellsU('Char.Size').FormulaU      = "$fFontSize pt"
             $fProj.CellsU('Para.HorzAlign').FormulaU = '0'
             $fProj.CellsU('VerticalAlign').FormulaU  = '0'
         }
         Write-Host "  [$pgName] Added doc footer."
+        } # /show footer
 
         # Auto legend - right panel, below VLAN table - swatch lines drawn from linkStyle definitions
+        if (Get-ShowVal 'legend') {
         $lgndDefs = @(
             @{ name = 'WAN Uplink';       color = '#C00000'; weight = '2 pt';    dash = $false }
             @{ name = 'Routed L3';        color = '#003087'; weight = '2 pt';    dash = $false }
@@ -467,29 +532,48 @@ try {
             @{ name = 'Management';       color = '#7030A0'; weight = '0.75 pt'; dash = $true  }
             @{ name = 'Port-Channel';     color = '#C55A11'; weight = '1.5 pt';  dash = $false }
         )
-        $lgX    = $pgW - 2.70 - 0.15
-        $lgYTop = 4.40
-        $lgW    = 2.70
-        $lgH    = 1.20
+        # Override default entries if diagram.legendEntries is provided
+        if ($ps.diagram.PSObject.Properties['legendEntries']) {
+            $lgndDefs = @()
+            foreach ($le in $ps.diagram.legendEntries) {
+                $lgndDefs += @{
+                    name   = $le.name
+                    color  = $le.color
+                    weight = if ($le.PSObject.Properties['weight']) { $le.weight } else { '1 pt' }
+                    dash   = if ($le.PSObject.Properties['dash'])   { [bool]$le.dash } else { $false }
+                }
+            }
+        }
+        # legend defaults: xFromRight=0.15, yFromTop=4.40, width=2.70, height=1.20
+        $lgXR   = Get-LyVal 'legend' 'xFromRight'  0.15
+        $lgYTop = if ($ps.diagram.PSObject.Properties['legendYTop']) { [double]$ps.diagram.legendYTop } `
+                  else { Get-LyVal 'legend' 'yFromTop' 4.40 }
+        $lgW    = Get-LyVal 'legend' 'width'  2.70
+        $lgH    = Get-LyVal 'legend' 'height' 1.20
+        $lgX    = $pgW - $lgW - $lgXR
         $lgPad  = 0.08
-        $lgRowH = 0.115
-        $lgSwW  = 0.22
+        $lgRowH = Get-LyVal 'legend' 'rowHeight'    0.115
+        $lgSwW  = Get-LyVal 'legend' 'swatchWidth'  0.22
+
+        $lgBgColor     = Get-StVal 'legend' 'bgColor'     '#FAFAFA'
+        $lgBorderColor = Get-StVal 'legend' 'borderColor' '#AAAAAA'
+        $lgFontSize    = Get-StVal 'legend' 'fontSize'    6
 
         # Background box
         $lgBg = $page.DrawRectangle($lgX, ($pgH - $lgYTop), ($lgX + $lgW), ($pgH - $lgYTop - $lgH))
         $lgBg.Name = 'legend_bg'
         $lgBg.Text = ''
-        $lgBg.CellsU('FillForegnd').FormulaU = "THEMEGUARD($(To-VisBgr '#FAFAFA'))"
-        $lgBg.CellsU('LineColor').FormulaU   = "THEMEGUARD($(To-VisBgr '#AAAAAA'))"
+        $lgBg.CellsU('FillForegnd').FormulaU = "THEMEGUARD($(To-VisBgr $lgBgColor))"
+        $lgBg.CellsU('LineColor').FormulaU   = "THEMEGUARD($(To-VisBgr $lgBorderColor))"
 
         # Header label
         $lgHdr = $page.DrawRectangle(($lgX + $lgPad), ($pgH - $lgYTop - $lgPad),
                                      ($lgX + $lgW - $lgPad), ($pgH - $lgYTop - $lgPad - 0.10))
         $lgHdr.Name = 'legend_header'
         $lgHdr.Text = 'CONNECTION LEGEND'
-        $lgHdr.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr '#FAFAFA'))"
-        $lgHdr.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#FAFAFA'))"
-        $lgHdr.CellsU('Char.Size').FormulaU       = '6 pt'
+        $lgHdr.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr $lgBgColor))"
+        $lgHdr.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr $lgBgColor))"
+        $lgHdr.CellsU('Char.Size').FormulaU      = "$lgFontSize pt"
         $lgHdr.CellsU('Char.Style').FormulaU     = '17'
         $lgHdr.CellsU('Para.HorzAlign').FormulaU = '0'
         $lgHdr.CellsU('VerticalAlign').FormulaU  = '0'
@@ -512,13 +596,14 @@ try {
                                        ($lgX + $lgW - $lgPad),            ($pgH - $rowYtop - $lgRowH))
             $lbl.Name  = "legend_lbl_$li"
             $lbl.Text  = $ld.name
-            $lbl.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr '#FAFAFA'))"
-            $lbl.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#FAFAFA'))"
-            $lbl.CellsU('Char.Size').FormulaU       = '6 pt'
+            $lbl.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr $lgBgColor))"
+            $lbl.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr $lgBgColor))"
+            $lbl.CellsU('Char.Size').FormulaU      = "$lgFontSize pt"
             $lbl.CellsU('Para.HorzAlign').FormulaU = '0'
             $lbl.CellsU('VerticalAlign').FormulaU  = '1'
         }
         Write-Host "  [$pgName] Added legend."
+        } # /show legend
 
         # Export PNG for every page — first page uses PreviewPath, others get -PageName suffix
         $pagePng = if (-not $previewExported) {
