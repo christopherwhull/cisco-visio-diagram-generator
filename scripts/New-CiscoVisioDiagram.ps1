@@ -172,11 +172,19 @@ try {
     Write-Host "  Attached to running Visio."
 } catch {
     Write-Host "  Launching Visio..."
+    # Clear autorecover files so Visio starts without recovery dialogs
+    Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Visio" -Filter "VSO*.vsdm.tmp" -ErrorAction SilentlyContinue |
+        Remove-Item -Force -ErrorAction SilentlyContinue
     Start-Process -FilePath "VISIO.EXE"
-    Start-Sleep -Seconds 5
-    $visio = [System.Runtime.InteropServices.Marshal]::GetActiveObject("Visio.Application")
+    $visio = $null
+    $waited = 0
+    while (-not $visio -and $waited -lt 30) {
+        Start-Sleep -Seconds 2; $waited += 2
+        try { $visio = [System.Runtime.InteropServices.Marshal]::GetActiveObject("Visio.Application") } catch {}
+    }
+    if (-not $visio) { throw "Visio did not start within 30 seconds." }
     $ownProc = $true
-    Write-Host "  Visio $($visio.Version) ready."
+    Write-Host "  Visio $($visio.Version) ready (waited ${waited}s)."
 }
 
 try {
