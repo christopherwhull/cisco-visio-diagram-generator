@@ -1,4 +1,4 @@
-co---
+---
 name: cisco-visio
 description: >
   Generates Cisco-centric Visio diagrams (.vsdx) using Visio COM automation and the user's
@@ -59,16 +59,21 @@ Create a spec file following the format in `references/spec-schema.md`.
 - `x`, `y` — position in inches from top-left of page
 - `width`, `height` — shape size in inches (typical Cisco icon: 1.0 × 0.75)
 - `tier` — `core`, `distribution`, `access`, `wan`, `dmz`, `datacenter`, `management`
-- `poeW` — PoE watts drawn; non-zero values are summed and shown beside each upstream switch
+- `poeW` — PoE watts drawn; non-zero values are summed and shown as a "PoE NN.NW" line in each upstream switch's name label
 - `fontSize` — label font size in pt (default 7)
-- `labelInside` — `true` to center the label inside the shape boundary (use on Cloud/Internet shapes)
+- `labelSide` — where the label goes: `outer` (default: left of nodes in the left half of the page, right of the rest, away from links), `left`, `right`, `below`, or `inside`. Outside labels are separate text shapes that follow the node and that connectors do not route around. Use `inside` with `"labelColor": "black"` on Cloud shapes, `below` for bottom-row devices such as APs
+- `labelInside` — legacy; `true` is the same as `"labelSide": "inside"`
 
 **Key fields per connector:**
 - `from`, `to` — node IDs to connect
-- `linkType` — `routed`, `trunk`, `access`, `wan`, `management`, `wireless`, `portchannel`
+- `linkType` — `routed`, `trunk`, `access`, `wan`, `management`, `wireless`, `portchannel`, `ha`
 - `aPort`/`zPort`, `aIp`/`zIp`, `aGw`/`zGw` — A/Z end labels for interface, IP, gateway
 - `diagonal: true` — straight diagonal routing instead of right-angle
-- `fromSide` — `"left"` or `"right"` to offset A-end attachment
+- `fromSide` — `"left"` or `"right"` to offset A-end attachment; `"center"` = bottom-centre; `"middle"` = shape centre (line emerges from behind the shape — use on clouds)
+- `labelPos` — `0`-`1` fraction along the connector to move the label; use e.g. `0.33`/`0.67` on
+  a crossing pair so the labels don't overlap at the intersection
+- Label format: `linkType: "routed"` combines `Interface IP(CIDR)` on one line per end (blank
+  line between A/Z); other link types keep interface and IP/mode on separate lines
 
 **Layout, style and show overrides** (all optional, all have hardcoded defaults):
 ```json
@@ -76,7 +81,7 @@ Create a spec file following the format in `references/spec-schema.md`.
   "printSetup": { "paperKind": 5, "landscape": true, "fitPagesX": 1, "fitPagesY": 1 },
   "show":   { "titleBox": true, "infoBox": true, "footer": true, "legend": true },
   "layout": { "legend": { "yFromTop": 1.80 }, "footer": { "splitRatio": 0.50 } },
-  "style":  { "titleBox": { "fontSize": 14 }, "poeLabel": { "color": "#7030A0" } },
+  "style":  { "titleBox": { "fontSize": 14 } },
   "legendEntries": [ { "name": "WAN", "color": "#C00000", "weight": "2 pt", "dash": false } ]
 }
 ```
@@ -107,6 +112,10 @@ powershell -ExecutionPolicy Bypass -File `
 ```
 
 Add `-Force` to overwrite an existing file.
+
+Add `-KillExistingVisio` only if you need to force-close a hung Visio process and clear its
+recovery folder before starting — off by default, since it discards unsaved work in any other
+open Visio document (including another user's session on a shared machine).
 
 Add `-ListMasters` to dump every available master name and its source stencil — no diagram
 is drawn. Output is tab-separated (`MasterName <TAB> Stencil`):
@@ -177,3 +186,26 @@ Extra stencils available in `%USERPROFILE%\Documents\My Shapes\Cisco\`:
 | `management` | Purple #7030A0 — 0.75pt dashed |
 | `wireless` | Teal #00B0F0 — 1pt |
 | `portchannel` | Dark orange #C55A11 — 1.5pt |
+| `ha` | Green #00A651 — 1.5pt dashed (firewall/router HA or failover link) |
+
+## Page setup — COM ShapeSheet notes
+
+Three Visio COM behaviors that are non-obvious and must be preserved in the script:
+
+| Goal | Correct call | What fails |
+|------|-------------|------------|
+| Set canvas width/height | `CellsU('PageWidth').FormulaU = "17"` | `CellsSRC(1,0,0)` returns null/zero in PS7 |
+| Activate fit-to-pages print zoom | `CellsU('OnPage').FormulaU = "TRUE"` | Setting `PagesX`/`PagesY` alone — `OnPage` stays FALSE and dialog shows "Adjust to 100%" |
+| Start Visio in PS7 | `New-Object -ComObject Visio.Application` | `Marshal.GetActiveObject` removed in .NET Core |
+
+**Canvas size**: use a bare number — `"17"` not `"17 in"` or `"17 in."`. PageWidth/PageHeight native unit is inches, so the number is taken directly. Any unit suffix causes a silent failure.
+
+**Print zoom**: `OnPage` is the mode switch. Without it, `PagesX = 1` and `PagesY = 1` are stored in the XML but Visio's Page Setup ▸ Print Setup tab still shows "Adjust to 100% normal size". Set `OnPage = TRUE` to activate "Fit to 1×1 pages" mode.
+
+**paperKind mapping** (schema → Visio `PaperKind` cell value):
+
+| JSON `paperKind` | Paper | Visio cell value |
+|-----------------|-------|-----------------|
+| `5` | Tabloid 11×17" | `5` |
+| `1` | Letter 8.5×11" | `1` |
+| `9` | A4 210×297 mm | `9` |

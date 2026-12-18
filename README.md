@@ -6,12 +6,14 @@ A PowerShell script that generates multi-page Cisco network topology diagrams (`
 
 - **Multi-page diagrams** — one tab per branch/site, all from a single JSON spec
 - **A/Z end connector labels** — each link shows port, IP, and gateway for both endpoints
+- **Clean device labels** — name/IP sit beside each icon (`labelSide`), never on it, and never bend links
+- **HA links** — `ha` link type (green dashed) for firewall/router failover pairs
 - **Structured VLAN & SSID tables** — defined as JSON arrays, rendered automatically
-- **PoE budget totals** — calculates and displays cumulative PoE watts beside each switch
+- **PoE budget totals** — calculates and displays cumulative PoE watts as a line in each switch's name label
 - **Branch info box** — dynamic top-right panel rendered from JSON fields
 - **Document footer** — file path, creation date, script run time, project metadata
 - **Connection legend** — colored line swatches matching actual connector styles; custom entries supported
-- **Fully JSON-driven layout** — every auto-placed element (title, info box, legend, footer, PoE labels) has pixel-exact overrides with hardcoded defaults
+- **Fully JSON-driven layout** — every auto-placed element (title, info box, legend, footer) has pixel-exact overrides with hardcoded defaults
 - **Style overrides** — colors and font sizes per element via `diagram.style`
 - **Show/hide toggles** — suppress any panel per page via `diagram.show`
 - **Print setup** — tabloid landscape fit-1×1 by default; paper size, orientation, scale all JSON-driven
@@ -71,6 +73,12 @@ The `output\` folder must exist before running. It can be anywhere — the path 
 
 The output filename is auto-timestamped. If the spec has a `site.name`, that becomes the filename base.
 
+By default the script attaches to a running Visio instance (or launches a new one) without
+touching any existing session. Add `-KillExistingVisio` only if you need to force-close a hung
+Visio process and clear its recovery folder first — this discards unsaved work in *any* open
+Visio document, including another user's session on a shared machine, so it's off unless you
+explicitly ask for it.
+
 ## JSON Spec Structure
 
 ```json
@@ -108,14 +116,15 @@ The output filename is auto-timestamped. If the spec has a `site.name`, that bec
 | `width`, `height` | Shape size in inches |
 | `tier` | Controls fallback rectangle color (see tiers below) |
 | `fontSize` | Label font size in pt (default 7) |
-| `poeW` | PoE watts drawn — summed and shown beside upstream switch |
-| `labelInside` | `true` to center the label text block inside the shape boundary (useful for Cloud, Internet shapes) |
+| `poeW` | PoE watts drawn — summed and shown in the upstream switch's name label |
+| `labelSide` | `outer` (default — left or right of the icon, away from the page centre), `left`, `right`, `below`, or `inside` (white text centred on the shape; use `labelColor: black` on clouds) |
+| `labelInside` | Legacy — `true` equals `"labelSide": "inside"` |
 
 ### Node tiers (control background color)
 `wan` · `dmz` · `core` · `distribution` · `access` · `datacenter` · `management`
 
 ### Connector link types (control line color/weight)
-`wan` · `routed` · `trunk` · `access` · `wireless` · `management` · `portchannel`
+`wan` · `routed` · `trunk` · `access` · `wireless` · `management` · `portchannel` · `ha`
 
 ### Connector fields
 | Field | Description |
@@ -124,7 +133,12 @@ The output filename is auto-timestamped. If the spec has a `site.name`, that bec
 | `aIp` / `zIp` | IP address or mode (Trunk, VLAN N) |
 | `aGw` / `zGw` | Gateway IP (routed links) |
 | `diagonal` | `true` for straight diagonal routing |
-| `fromSide` | `"left"` or `"right"` to offset the A-end attachment point |
+| `fromSide` | `"left"` or `"right"` to offset the A-end attachment point; `"center"` for bottom-centre; `"middle"` to start at the shape centre (use on clouds) |
+| `labelPos` | `0`-`1` fraction along the connector to move the label — use e.g. `0.33`/`0.67` on a crossing pair so the two labels don't overlap at the intersection |
+
+For `linkType: "routed"` with both `aPort`/`aIp` (and/or `zPort`/`zIp`) set, the label renders as
+`Interface IP(CIDR)` on one line per end, with a blank line between the A and Z ends. Other link
+types keep the interface name and IP/mode (`Trunk`, `VLAN N`) on separate lines.
 
 ## Layout, Style & Show Overrides
 
@@ -157,7 +171,6 @@ All box placements and styles have hardcoded defaults. Add any of these to `diag
 | `infoBox` | `xFromRight`, `yFromTop`, `width`, `height` | 0.15, 0.25, 2.70, 1.40 |
 | `legend` | `xFromRight`, `yFromTop`, `width`, `height`, `rowHeight`, `swatchWidth` | 0.15, 4.40, 2.70, 1.20, 0.115, 0.22 |
 | `footer` | `height`, `bottomMargin`, `sideMargin`, `splitRatio` | 1.10, 0.20, 0.15, 0.50 |
-| `poeLabel` | `offsetX`, `width`, `halfHeight` | 0.05, 0.90, 0.08 |
 
 ### Colors & fonts (`diagram.style`)
 | Section | Fields | Defaults |
@@ -166,7 +179,6 @@ All box placements and styles have hardcoded defaults. Add any of these to `diag
 | `infoBox` | `fontSize`, `fillColor`, `lineColor` | 6, #EBF3FB, #7BAFD4 |
 | `legend` | `fontSize`, `bgColor`, `borderColor` | 6, #FAFAFA, #AAAAAA |
 | `footer` | `fontSize`, `bgColor`, `rightFillColor` | 6, #F2F2F2, #EBF3FB |
-| `poeLabel` | `fontSize`, `color` | 5, #7030A0 |
 | `connector` | `labelFontSize` | 5 |
 
 ### Custom legend entries

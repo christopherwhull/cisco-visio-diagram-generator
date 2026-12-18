@@ -179,7 +179,7 @@ function showTab(id, btn) {
     <div class="feat">
       <div class="icon">&#9889;</div>
       <h3>PoE budget totals</h3>
-      <p>Add <code>poeW</code> to any node and the script sums and displays cumulative PoE watts beside each upstream switch.</p>
+      <p>Add <code>poeW</code> to any node and the script sums and shows cumulative PoE watts as a line in each upstream switch's name label.</p>
     </div>
     <div class="feat">
       <div class="icon">&#128249;</div>
@@ -203,8 +203,8 @@ function showTab(id, btn) {
     </div>
     <div class="feat new">
       <div class="icon">&#9729;</div>
-      <h3>Label inside shape</h3>
-      <p>Device labels are centered <strong>inside</strong> the shape by default (white, 9 pt). Opt out with <code>"labelInside": false</code>. Override color with <code>"labelColor": "#RRGGBB"</code> and size with <code>"fontSize": N</code>.</p>
+      <h3>Clean device labels</h3>
+      <p>Device labels sit <strong>beside</strong> the shape by default (black, 9 pt, on the side away from the page centre) so they never cover the icon or bend links. Set <code>"labelSide"</code> to <code>left</code>, <code>right</code>, <code>below</code> or <code>inside</code> to override. Override color with <code>"labelColor": "#RRGGBB"</code> and size with <code>"fontSize": N</code>.</p>
     </div>
     <div class="feat">
       <div class="icon">&#127775;</div>
@@ -322,9 +322,10 @@ cd cisco-visio-diagram-generator</code></pre>
     <tr><td><code>width</code> / <code>height</code></td><td>number</td><td>Shape size in inches (typical icon: 1.0 &times; 0.75)</td></tr>
     <tr><td><code>tier</code></td><td>string</td><td>Background tint: <code>wan</code> · <code>dmz</code> · <code>core</code> · <code>distribution</code> · <code>access</code> · <code>datacenter</code> · <code>management</code></td></tr>
     <tr><td><code>fontSize</code></td><td>number</td><td>Label font size in pt (default <strong>9</strong>)</td></tr>
-    <tr><td><code>labelColor</code></td><td>string</td><td>Label text color — hex <code>#RRGGBB</code> or <code>black</code> / <code>auto</code>. Default: <code>#FFFFFF</code> (white)</td></tr>
-    <tr><td><code>poeW</code></td><td>number</td><td>PoE draw in watts. Non-zero value appended to label; summed beside each upstream switch</td></tr>
-    <tr><td><code>labelInside</code></td><td>boolean</td><td>Centers the text block inside the shape boundary (default <strong>true</strong>). Set <code>false</code> to revert to Visio default (label below icon)</td></tr>
+    <tr><td><code>labelColor</code></td><td>string</td><td>Label text color — hex <code>#RRGGBB</code> or <code>black</code> / <code>auto</code>. Default: black, or <code>#FFFFFF</code> (white) for <code>inside</code> labels</td></tr>
+    <tr><td><code>poeW</code></td><td>number</td><td>PoE draw in watts. Non-zero value appended to label; summed into the upstream switch's name label</td></tr>
+    <tr><td><code>labelSide</code></td><td>string</td><td><code>outer</code> (default), <code>left</code>, <code>right</code>, <code>below</code>, <code>inside</code></td></tr>
+    <tr><td><code>labelInside</code></td><td>boolean</td><td>Legacy: <code>true</code> equals <code>"labelSide": "inside"</code></td></tr>
     <tr><td><code>row</code></td><td>string/number</td><td>Auto-layout row group: nodes with the same <code>row</code> value and no <code>x</code> are spaced evenly across the page</td></tr>
   </table>
 
@@ -337,7 +338,7 @@ cd cisco-visio-diagram-generator</code></pre>
     <tr><td><code>aIp</code> / <code>zIp</code></td><td>IP address or mode string (<code>Trunk</code>, <code>VLAN 10</code>) for each end</td></tr>
     <tr><td><code>aGw</code> / <code>zGw</code></td><td>Gateway IP for routed links</td></tr>
     <tr><td><code>diagonal</code></td><td><code>true</code> — straight diagonal line instead of right-angle routing</td></tr>
-    <tr><td><code>fromSide</code></td><td><code>"left"</code> or <code>"right"</code> — offset A-end attachment point for trunk separation</td></tr>
+    <tr><td><code>fromSide</code></td><td><code>"left"</code> or <code>"right"</code> — offset A-end attachment point for trunk separation; <code>"center"</code> — bottom-centre; <code>"middle"</code> — shape centre (use on clouds)</td></tr>
   </table>
 
   <h3>VLAN entry</h3>
@@ -388,7 +389,6 @@ cd cisco-visio-diagram-generator</code></pre>
     <tr><td><code>infoBox</code></td><td><code>xFromRight</code>, <code>yFromTop</code>, <code>width</code>, <code>height</code></td><td>0.15, 0.25, 2.70, 1.40</td></tr>
     <tr><td><code>legend</code></td><td><code>xFromRight</code>, <code>yFromTop</code>, <code>width</code>, <code>height</code>, <code>rowHeight</code>, <code>swatchWidth</code></td><td>0.15, 4.40, 2.70, 1.20, 0.115, 0.22</td></tr>
     <tr><td><code>footer</code></td><td><code>height</code>, <code>bottomMargin</code>, <code>sideMargin</code>, <code>splitRatio</code></td><td>1.10, 0.20, 0.15, 0.50</td></tr>
-    <tr><td><code>poeLabel</code></td><td><code>offsetX</code>, <code>width</code>, <code>halfHeight</code></td><td>0.05, 0.90, 0.08</td></tr>
   </table>
 
   <h3>Colors &amp; fonts (<code>diagram.style</code>)</h3>
@@ -398,7 +398,6 @@ cd cisco-visio-diagram-generator</code></pre>
     <tr><td><code>infoBox</code></td><td><code>fontSize</code>, <code>fillColor</code>, <code>lineColor</code></td><td>6, #EBF3FB, #7BAFD4</td></tr>
     <tr><td><code>legend</code></td><td><code>fontSize</code>, <code>bgColor</code>, <code>borderColor</code></td><td>6, #FAFAFA, #AAAAAA</td></tr>
     <tr><td><code>footer</code></td><td><code>fontSize</code>, <code>bgColor</code>, <code>rightFillColor</code></td><td>6, #F2F2F2, #EBF3FB</td></tr>
-    <tr><td><code>poeLabel</code></td><td><code>fontSize</code>, <code>color</code></td><td>5, #7030A0</td></tr>
     <tr><td><code>connector</code></td><td><code>labelFontSize</code></td><td>5</td></tr>
   </table>
 

@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
 .SYNOPSIS
     Generates a Cisco network diagram (.vsdx) using Visio COM automation and Cisco stencils.
@@ -16,6 +16,12 @@
 
 .PARAMETER Force
     Accepted for compatibility; output is always a new timestamped file.
+
+.PARAMETER KillExistingVisio
+    Off by default. When set, force-closes any running Visio process and clears its recovery
+    folder before starting. This is destructive to unsaved work in any other open Visio
+    document (including another user's session on a shared machine) — only use it when you
+    know no other Visio session needs to be preserved.
 #>
 [CmdletBinding()]
 param(
@@ -23,7 +29,8 @@ param(
     [Parameter(Mandatory)][string]$OutputPath,
     [string]$PreviewPath,
     [switch]$Force,
-    [switch]$ListMasters   # dump all master names from every loaded stencil then exit
+    [switch]$ListMasters,  # dump all master names from every loaded stencil then exit
+    [switch]$KillExistingVisio   # force-close any running Visio process and clear its recovery folder first (off by default — can discard unsaved work in other open Visio documents)
 )
 
 Set-StrictMode -Version 2.0
@@ -124,16 +131,43 @@ function Build-VlanSsidContent($ps) {
     return $lines -join "`n"
 }
 
-function Build-ConnLabel($conn) {
+function Build-ConnLabel($conn, [bool]$isHorizontal = $false) {
+    # Routed and WAN links: "Interface IP(CIDR)" combined on one line per end (blank line between A/Z).
+    # Other link types (trunk, access, wireless, ...): interface and IP/mode stay on separate
+    # lines, since the Z-side value there is often a mode word like "Trunk" or "VLAN 10" rather
+    # than an address that reads naturally next to the interface name.
+    $lt = if ($conn.PSObject.Properties['linkType']) { $conn.linkType.ToLower() } else { '' }
+
     $aLines = @()
-    if ($conn.PSObject.Properties['aPort'] -and $conn.aPort) { $aLines += $conn.aPort }
-    if ($conn.PSObject.Properties['aIp']   -and $conn.aIp)   { $aLines += $conn.aIp   }
+    if ($lt -in 'routed','wan' -and ($conn.PSObject.Properties['aPort'] -and $conn.aPort) -and ($conn.PSObject.Properties['aIp'] -and $conn.aIp)) {
+        $aLines += "$($conn.aPort) $($conn.aIp)"
+    } else {
+        if ($conn.PSObject.Properties['aPort'] -and $conn.aPort) { $aLines += $conn.aPort }
+        if ($conn.PSObject.Properties['aIp']   -and $conn.aIp)   { $aLines += $conn.aIp   }
+    }
 
     $zLines = @()
-    if ($conn.PSObject.Properties['zPort'] -and $conn.zPort) { $zLines += $conn.zPort }
-    if ($conn.PSObject.Properties['zIp']   -and $conn.zIp)   { $zLines += $conn.zIp   }
+    if ($lt -in 'routed','wan' -and ($conn.PSObject.Properties['zPort'] -and $conn.zPort) -and ($conn.PSObject.Properties['zIp'] -and $conn.zIp)) {
+        $zLines += "$($conn.zPort) $($conn.zIp)"
+    } else {
+        if ($conn.PSObject.Properties['zPort'] -and $conn.zPort) { $zLines += $conn.zPort }
+        if ($conn.PSObject.Properties['zIp']   -and $conn.zIp)   { $zLines += $conn.zIp   }
+    }
 
     if ($aLines.Count -gt 0 -or $zLines.Count -gt 0) {
+        if ($isHorizontal) {
+            # On a horizontal connector, stacking A above a blank line above Z runs the label
+            # well above/below the straight line it sits on. Put A and Z side by side instead,
+            # 5 spaces apart (A-column padded to its widest line so multi-row labels still align).
+            $maxRows = [Math]::Max($aLines.Count, $zLines.Count)
+            $aWidth  = if ($aLines.Count -gt 0) { ($aLines | Measure-Object -Property Length -Maximum).Maximum } else { 0 }
+            $rows = for ($i = 0; $i -lt $maxRows; $i++) {
+                $a = if ($i -lt $aLines.Count) { $aLines[$i] } else { '' }
+                $z = if ($i -lt $zLines.Count) { $zLines[$i] } else { '' }
+                "$($a.PadRight($aWidth))     $z"
+            }
+            return ($rows -join "`n")
+        }
         return ($aLines + @('') + $zLines) -join "`n"
     }
     if ($conn.PSObject.Properties['label'] -and $conn.label) { return $conn.label }
@@ -148,7 +182,8 @@ $linkStyle = @{
     'management'  = @{ color = To-VisBgr '#7030A0'; weight = '0.75 pt'; dash = $true  }
     'wireless'    = @{ color = To-VisBgr '#00B0F0'; weight = '1 pt';    dash = $false }
     'portchannel' = @{ color = To-VisBgr '#C55A11'; weight = '1.5 pt';  dash = $false }
-    'default'     = @{ color = To-VisBgr '#808080'; weight = '1 pt';    dash = $false }
+    'ha'          = @{ color = To-VisBgr '#00A651'; weight = '1.5 pt';  dash = $true  }
+    'default'    = @{ color = To-VisBgr '#808080'; weight = '1 pt';    dash = $false }
 }
 
 $tierFill = @{
@@ -162,43 +197,68 @@ $tierFill = @{
     'default'      = To-VisBgr '#F2F2F2'
 }
 
+# On some machines, a freshly launched (not attached) Visio.Application COM object throws
+# TYPE_E_LIBNOTREGISTERED on direct property/method access (broken/stale PIA type-library
+# registration — reproduced even on .Quit()). Routing these calls through reflection
+# (InvokeMember) uses late binding and sidesteps the broken strong-typed interface cast.
+# NOTE: only use Get-VisioAppProp for properties that return a primitive (e.g. Version) —
+# PowerShell has been observed to null out a COM *object reference* returned via a function's
+# 'return' statement, so object-returning properties (e.g. Documents) must call InvokeMember
+# inline at the call site instead of through this helper.
+function Get-VisioAppProp($app, [string]$name) {
+    return $app.GetType().InvokeMember($name, [System.Reflection.BindingFlags]::GetProperty, $null, $app, @())
+}
+function Set-VisioAppProp($app, [string]$name, $value) {
+    [void]$app.GetType().InvokeMember($name, [System.Reflection.BindingFlags]::SetProperty, $null, $app, @($value))
+}
+function Invoke-VisioAppMethod($app, [string]$name) {
+    [void]$app.GetType().InvokeMember($name, [System.Reflection.BindingFlags]::InvokeMethod, $null, $app, @())
+}
+
 $visio   = $null
 $doc     = $null
 $ownProc = $false
 
 Write-Host "Connecting to Visio..."
-# Always kill hung Visio processes and wipe the recovery folder before starting
-Get-Process -Name "VISIO" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 1
-Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Visio" -ErrorAction SilentlyContinue |
-    Remove-Item -Force -Recurse -ErrorAction SilentlyContinue
-Write-Host "  Recovery folder cleared."
+# Only kill hung Visio processes / wipe the recovery folder when explicitly requested —
+# this is destructive to any other open Visio documents (including other users' sessions).
+if ($KillExistingVisio) {
+    Write-Host "  -KillExistingVisio set: closing any running Visio process and clearing its recovery folder..."
+    Get-Process -Name "VISIO" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 1
+    Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Visio" -ErrorAction SilentlyContinue |
+        Remove-Item -Force -Recurse -ErrorAction SilentlyContinue
+    Write-Host "  Recovery folder cleared."
+}
 
 try {
+    # Try attaching to a running instance first (works on PS5/.NET Framework)
     $visio = [System.Runtime.InteropServices.Marshal]::GetActiveObject("Visio.Application")
     Write-Host "  Attached to running Visio."
 } catch {
+    # PS7/.NET Core: GetActiveObject unavailable — start directly via COM
     Write-Host "  Launching Visio..."
-    Start-Process -FilePath "VISIO.EXE"
-    $visio = $null
-    $waited = 0
-    while (-not $visio -and $waited -lt 30) {
-        Start-Sleep -Seconds 2; $waited += 2
-        try { $visio = [System.Runtime.InteropServices.Marshal]::GetActiveObject("Visio.Application") } catch {}
-    }
-    if (-not $visio) { throw "Visio did not start within 30 seconds." }
+    $visio = New-Object -ComObject Visio.Application
+    if (-not $visio) { throw "Failed to start Visio COM object." }
     $ownProc = $true
-    Write-Host "  Visio $($visio.Version) ready (waited ${waited}s)."
+    Write-Host "  Visio $(Get-VisioAppProp $visio 'Version') ready."
 }
 
+# Fetch Documents once via reflection — direct '$visio.Documents' access has been observed to
+# silently return null on this class of broken-PIA machine (see Get-VisioAppProp above). This
+# fetch must stay inline rather than go through a wrapper function: PowerShell has been observed
+# to lose/null a COM object reference returned via a function's 'return' statement, even though
+# the identical InvokeMember call inline (or returning a primitive like Version) works fine.
+$visioDocs = $visio.GetType().InvokeMember('Documents', [System.Reflection.BindingFlags]::GetProperty, $null, $visio, @())
+
 # Close any open/recovered documents so we start with a clean slate
-$visio.AlertResponse = 2  # auto-dismiss alerts (2 = No/Don't Save)
+Set-VisioAppProp $visio 'AlertResponse' 2  # auto-dismiss alerts (2 = No/Don't Save)
 $docsToClose = @()
-foreach ($d in $visio.Documents) { $docsToClose += $d }
+foreach ($d in $visioDocs) { $docsToClose += $d }
 foreach ($d in $docsToClose) {
     try { $d.Saved = $true; $d.Close() } catch {}
 }
-$visio.AlertResponse = 0  # restore normal alert handling
+Set-VisioAppProp $visio 'AlertResponse' 0  # restore normal alert handling
 Write-Host "  Closed $($docsToClose.Count) existing document(s)."
 
 try {
@@ -206,7 +266,7 @@ try {
     $allStencils = @()
     Write-Host "Loading stencils..."
     foreach ($sf in (@($builtInStencil) + $extraStencilPaths)) {
-        $st = $visio.Documents.OpenEx($sf, 64)
+        $st = $visioDocs.OpenEx($sf, 64)
         $allStencils += $st
         Write-Host "  $([System.IO.Path]::GetFileName($sf)): $($st.Masters.Count) masters"
     }
@@ -246,12 +306,19 @@ try {
         exit 0
     }
 
-    $doc = $visio.Documents.Add('')
+    $doc = $visioDocs.Add('')
     $firstVPage      = $true
     $previewExported = $false
     $firstPageSpec   = $null
 
     foreach ($ps in $pageSpecs) {
+        # Skip pages flagged with "skip": true in the JSON
+        if ($ps.PSObject.Properties['skip'] -and [bool]$ps.skip) {
+            $skipName = if ($ps.PSObject.Properties['diagram'] -and $ps.diagram.PSObject.Properties['pageName']) { $ps.diagram.pageName } else { '(unnamed)' }
+            Write-Host "  Skipping page: $skipName"
+            continue
+        }
+
         $pgW    = if ($ps.diagram.PSObject.Properties['pageWidthIn'])  { $ps.diagram.pageWidthIn  } else { 11 }
         $pgH    = if ($ps.diagram.PSObject.Properties['pageHeightIn']) { $ps.diagram.pageHeightIn } else { 8.5 }
         $pgName = if ($ps.diagram.PSObject.Properties['pageName'])     { $ps.diagram.pageName     } else { 'Network' }
@@ -266,8 +333,8 @@ try {
         }
         $page.Name = $pgName
 
-        $page.PageSheet.CellsSRC(1,0,0).FormulaU = "$pgW in"
-        $page.PageSheet.CellsSRC(1,0,1).FormulaU = "$pgH in"
+        $page.PageSheet.CellsU('PageWidth').FormulaU  = "$pgW"
+        $page.PageSheet.CellsU('PageHeight').FormulaU = "$pgH"
 
         # Print setup — default: tabloid (5), landscape (2), fit 1x1
         $psPaperKind = 5; $psOrient = 2; $psFitX = 1; $psFitY = 1; $psScalePct = 0
@@ -284,6 +351,9 @@ try {
             $page.PageSheet.CellsU('PrintPageOrientation').FormulaU = "$psOrient"
             $page.PageSheet.CellsU('PagesX').FormulaU               = "$psFitX"
             $page.PageSheet.CellsU('PagesY').FormulaU               = "$psFitY"
+            if ($psFitX -gt 0 -or $psFitY -gt 0) {
+                $page.PageSheet.CellsU('OnPage').FormulaU = "TRUE"
+            }
         } catch { Write-Warning "Print setup skipped on $pgName`: $($_.Exception.Message)" }
 
         # Layout defaults — all box placements; each can be overridden via diagram.layout in JSON
@@ -383,8 +453,17 @@ try {
             $nodeFontSize = if ($node.PSObject.Properties['fontSize']) { $node.fontSize } else { 9 }
             $shape.CellsU('Char.Size').FormulaU = "$nodeFontSize pt"
 
-            # Default: white label. Override with "labelColor": "#RRGGBB" or named color.
-            $rawColor = if ($node.PSObject.Properties['labelColor']) { $node.labelColor } else { '#FFFFFF' }
+            # Label placement: "labelSide": outer (default) | left | right | below | inside.
+            # outer = left for nodes in the left half of the page, right otherwise (away from links).
+            # Legacy "labelInside": true still means inside.
+            $labelSide = if ($node.PSObject.Properties['labelSide']) { "$($node.labelSide)".ToLower() } else { 'outer' }
+            if ($node.PSObject.Properties['labelInside'] -and [bool]$node.labelInside) { $labelSide = 'inside' }
+            if ($labelSide -eq 'outer') { $labelSide = if ($cx -lt $pgW / 2) { 'left' } else { 'right' } }
+            $labelInside = $labelSide -eq 'inside'
+
+            # Default colour: black below the icon, white on it. Override with "labelColor": "#RRGGBB" or named color.
+            $defColor = if ($labelInside) { '#FFFFFF' } else { '#000000' }
+            $rawColor = if ($node.PSObject.Properties['labelColor']) { $node.labelColor } else { $defColor }
             if ($rawColor -match '^#([0-9A-Fa-f]{6})$') {
                 $r = [Convert]::ToInt32($Matches[1].Substring(0,2),16)
                 $g = [Convert]::ToInt32($Matches[1].Substring(2,2),16)
@@ -395,10 +474,43 @@ try {
             } else { $visioRgb = 'RGB(255,255,255)' }
             if ($visioRgb) { $shape.CellsU('Char.Color').FormulaU = $visioRgb }
 
-            # Default: label sits on the device. Opt out with "labelInside": false.
-            $labelInside = $true
-            if ($node.PSObject.Properties['labelInside'] -and -not [bool]$node.labelInside) { $labelInside = $false }
-            if ($labelInside) {
+            if (-not $labelInside) {
+                # Outside labels are a separate text shape, not the node's own text block:
+                # dynamic connectors route around a node's text block, so an offset text block
+                # bends every link into it. The label shape follows the node via formulas and is
+                # marked "do not lay out or route around" (ObjType 4) so connectors ignore it.
+                $sn     = $shape.Name
+                $lines  = ($nodeLabel -split "`n").Count
+                $lblH   = [math]::Round($lines * $nodeFontSize * 1.25 / 72 + 0.04, 3)
+                $lbl    = $page.DrawRectangle(0, 0, 1, $lblH)
+                $lbl.Name = "label_$($node.id -replace '-','_')"
+                $lbl.CellsU('FillPattern').FormulaU = '0'
+                $lbl.CellsU('LinePattern').FormulaU = '0'
+                $lbl.CellsU('ObjType').FormulaU     = '4'
+                $lbl.CellsU('Height').FormulaU      = "$lblH in"
+                if ($labelSide -eq 'below') {
+                    $lbl.CellsU('Width').FormulaU = "MAX($sn!Width*1.6,1.3 in)"
+                    $lbl.CellsU('PinX').FormulaU  = "$sn!PinX"
+                    $lbl.CellsU('PinY').FormulaU  = "$sn!PinY-$sn!Height*0.5-0.02 in-Height*0.5"
+                    $lbl.CellsU('Para.HorzAlign').FormulaU = '1'
+                } else {
+                    $left = $labelSide -eq 'left'
+                    $lbl.CellsU('Width').FormulaU = '1.3 in'
+                    $lbl.CellsU('PinX').FormulaU  = if ($left) { "$sn!PinX-$sn!Width*0.5-0.05 in-Width*0.5" }
+                                                    else       { "$sn!PinX+$sn!Width*0.5+0.05 in+Width*0.5" }
+                    $lbl.CellsU('PinY').FormulaU  = "$sn!PinY+$sn!Height*0.5-Height*0.5"
+                    $lbl.CellsU('Para.HorzAlign').FormulaU = if ($left) { '2' } else { '0' }
+                }
+                $lbl.CellsU('LeftMargin').FormulaU   = '0 pt'
+                $lbl.CellsU('RightMargin').FormulaU  = '0 pt'
+                $lbl.CellsU('TopMargin').FormulaU    = '0 pt'
+                $lbl.CellsU('BottomMargin').FormulaU = '0 pt'
+                $lbl.CellsU('VerticalAlign').FormulaU = '0'
+                $lbl.Text = $nodeLabel
+                $lbl.CellsU('Char.Size').FormulaU = "$nodeFontSize pt"
+                if ($visioRgb) { $lbl.CellsU('Char.Color').FormulaU = $visioRgb }
+                $shape.Text = ''
+            } else {
                 $shape.CellsU('TxtPinX').FormulaU    = 'Width*0.5'
                 $shape.CellsU('TxtPinY').FormulaU    = 'Height*0.5'
                 $shape.CellsU('TxtLocPinX').FormulaU = 'TxtWidth*0.5'
@@ -440,6 +552,17 @@ try {
                 }
             }
 
+            # Alt text (accessibility)
+            $altParts = @("Hostname: $nodeHostname")
+            if ($nodeIPAddress)                                                        { $altParts += "IP: $nodeIPAddress" }
+            if ($node.PSObject.Properties['master'] -and $node.master)                { $altParts += "Type: $($node.master)" }
+            if ($node.PSObject.Properties['tier']   -and $node.tier)                  { $altParts += "Tier: $($node.tier)" }
+            if ($node.PSObject.Properties['model']  -and $node.model)                 { $altParts += "Model: $($node.model)" }
+            if ($node.PSObject.Properties['poeW']   -and [double]$node.poeW -gt 0)    { $altParts += "PoE: $($node.poeW)W" }
+            $altText = $altParts -join ', '
+            try { $shape.AltText = $altText } catch {}
+            try { $shape.CellsU('Comment').FormulaU = """$($altText -replace '"', "'")""" } catch {}
+
             $shapeMap[$node.id] = $shape
             Write-Host "    Placed: $($node.id)"
         }
@@ -447,6 +570,9 @@ try {
         # Draw connectors
         Write-Host "  [$pgName] Drawing $($ps.connectors.Count) connectors..."
         $connIdx = 1
+        # Inline InvokeMember (not the Get-VisioAppProp wrapper) — same COM-object-reference-
+        # through-a-function-return issue as $visioDocs above.
+        $connectorTool = $visio.GetType().InvokeMember('ConnectorToolDataObject', [System.Reflection.BindingFlags]::GetProperty, $null, $visio, @())
 
         foreach ($conn in $ps.connectors) {
             if (-not $shapeMap.ContainsKey($conn.from)) { Write-Warning "Unknown node '$($conn.from)' - skipping"; continue }
@@ -455,7 +581,7 @@ try {
             $fromShape = $shapeMap[$conn.from]
             $toShape   = $shapeMap[$conn.to]
 
-            $connector = $page.Drop($visio.ConnectorToolDataObject, 0, 0)
+            $connector = $page.Drop($connectorTool, 0, 0)
             $connector.Name = "connector_$('{0:D3}' -f $connIdx)"
             $connIdx++
 
@@ -471,6 +597,11 @@ try {
             } elseif ($fromSideVal -eq 'right') {
                 $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX + 0.30 in"
                 $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY - $($fromShape.Name)!Height*0.5"
+            } elseif ($fromSideVal -eq 'middle') {
+                # Start at the shape's centre; the connector sits behind the node, so the line
+                # appears to come out of the shape (use on Cloud shapes whose outline doesn't fill the frame).
+                $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX"
+                $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY"
             } elseif ($fromSideVal -eq 'center') {
                 $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY - $($fromShape.Name)!Height*0.5"
             }
@@ -489,10 +620,30 @@ try {
             $connector.CellsU('LineWeight').FormulaU = $ls.weight
             if ($ls.dash) { $connector.CellsU('LinePattern').FormulaU = '2' }
 
-            $connLabel = Build-ConnLabel $conn
+            $connLabel = Build-ConnLabel $conn ([math]::Abs($connector.CellsU('BeginY').Result('in') - $connector.CellsU('EndY').Result('in')) -lt 0.05)
             if ($connLabel) {
                 $connector.Text = $connLabel
                 $connector.CellsU('Char.Size').FormulaU = "$(Get-StVal 'connector' 'labelFontSize' 5) pt"
+            }
+
+            # Default label sits at the connector midpoint (driven by the master's draggable
+            # "TextPosition" control, not a plain TxtPinX formula — TxtPinX is SETATREF-bound to
+            # Controls.TextPosition and silently ignores direct writes). When two connectors
+            # cross (e.g. an X formed by a diagonal mesh), override with "labelPos" (0-1 fraction
+            # of the connector's length) by moving that control, so the two labels land on either
+            # side of the crossing instead of stacking on top of each other — e.g. 0.33 / 0.67.
+            if ($conn.PSObject.Properties['labelPos']) {
+                $labelPos = [double]$conn.labelPos
+                try {
+                    # Width is signed (EndX - BeginX in the connector's local frame), so the same
+                    # labelPos authored for two mirrored crossing connectors (from/to reversed
+                    # left-right) would otherwise resolve to the *same* absolute X and still
+                    # overlap. Normalize against Width's sign so labelPos always reads as "fraction
+                    # from the geometrically left/top end", regardless of which node is from/to.
+                    $connWidth    = $connector.CellsU('Width').Result('in')
+                    $effectivePos = if ($connWidth -lt 0) { 1 - $labelPos } else { $labelPos }
+                    $connector.CellsU('Controls.TextPosition.X').FormulaU = "Width*$effectivePos"
+                } catch {}
             }
 
             # Write Shape Data to connector
@@ -519,10 +670,19 @@ try {
                 }
             }
 
+            # Alt text on connector
+            $cAltParts = @("$($conn.from) to $($conn.to)", "Type: $lt")
+            if ($conn.PSObject.Properties['aPort'] -and $conn.aPort) { $cAltParts += "A-Port: $($conn.aPort)" }
+            if ($conn.PSObject.Properties['aIp']   -and $conn.aIp)   { $cAltParts += "A-IP: $($conn.aIp)" }
+            if ($conn.PSObject.Properties['zPort'] -and $conn.zPort) { $cAltParts += "Z-Port: $($conn.zPort)" }
+            if ($conn.PSObject.Properties['zIp']   -and $conn.zIp)   { $cAltParts += "Z-IP: $($conn.zIp)" }
+            if ($connLabel)                                           { $cAltParts += "Label: $connLabel" }
+            try { $connector.AltText = $cAltParts -join ', ' } catch {}
+
             Write-Host "    Connected: $($conn.from) -> $($conn.to)"
         }
 
-        # PoE budget labels above switches
+        # PoE budget per switch (sum of downstream poeW), shown in the switch's name label
         $poeW_map = @{}
         foreach ($node in $ps.nodes) {
             if ($node.PSObject.Properties['poeW'] -and [double]$node.poeW -gt 0) {
@@ -539,25 +699,23 @@ try {
         foreach ($swId in $switchPoeTotals.Keys) {
             $totalPoe = $switchPoeTotals[$swId]
             if ($totalPoe -gt 0 -and $shapeMap.ContainsKey($swId)) {
-                $swNode = $ps.nodes | Where-Object { $_.id -eq $swId } | Select-Object -First 1
-                # poeLabel defaults: offsetX=0.05, width=0.90, halfHeight=0.08
-                $plOffX = Get-LyVal 'poeLabel' 'offsetX'    0.05
-                $plW    = Get-LyVal 'poeLabel' 'width'      0.90
-                $plHH   = Get-LyVal 'poeLabel' 'halfHeight' 0.08
-                $rightX = $swNode.x + $swNode.width + $plOffX
-                $midV   = $pgH - $swNode.y - $swNode.height / 2
-                $poeBox = $page.DrawRectangle($rightX, ($midV + $plHH), ($rightX + $plW), ($midV - $plHH))
-                $poeBox.Text = "PoE: $($totalPoe.ToString('F1'))W"
-                $poeBox.CellsU('LinePattern').FormulaU    = '0'
-                $poeBox.CellsU('FillPattern').FormulaU    = '0'
-                $poeBox.CellsU('Char.Size').FormulaU      = "$(Get-StVal 'poeLabel' 'fontSize' 5) pt"
-                $poeBox.CellsU('Para.HorzAlign').FormulaU = '1'
-                $poeBox.CellsU('VerticalAlign').FormulaU  = '0'
-                $poeBox.CellsU('Char.Color').FormulaU     = "THEMEGUARD($(To-VisBgr (Get-StVal 'poeLabel' 'color' '#7030A0')))"
-                $poeBox.SendToBack()
+                # Add the PoE budget as an extra line in the switch's own name label
+                # (separate label shape if it has one, otherwise the node's text).
+                $poeLine = "PoE $($totalPoe.ToString('F1'))W"
+                $lblName = "label_$($swId -replace '-','_')"
+                $lblShape = $null
+                try { $lblShape = $page.Shapes.ItemU($lblName) } catch {}
+                if ($lblShape) {
+                    $lineH = [double]$lblShape.CellsU('Char.Size').Result('in') * 1.25
+                    $lblShape.Text = "$($lblShape.Text)`n$poeLine"
+                    $lblShape.CellsU('Height').FormulaU = "$([math]::Round($lblShape.CellsU('Height').Result('in') + $lineH, 3)) in"
+                } else {
+                    $swShape = $shapeMap[$swId]
+                    $swShape.Text = "$($swShape.Text)`n$poeLine"
+                }
             }
         }
-        Write-Host "  [$pgName] Added PoE budget labels."
+        Write-Host "  [$pgName] Added PoE budgets to switch labels."
 
         # Render textBoxes from spec
         if ($ps.PSObject.Properties['textBoxes']) {
@@ -589,7 +747,8 @@ try {
 
                 $align = if ($tb.PSObject.Properties['align']) { $tb.align } else { 'left' }
                 $tbShape.CellsU('Para.HorzAlign').FormulaU  = switch ($align) { 'center' { '1' } 'right' { '2' } default { '0' } }
-                $tbShape.CellsU('VerticalAlign').FormulaU   = '0'
+                $vaVal = if ($tb.PSObject.Properties['verticalAlign']) { switch ($tb.verticalAlign) { 'middle' { '1' } 'bottom' { '2' } default { '0' } } } else { '0' }
+                $tbShape.CellsU('VerticalAlign').FormulaU   = $vaVal
                 $tbShape.SendToBack()
 
                 Write-Host "    Text box: $($tb.id)"
@@ -694,6 +853,7 @@ try {
             @{ name = 'Wireless/CAPWAP';  color = '#00B0F0'; weight = '1 pt';    dash = $false }
             @{ name = 'Management';       color = '#7030A0'; weight = '0.75 pt'; dash = $true  }
             @{ name = 'Port-Channel';     color = '#C55A11'; weight = '1.5 pt';  dash = $false }
+            @{ name = 'HA / Failover';    color = '#00A651'; weight = '1.5 pt';  dash = $true  }
         )
         # Override default entries if diagram.legendEntries is provided
         if ($ps.diagram.PSObject.Properties['legendEntries']) {
@@ -731,8 +891,11 @@ try {
 
         # Header label
         $lgHdr = $page.DrawRectangle(($lgX + $lgPad), ($pgH - $lgYTop - $lgPad),
-                                     ($lgX + $lgW - $lgPad), ($pgH - $lgYTop - $lgPad - 0.10))
+                                     ($lgX + $lgW - $lgPad), ($pgH - $lgYTop - $lgPad - 0.12))
         $lgHdr.Name = 'legend_header'
+        # Zero margins: Visio's default 4pt top/bottom margins exceed this 0.12in box and
+        # push the header text down onto the first legend row.
+        foreach ($m in 'LeftMargin','RightMargin','TopMargin','BottomMargin') { $lgHdr.CellsU($m).FormulaU = '0 pt' }
         $lgHdr.Text = 'CONNECTION LEGEND'
         $lgHdr.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr $lgBgColor))"
         $lgHdr.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr $lgBgColor))"
@@ -744,7 +907,7 @@ try {
         # Swatch line + text label per link type
         for ($li = 0; $li -lt $lgndDefs.Count; $li++) {
             $ld      = $lgndDefs[$li]
-            $rowYtop = $lgYTop + 0.20 + $li * $lgRowH
+            $rowYtop = $lgYTop + $lgPad + 0.12 + 0.06 + $li * $lgRowH   # pad + header + gap
             $lineY   = $pgH - $rowYtop - ($lgRowH / 2)
 
             $lLine = $page.DrawLine(($lgX + $lgPad), $lineY, ($lgX + $lgPad + $lgSwW), $lineY)
@@ -768,6 +931,15 @@ try {
         Write-Host "  [$pgName] Added legend."
         } # /show legend
 
+        # Final z-order: tables and their boxes go behind devices, links and labels, and
+        # tier bands go behind everything. Their own text (legend rows, footer text) is drawn
+        # as separate shapes, which stay in front of the box behind them.
+        $names = @(foreach ($s in $page.Shapes) { $s.Name })
+        $tableBoxes = $names | Where-Object { $_ -match '^(textbox_|legend_bg$|branch_info$|footer_bg$)' -and $_ -notmatch '^textbox_tier_' }
+        $tierBands  = $names | Where-Object { $_ -match '^textbox_tier_' }
+        foreach ($n in $tableBoxes) { $page.Shapes.ItemU($n).SendToBack() }
+        foreach ($n in $tierBands)  { $page.Shapes.ItemU($n).SendToBack() }
+
         # Export PNG for every page — first page uses PreviewPath, others get -PageName suffix
         $pagePng = if (-not $previewExported) {
             $PreviewPath
@@ -779,7 +951,7 @@ try {
         if (-not $previewExported) { $previewExported = $true }
     }
 
-    $visio.AlertResponse = 1
+    Set-VisioAppProp $visio 'AlertResponse' 1
     Write-Host "Saving: $OutputPath"
     $doc.SaveAs($OutputPath)
     Write-Host "Closing doc..."
@@ -792,7 +964,7 @@ try {
     Write-Host "  Preview : $PreviewPath"
 
     # Verify first page node count
-    $verDoc   = $visio.Documents.Open($OutputPath)
+    $verDoc   = $visioDocs.Open($OutputPath)
     $verPage  = $verDoc.Pages.Item(1)
     $placed   = @($verPage.Shapes | Where-Object { $_.Name -match '^node_' }).Count
     $expected = if ($firstPageSpec) { $firstPageSpec.nodes.Count } else { 0 }
@@ -809,7 +981,7 @@ try {
 } finally {
     if ($doc -ne $null)   { try { $doc.Close() } catch {} }
     if ($allStencils)     { foreach ($st in $allStencils) { try { $st.Close() } catch {} } }
-    if ($ownProc -and $visio -ne $null) { try { $visio.Quit() } catch {} }
+    if ($ownProc -and $visio -ne $null) { try { Invoke-VisioAppMethod $visio 'Quit' } catch {} }
     if ($visio -ne $null) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($visio) | Out-Null }
     [GC]::Collect()
     [GC]::WaitForPendingFinalizers()

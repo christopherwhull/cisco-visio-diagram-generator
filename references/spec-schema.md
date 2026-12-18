@@ -76,13 +76,6 @@ Override any auto-placed box. All measurements in inches. Omit any field to use 
 | `bottomMargin` | `0.20` | Gap between footer and page bottom |
 | `sideMargin` | `0.15` | Left/right margin |
 
-### `layout.poeLabel`
-| Field | Default | Description |
-|-------|---------|-------------|
-| `offsetX` | `0.05` | Gap between switch right edge and label left |
-| `width` | `0.90` | Label box width |
-| `halfHeight` | `0.08` | Half the label box height (centered on switch)|
-
 ---
 
 ## `nodes` array — per node
@@ -117,7 +110,7 @@ Override any auto-placed box. All measurements in inches. Omit any field to use 
 |-------|----------|-------------|
 | `from` | Yes | Source node `id` |
 | `to` | Yes | Destination node `id` |
-| `linkType` | No | `routed`, `trunk`, `access`, `wan`, `management`, `wireless`, `portchannel`. Default: `default` (gray) |
+| `linkType` | No | `routed`, `trunk`, `access`, `wan`, `management`, `wireless`, `portchannel`, `ha`. Default: `default` (gray) |
 | `label` | No | Text shown on the connector (interface name, VLAN, subnet) |
 
 **Label format suggestions:**
