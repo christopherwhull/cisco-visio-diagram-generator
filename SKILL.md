@@ -70,6 +70,7 @@ Create a spec file following the format in `references/spec-schema.md`.
 - `aPort`/`zPort`, `aIp`/`zIp`, `aGw`/`zGw` — A/Z end labels for interface, IP, gateway
 - `diagonal: true` — straight diagonal routing instead of right-angle
 - `fromSide` — `"left"` or `"right"` to offset A-end attachment; `"center"` = bottom-centre; `"middle"` = shape centre (line emerges from behind the shape — use on clouds)
+- `labelStack` — `true` stacks A over Z on a horizontal link (use when the gap is too short for side-by-side labels)
 - `labelPos` — `0`-`1` fraction along the connector to move the label; use e.g. `0.33`/`0.67` on
   a crossing pair so the labels don't overlap at the intersection
 - Label format: `linkType: "routed"` combines `Interface IP(CIDR)` on one line per end (blank

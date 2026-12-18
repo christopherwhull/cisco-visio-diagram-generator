@@ -134,6 +134,7 @@ explicitly ask for it.
 | `aGw` / `zGw` | Gateway IP (routed links) |
 | `diagonal` | `true` for straight diagonal routing |
 | `fromSide` | `"left"` or `"right"` to offset the A-end attachment point; `"center"` for bottom-centre; `"middle"` to start at the shape centre (use on clouds) |
+| `labelStack` | `true` to stack the A and Z labels on two lines even on a horizontal link — for short horizontal gaps |
 | `labelPos` | `0`-`1` fraction along the connector to move the label — use e.g. `0.33`/`0.67` on a crossing pair so the two labels don't overlap at the intersection |
 
 For `linkType: "routed"` with both `aPort`/`aIp` (and/or `zPort`/`zIp`) set, the label renders as

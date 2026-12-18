@@ -621,7 +621,10 @@ try {
             $connector.CellsU('LineWeight').FormulaU = $ls.weight
             if ($ls.dash) { $connector.CellsU('LinePattern').FormulaU = '2' }
 
-            $connLabel = Build-ConnLabel $conn ([math]::Abs($connector.CellsU('BeginY').Result('in') - $connector.CellsU('EndY').Result('in')) -lt 0.05)
+            # "labelStack": true keeps A above Z even on a horizontal link (for short horizontal gaps)
+            $isHoriz = [math]::Abs($connector.CellsU('BeginY').Result('in') - $connector.CellsU('EndY').Result('in')) -lt 0.05
+            if ($conn.PSObject.Properties['labelStack'] -and [bool]$conn.labelStack) { $isHoriz = $false }
+            $connLabel = Build-ConnLabel $conn $isHoriz
             if ($connLabel) {
                 $connector.Text = $connLabel
                 $connector.CellsU('Char.Size').FormulaU = "$(Get-StVal 'connector' 'labelFontSize' 5) pt"
