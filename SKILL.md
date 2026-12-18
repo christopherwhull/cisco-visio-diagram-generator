@@ -73,7 +73,7 @@ Create a spec file following the format in `references/spec-schema.md`.
 - `labelStack` — `true` stacks A over Z on a horizontal link (use when the gap is too short for side-by-side labels)
 - `labelPos` — `0`-`1` fraction along the connector to move the label; use e.g. `0.33`/`0.67` on
   a crossing pair so the labels don't overlap at the intersection
-- Label format: `linkType: "routed"` combines `Interface IP(CIDR)` on one line per end (blank
+- Label format: `linkType: "routed"` and `"wan"` combine `Interface IP(CIDR)` on one line per end (blank
   line between A/Z); other link types keep interface and IP/mode on separate lines
 
 **Layout, style and show overrides** (all optional, all have hardcoded defaults):
@@ -133,8 +133,9 @@ The script:
 4. Places each node using `Page.Drop(master, x, y)` — real Cisco icons; falls back to a
    colored rectangle if the master name is not found in any loaded stencil
 5. Draws connectors with `ConnectorToolDataObject`, glued to shapes
-6. Renders VLAN/SSID tables, PoE labels, info box, footer, and connection legend
-7. Saves, exports a PNG preview per page, then reopens to verify shape count
+6. Renders VLAN/SSID tables, info box, footer and connection legend, and adds each switch's PoE total to its name label
+7. Final z-order pass: tables and their boxes behind devices and links, tier bands at the very back
+8. Saves, exports a PNG preview per page, then reopens to verify shape count
 
 ### Step 4 — Deliver
 
@@ -188,6 +189,31 @@ Extra stencils available in `%USERPROFILE%\Documents\My Shapes\Cisco\`:
 | `wireless` | Teal #00B0F0 — 1pt |
 | `portchannel` | Dark orange #C55A11 — 1.5pt |
 | `ha` | Green #00A651 — 1.5pt dashed (firewall/router HA or failover link) |
+
+## Layout tips
+
+- Check every PNG preview before delivering: look for labels on icons, labels on links, and
+  boxes overlapping each other or the footer.
+- Device labels: leave `labelSide` at `outer` unless a link enters from that side; then use
+  `above`/`below`. Clouds: `inside` + `labelColor: black`.
+- Cloud → device links: centre the cloud over the device and use `fromSide: "middle"`.
+- Short horizontal links: give ~1.0 in between shapes and set `labelStack: true`.
+- Crossing diagonals: `labelPos` 0.33 / 0.67 on the pair.
+- The legend auto-moves up to clear the footer; keep the column above it free (short VLAN tables
+  on 9×6.5 pages). The HA row appears only when a page has an `ha` link.
+
+## Visio label and routing quirks
+
+| Behaviour | Handling in the script |
+|-----------|------------------------|
+| Dynamic connectors route around a node's text block | Outside labels are separate text shapes with `ObjType = 4` (not routed around), positioned by formula from the node |
+| Connector `TxtPinX` is SETATREF-bound to `Controls.TextPosition` | `labelPos` moves the control, not `TxtPinX` |
+| Default 4 pt text margins overflow small boxes | Margins zeroed on legend header and label shapes |
+| Cloud outline doesn't fill its frame | `fromSide: "middle"` starts the link at the shape centre, behind the cloud |
+
+## Open issues and roadmap
+
+Tracked on GitHub: https://github.com/christopherwhull/cisco-visio-diagram-generator/issues
 
 ## Page setup — COM ShapeSheet notes
 

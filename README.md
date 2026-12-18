@@ -137,7 +137,7 @@ explicitly ask for it.
 | `labelStack` | `true` to stack the A and Z labels on two lines even on a horizontal link — for short horizontal gaps |
 | `labelPos` | `0`-`1` fraction along the connector to move the label — use e.g. `0.33`/`0.67` on a crossing pair so the two labels don't overlap at the intersection |
 
-For `linkType: "routed"` with both `aPort`/`aIp` (and/or `zPort`/`zIp`) set, the label renders as
+For `linkType: "routed"` or `"wan"` with both `aPort`/`aIp` (and/or `zPort`/`zIp`) set, the label renders as
 `Interface IP(CIDR)` on one line per end, with a blank line between the A and Z ends. Other link
 types keep the interface name and IP/mode (`Trunk`, `VLAN N`) on separate lines.
 
@@ -261,6 +261,19 @@ Master names are matched case-insensitively. The built-in stencil is searched fi
 - `references/stencil-map.md` — common master name quick-reference
 - `references/color-guide.md` — color conventions
 - `references/diagram-types.md` — layout patterns by diagram type
+
+## Roadmap & known issues
+
+Tracked on [GitHub Issues](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues):
+
+| # | Item | Type |
+|---|------|------|
+| [#1](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/1) | HSRP/VRRP annotations for redundant gateway pairs | enhancement |
+| [#2](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/2) | SD-WAN overlay diagram type | enhancement |
+| [#3](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/3) | Rack elevation diagram type | enhancement |
+| [#4](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/4) | Node notes / callout shapes | enhancement |
+| [#5](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/5) | Auto-layout Y position from tier | enhancement |
+| [#6](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/6) | Branch pages: access-port labels overlap endpoint icons | bug |
 
 ## Claude Code Skill
 
