@@ -61,7 +61,7 @@ Create a spec file following the format in `references/spec-schema.md`.
 - `tier` — `core`, `distribution`, `access`, `wan`, `dmz`, `datacenter`, `management`
 - `poeW` — PoE watts drawn; non-zero values are summed and shown as a "PoE NN.NW" line in each upstream switch's name label
 - `fontSize` — label font size in pt (default 7)
-- `labelSide` — where the label goes: `outer` (default: left of nodes in the left half of the page, right of the rest, away from links), `left`, `right`, `above`, `below`, or `inside`. Outside labels are separate text shapes that follow the node and that connectors do not route around. Use `inside` with `"labelColor": "black"` on Cloud shapes, `below` for bottom-row devices such as APs, `above` for top-row routers whose sides carry WAN link labels
+- `labelSide` — where the label goes: `outer` (default: left of nodes in the left half of the page, right of the rest, away from links), `left`, `right`, `above`, `below`, or `inside`. Outside labels are separate text shapes that follow the node and that connectors do not route around. Use `inside` with `"labelColor": "black"` on Cloud shapes, `below` for bottom-row devices such as APs, `above` for top-row routers whose sides carry WAN link labels, and `above` for a single firewall (no HA peer) fed by links on both sides
 - `labelInside` — legacy; `true` is the same as `"labelSide": "inside"`
 
 **Key fields per connector:**

@@ -76,7 +76,7 @@
         {
           "id": "sdn-fw",
           "master": "ASA 5500",
-          "label": "SDN-FW\n10.1.1.1",
+          "label": "SDN-FW\n10.1.1.1", "labelSide": "above",
           "x": 2.95,
           "y": 1.65,
           "width": 0.35,
