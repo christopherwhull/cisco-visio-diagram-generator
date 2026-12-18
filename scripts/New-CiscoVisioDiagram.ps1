@@ -488,10 +488,11 @@ try {
                 $lbl.CellsU('LinePattern').FormulaU = '0'
                 $lbl.CellsU('ObjType').FormulaU     = '4'
                 $lbl.CellsU('Height').FormulaU      = "$lblH in"
-                if ($labelSide -eq 'below') {
+                if ($labelSide -in 'below','above') {
                     $lbl.CellsU('Width').FormulaU = "MAX($sn!Width*1.6,1.3 in)"
                     $lbl.CellsU('PinX').FormulaU  = "$sn!PinX"
-                    $lbl.CellsU('PinY').FormulaU  = "$sn!PinY-$sn!Height*0.5-0.02 in-Height*0.5"
+                    $lbl.CellsU('PinY').FormulaU  = if ($labelSide -eq 'below') { "$sn!PinY-$sn!Height*0.5-0.02 in-Height*0.5" }
+                                                    else                        { "$sn!PinY+$sn!Height*0.5+0.02 in+Height*0.5" }
                     $lbl.CellsU('Para.HorzAlign').FormulaU = '1'
                 } else {
                     $left = $labelSide -eq 'left'
@@ -853,8 +854,11 @@ try {
             @{ name = 'Wireless/CAPWAP';  color = '#00B0F0'; weight = '1 pt';    dash = $false }
             @{ name = 'Management';       color = '#7030A0'; weight = '0.75 pt'; dash = $true  }
             @{ name = 'Port-Channel';     color = '#C55A11'; weight = '1.5 pt';  dash = $false }
-            @{ name = 'HA / Failover';    color = '#00A651'; weight = '1.5 pt';  dash = $true  }
         )
+        # HA row only when the page has an HA link, so the default legend still fits its 1.2in box
+        if ($ps.connectors | Where-Object { $_.PSObject.Properties['linkType'] -and $_.linkType -eq 'ha' }) {
+            $lgndDefs += @{ name = 'HA / Failover'; color = '#00A651'; weight = '1.5 pt'; dash = $true }
+        }
         # Override default entries if diagram.legendEntries is provided
         if ($ps.diagram.PSObject.Properties['legendEntries']) {
             $lgndDefs = @()
@@ -873,6 +877,11 @@ try {
                   else { Get-LyVal 'legend' 'yFromTop' 4.40 }
         $lgW    = Get-LyVal 'legend' 'width'  2.70
         $lgH    = Get-LyVal 'legend' 'height' 1.20
+        # Keep the legend clear of the footer on short pages (e.g. 9x6.5 branch pages)
+        if (Get-ShowVal 'footer') {
+            $lgMaxTop = $pgH - (Get-LyVal 'footer' 'bottomMargin' 0.20) - (Get-LyVal 'footer' 'height' 1.10) - $lgH - 0.05
+            if ($lgYTop -gt $lgMaxTop) { $lgYTop = $lgMaxTop }
+        }
         $lgX    = $pgW - $lgW - $lgXR
         $lgPad  = 0.08
         $lgRowH = Get-LyVal 'legend' 'rowHeight'    0.115

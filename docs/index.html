@@ -204,7 +204,7 @@ function showTab(id, btn) {
     <div class="feat new">
       <div class="icon">&#9729;</div>
       <h3>Clean device labels</h3>
-      <p>Device labels sit <strong>beside</strong> the shape by default (black, 9 pt, on the side away from the page centre) so they never cover the icon or bend links. Set <code>"labelSide"</code> to <code>left</code>, <code>right</code>, <code>below</code> or <code>inside</code> to override. Override color with <code>"labelColor": "#RRGGBB"</code> and size with <code>"fontSize": N</code>.</p>
+      <p>Device labels sit <strong>beside</strong> the shape by default (black, 9 pt, on the side away from the page centre) so they never cover the icon or bend links. Set <code>"labelSide"</code> to <code>left</code>, <code>right</code>, <code>above</code>, <code>below</code> or <code>inside</code> to override. Override color with <code>"labelColor": "#RRGGBB"</code> and size with <code>"fontSize": N</code>.</p>
     </div>
     <div class="feat">
       <div class="icon">&#127775;</div>
@@ -324,7 +324,7 @@ cd cisco-visio-diagram-generator</code></pre>
     <tr><td><code>fontSize</code></td><td>number</td><td>Label font size in pt (default <strong>9</strong>)</td></tr>
     <tr><td><code>labelColor</code></td><td>string</td><td>Label text color — hex <code>#RRGGBB</code> or <code>black</code> / <code>auto</code>. Default: black, or <code>#FFFFFF</code> (white) for <code>inside</code> labels</td></tr>
     <tr><td><code>poeW</code></td><td>number</td><td>PoE draw in watts. Non-zero value appended to label; summed into the upstream switch's name label</td></tr>
-    <tr><td><code>labelSide</code></td><td>string</td><td><code>outer</code> (default), <code>left</code>, <code>right</code>, <code>below</code>, <code>inside</code></td></tr>
+    <tr><td><code>labelSide</code></td><td>string</td><td><code>outer</code> (default), <code>left</code>, <code>right</code>, <code>above</code>, <code>below</code>, <code>inside</code></td></tr>
     <tr><td><code>labelInside</code></td><td>boolean</td><td>Legacy: <code>true</code> equals <code>"labelSide": "inside"</code></td></tr>
     <tr><td><code>row</code></td><td>string/number</td><td>Auto-layout row group: nodes with the same <code>row</code> value and no <code>x</code> are spaced evenly across the page</td></tr>
   </table>

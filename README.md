@@ -7,7 +7,7 @@ A PowerShell script that generates multi-page Cisco network topology diagrams (`
 - **Multi-page diagrams** — one tab per branch/site, all from a single JSON spec
 - **A/Z end connector labels** — each link shows port, IP, and gateway for both endpoints
 - **Clean device labels** — name/IP sit beside each icon (`labelSide`), never on it, and never bend links
-- **HA links** — `ha` link type (green dashed) for firewall/router failover pairs
+- **HA links** — `ha` link type (green dashed) for firewall/router failover pairs; its legend row appears only on pages that use it
 - **Structured VLAN & SSID tables** — defined as JSON arrays, rendered automatically
 - **PoE budget totals** — calculates and displays cumulative PoE watts as a line in each switch's name label
 - **Branch info box** — dynamic top-right panel rendered from JSON fields
@@ -117,7 +117,7 @@ explicitly ask for it.
 | `tier` | Controls fallback rectangle color (see tiers below) |
 | `fontSize` | Label font size in pt (default 7) |
 | `poeW` | PoE watts drawn — summed and shown in the upstream switch's name label |
-| `labelSide` | `outer` (default — left or right of the icon, away from the page centre), `left`, `right`, `below`, or `inside` (white text centred on the shape; use `labelColor: black` on clouds) |
+| `labelSide` | `outer` (default — left or right of the icon, away from the page centre), `left`, `right`, `above`, `below`, or `inside` (white text centred on the shape; use `labelColor: black` on clouds) |
 | `labelInside` | Legacy — `true` equals `"labelSide": "inside"` |
 
 ### Node tiers (control background color)
