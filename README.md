@@ -8,6 +8,7 @@ A PowerShell script that generates multi-page Cisco network topology diagrams (`
 - **A/Z end connector labels** — each link shows port, IP, and gateway for both endpoints
 - **Clean device labels** — name/IP sit beside each icon (`labelSide`), never on it, and never bend links
 - **HA links** — `ha` link type (green dashed) for firewall/router failover pairs; its legend row appears only on pages that use it
+- **SD-WAN overlay** — `overlay` (IPsec tunnel) and `control` (DTLS/TLS) link types, underlay links coloured by TLOC transport, legend rows only for what the page uses
 - **HSRP / VRRP / GLBP pairs** — dashed ring and caption around each redundant gateway pair, role/priority in member labels, group numbers and names in the VLAN table
 - **Structured VLAN & SSID tables** — defined as JSON arrays, rendered automatically
 - **PoE budget totals** — calculates and displays cumulative PoE watts as a line in each switch's name label
@@ -125,7 +126,7 @@ explicitly ask for it.
 `wan` · `dmz` · `core` · `distribution` · `access` · `datacenter` · `management`
 
 ### Connector link types (control line color/weight)
-`wan` · `routed` · `trunk` · `access` · `wireless` · `management` · `portchannel` · `ha`
+`wan` · `routed` · `trunk` · `access` · `wireless` · `management` · `portchannel` · `ha` · `overlay` · `control`
 
 ### Connector fields
 | Field | Description |
@@ -136,11 +137,28 @@ explicitly ask for it.
 | `diagonal` | `true` for straight diagonal routing |
 | `fromSide` | `"left"` or `"right"` to offset the A-end attachment point; `"center"` for bottom-centre; `"middle"` to start at the shape centre (use on clouds) |
 | `labelStack` | `true` to stack the A and Z labels on two lines even on a horizontal link — for short horizontal gaps |
+| `bandwidth` | Circuit or tunnel speed, e.g. `"500 Mbps"` — shown on the middle line between the A and Z labels (or as an extra line), and stored in the connector's Shape Data |
+| `tloc` | SD-WAN transport colour for an underlay link (`mpls`, `biz-internet`, `lte`…) — sets the line colour and adds a legend row |
+| `color` | Hex line colour override, e.g. `"#008B8B"` |
 | `labelPos` | `0`-`1` fraction along the connector to move the label — use e.g. `0.33`/`0.67` on a crossing pair so the two labels don't overlap at the intersection |
 
 For `linkType: "routed"` or `"wan"` with both `aPort`/`aIp` (and/or `zPort`/`zIp`) set, the label renders as
 `Interface IP(CIDR)` on one line per end, with a blank line between the A and Z ends. Other link
 types keep the interface name and IP/mode (`Trunk`, `VLAN N`) on separate lines.
+
+### SD-WAN overlay
+Draw controllers, transports and edges on one page (see `samples/SD-WAN-Overlay.json`):
+
+- `linkType: "overlay"` — IPsec data-plane tunnel between edges (teal, dashed). Put the transports in `label`, e.g. `"IPsec: mpls, biz-internet"`.
+- `linkType: "control"` — DTLS/TLS control connection to vManage / vBond / vSmart (gray, dotted).
+- `tloc` on an underlay (`wan`) link — colours the line by transport and adds an "Underlay: …" legend row:
+  `mpls` purple, `biz-internet` red, `public-internet` orange, `lte` green, `metro-ethernet` blue, `private1`, `private2`, `gold`, `silver`.
+- `bandwidth` on any connector — circuit speed on underlay links (`"500 Mbps"`), or the bottleneck on a tunnel (`"up to 300 Mbps"`); drawn between the A and Z labels.
+- `color` on any connector — hex override for its line colour.
+- `diagram.legendUsedOnly: true` — the legend lists only the link types the page uses. The legend box grows to fit its rows.
+- `fontName` on a text box (e.g. `"Consolas"`) — a monospace font keeps space-padded table columns aligned.
+
+The Cisco stencil has no SD-WAN controller icons; the sample uses `Network management` (vManage), `Directory server` (vBond) and `Software based server` (vSmart). Use `diagonal: true` on overlay and underlay links so they cross instead of sharing right-angle routes.
 
 ### HSRP / VRRP / GLBP (`fhrp`)
 
@@ -221,6 +239,8 @@ The included `samples/Company-Network-Branch-Offices.json` builds a 4-tab diagra
 | HOU-01 | Houston branch — single WAN, same downstream topology |
 | ACCESS-01 | Campus access layer — Tabloid 17×11", dual internet → ASA HA firewall pair → dual router → dual distro → 10 access switches → 30 APs (3 per switch), PoE totals, port labels on every link |
 
+`samples/SD-WAN-Overlay.json` builds one SDWAN-01 page: vManage / vBond / vSmart control plane, MPLS / Internet / LTE underlay coloured by TLOC, and three cEdges in a full mesh of IPsec overlay tunnels.
+
 ## Stencils & shape names
 
 The script loads the built-in Cisco stencil (`CISCONETWORKSHAPES_M.VSSX`) automatically. Add extra stencil files via `spec.stencils[]` — any `.vssx` or `.vss` file Visio can open.
@@ -288,7 +308,7 @@ Tracked on [GitHub Issues](https://github.com/christopherwhull/cisco-visio-diagr
 | # | Item | Type |
 |---|------|------|
 | [#1](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/1) | HSRP/VRRP annotations for redundant gateway pairs | enhancement — done |
-| [#2](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/2) | SD-WAN overlay diagram type | enhancement |
+| [#2](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/2) | SD-WAN overlay diagram type | enhancement — done |
 | [#3](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/3) | Rack elevation diagram type | enhancement |
 | [#4](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/4) | Node notes / callout shapes | enhancement |
 | [#5](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/5) | Auto-layout Y position from tier | enhancement |

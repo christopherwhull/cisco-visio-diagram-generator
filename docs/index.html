@@ -136,7 +136,8 @@
     <button class="tab-btn" onclick="showTab('dal',this)">DAL-01 &mdash; Dallas</button>
     <button class="tab-btn" onclick="showTab('hou',this)">HOU-01 &mdash; Houston</button>
     <button class="tab-btn" onclick="showTab('campus',this)">ACCESS-01 &mdash; Campus</button>
-    <button class="tab-btn" onclick="showTab('demo',this)">&#9654; Build demo</button>
+    <button class="tab-btn" onclick="showTab('sdwan',this)">SDWAN-01 &mdash; SD-WAN overlay</button>
+<button class="tab-btn" onclick="showTab('demo',this)">&#9654; Build demo</button>
   </div>
   <div id="tab-aus" class="tab-panel active">
     <img src="preview-aus.png" alt="Austin Branch L3 Topology">
@@ -154,7 +155,11 @@
     <img src="preview-campus.png" alt="Campus Access Layer Topology">
     <div class="preview-caption">Campus Access Layer &mdash; ACCESS-01 &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; Dual Internet &rarr; ASA HA Firewall Pair &rarr; Dual Router &rarr; HSRP Distro Pair &rarr; 2 Access Switches &rarr; 4 APs &nbsp;|&nbsp; Port labels on every link &nbsp;|&nbsp; PoE totals per switch &nbsp;|&nbsp; HSRP groups in the VLAN table</div>
   </div>
-  <div id="tab-demo" class="tab-panel">
+  <div id="tab-sdwan" class="tab-panel">
+<img src="preview-sdwan.png" alt="SD-WAN Overlay Topology">
+<div class="preview-caption">SD-WAN Overlay &mdash; SDWAN-01 &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; vManage / vBond / vSmart control plane &rarr; MPLS, Internet and LTE underlay coloured by TLOC &rarr; 3 cEdges in a full mesh of IPsec overlay tunnels &nbsp;|&nbsp; Bandwidth on every circuit and tunnel &nbsp;|&nbsp; Legend lists only the link types used &nbsp;|&nbsp; Sample: <code>samples/SD-WAN-Overlay.json</code></div>
+</div>
+<div id="tab-demo" class="tab-panel">
     <video src="build-demo.mp4" poster="preview-campus.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
     <div class="preview-caption">Live build of ACCESS-01 &mdash; the script drives Visio over COM: drops Cisco stencil shapes, glues connectors, adds labels, the HSRP ring, VLAN table, legend and footer, then saves and exports the PNG (about 1 minute, recorded in the Visio window)</div>
   </div>
@@ -206,6 +211,11 @@ function showTab(id, btn) {
       <div class="icon">&#128210;</div>
       <h3>Print setup JSON-driven</h3>
       <p>Defaults to Tabloid landscape fit-1&times;1. Override paper size, orientation, and scale per page via <code>diagram.printSetup</code>.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#8651;</div>
+      <h3>SD-WAN overlay</h3>
+      <p>Draw controllers, transports and edges with <code>overlay</code> (dashed IPsec tunnel) and <code>control</code> (dotted DTLS/TLS) links. A <code>tloc</code> on an underlay link colours it by transport (mpls, biz-internet, lte&hellip;) and adds a legend row for that transport. A <code>bandwidth</code> on any link (<em>500 Mbps</em>) is drawn between the A and Z labels.</p>
     </div>
     <div class="feat new">
       <div class="icon">&#9729;</div>
@@ -481,6 +491,8 @@ cd cisco-visio-diagram-generator</code></pre>
     <div class="lt" style="background:#7030A0"><div class="lt-line" style="background:#d4a0f0; border-top: 2px dashed #fff; height:0; width:24px; border-radius:0"></div>management</div>
     <div class="lt" style="background:#C55A11"><div class="lt-line" style="background:#f5c89a"></div>portchannel</div>
     <div class="lt" style="background:#00A651"><div class="lt-line" style="background:#b3f0cf; border-top: 2px dashed #fff; height:0; width:24px; border-radius:0"></div>ha</div>
+    <div class="lt" style="background:#008B8B"><div class="lt-line" style="background:#a8e6e6; border-top: 2px dashed #fff; height:0; width:24px; border-radius:0"></div>overlay</div>
+    <div class="lt" style="background:#7F7F7F"><div class="lt-line" style="background:#ddd; border-top: 2px dotted #fff; height:0; width:24px; border-radius:0"></div>control</div>
   </div>
   <table>
     <tr><th>linkType</th><th>Color</th><th>Weight</th><th>Style</th></tr>
@@ -492,12 +504,15 @@ cd cisco-visio-diagram-generator</code></pre>
     <tr><td><code>management</code></td><td>Purple #7030A0</td><td>0.75 pt</td><td>Dashed</td></tr>
     <tr><td><code>portchannel</code></td><td>Burnt orange #C55A11</td><td>1.5 pt</td><td>Solid</td></tr>
     <tr><td><code>ha</code></td><td>Green #00A651</td><td>1.5 pt</td><td>Dashed</td></tr>
+    <tr><td><code>overlay</code></td><td>Teal #008B8B</td><td>1.5 pt</td><td>Dashed (SD-WAN IPsec tunnel)</td></tr>
+    <tr><td><code>control</code></td><td>Gray #7F7F7F</td><td>1 pt</td><td>Dotted (SD-WAN control plane)</td></tr>
   </table>
+  <p>SD-WAN underlay links take a <code>tloc</code> transport colour: <code>mpls</code> purple, <code>biz-internet</code> red, <code>public-internet</code> orange, <code>lte</code> green, <code>metro-ethernet</code> blue, plus <code>private1</code>, <code>private2</code>, <code>gold</code> and <code>silver</code>. Any connector can also set <code>color</code> (hex) to override its line colour.</p>
 </section>
 
 <section>
   <h2>Roadmap &amp; known issues</h2>
-  <p>Planned features and open bugs are tracked on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a>: SD-WAN overlay, rack elevations, node callouts, tier-based auto-layout.</p>
+  <p>Planned features and open bugs are tracked on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a>: rack elevations, node callouts, tier-based auto-layout.</p>
 </section>
 
 <footer>

@@ -24,6 +24,7 @@ origin at top-left of the page.
 | `pageName` | No | `Network` | Visio page tab name |
 | `pageWidthIn` | No | `11` | Page width in inches |
 | `pageHeightIn` | No | `8.5` | Page height in inches |
+| `legendUsedOnly` | No | `false` | `true` drops default legend rows for link types the page doesn't use. HA, TLOC, overlay and control rows are always added only when used; the legend box grows to fit its rows |
 | `legendYTop` | No | `4.40` | Legend top edge, inches from page top (deprecated; prefer `layout.legend.yFromTop`) |
 | `printSetup` | No | tabloid/landscape/fit-1×1 | Print settings — see **`printSetup` object** below |
 | `layout` | No | — | Override box placements — see **`layout` object** below |
@@ -111,7 +112,10 @@ Override any auto-placed box. All measurements in inches. Omit any field to use 
 |-------|----------|-------------|
 | `from` | Yes | Source node `id` |
 | `to` | Yes | Destination node `id` |
-| `linkType` | No | `routed`, `trunk`, `access`, `wan`, `management`, `wireless`, `portchannel`, `ha`. Default: `default` (gray) |
+| `linkType` | No | `routed`, `trunk`, `access`, `wan`, `management`, `wireless`, `portchannel`, `ha`, `overlay` (SD-WAN IPsec tunnel, teal dashed), `control` (SD-WAN DTLS/TLS, gray dotted). Default: `default` (gray) |
+| `bandwidth` | No | Circuit or tunnel speed, e.g. `"500 Mbps"`. Stacked labels show it on the middle line between A and Z; horizontal and `label`-only links add it as an extra line. Written to Shape Data as `Bandwidth` |
+| `tloc` | No | SD-WAN transport colour for an underlay link: `mpls`, `biz-internet`, `public-internet`, `lte`, `metro-ethernet`, `private1`, `private2`, `gold`, `silver`. Sets the line colour and adds an "Underlay: …" legend row |
+| `color` | No | Hex line colour override (wins over `linkType` and `tloc`) |
 | `label` | No | Text shown on the connector (interface name, VLAN, subnet) |
 
 **Label format suggestions:**
@@ -119,6 +123,14 @@ Override any auto-placed box. All measurements in inches. Omit any field to use 
 - Layer 2 trunk: `Gi1/0/1 — Trunk`
 - Access: `Gi0/1 — VLAN 10`
 - WAN: `Se0/1/0 — 100Mbps MPLS`
+
+---
+
+## `textBoxes` — extra fields
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `fontName` | No | Font for the box text, e.g. `"Consolas"` — a monospace font keeps space-padded table columns aligned. Unknown fonts log a warning and keep the default |
 
 ---
 

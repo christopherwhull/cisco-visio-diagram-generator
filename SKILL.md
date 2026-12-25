@@ -31,7 +31,7 @@ Visio install. Extra stencils (grey icons, TelePresence, etc.) can be added via 
 | Type | Use for |
 |------|---------|
 | Network topology (L2/L3) | Routers, switches, firewalls, ASA, links with IP/VLAN labels |
-| WAN / SD-WAN | Site-to-site, MPLS clouds, internet edge |
+| WAN / SD-WAN | Site-to-site, MPLS clouds, internet edge; SD-WAN controllers, TLOC-coloured underlay and IPsec overlay tunnels |
 | Wireless | AP placement, 9800 WLC, RF zones |
 | Data center | Nexus, UCS, server racks |
 | Campus access layer | Multi-switch/AP hierarchy, dual distro, PoE totals |
@@ -66,15 +66,26 @@ Create a spec file following the format in `references/spec-schema.md`.
 
 **Key fields per connector:**
 - `from`, `to` — node IDs to connect
-- `linkType` — `routed`, `trunk`, `access`, `wan`, `management`, `wireless`, `portchannel`, `ha`
+- `linkType` — `routed`, `trunk`, `access`, `wan`, `management`, `wireless`, `portchannel`, `ha`, `overlay`, `control`
 - `aPort`/`zPort`, `aIp`/`zIp`, `aGw`/`zGw` — A/Z end labels for interface, IP, gateway
 - `diagonal: true` — straight diagonal routing instead of right-angle
 - `fromSide` — `"left"` or `"right"` to offset A-end attachment; `"center"` = bottom-centre; `"middle"` = shape centre (line emerges from behind the shape — use on clouds)
+- `bandwidth` — circuit/tunnel speed (`"500 Mbps"`), drawn between the A and Z labels
 - `labelStack` — `true` stacks A over Z on a horizontal link (use when the gap is too short for side-by-side labels)
 - `labelPos` — `0`-`1` fraction along the connector to move the label; use e.g. `0.33`/`0.67` on
   a crossing pair so the labels don't overlap at the intersection
 - Label format: `linkType: "routed"` and `"wan"` combine `Interface IP(CIDR)` on one line per end (blank
   line between A/Z); other link types keep interface and IP/mode on separate lines
+
+**SD-WAN overlay** — one page with controllers, transports and edges (sample `samples/SD-WAN-Overlay.json`):
+- `linkType: "overlay"` (teal dashed IPsec tunnel, edge to edge) and `"control"` (gray dotted DTLS/TLS, edge or transport to controllers)
+- `tloc` on an underlay `wan` link colours it by transport — `mpls`, `biz-internet`, `public-internet`, `lte`, `metro-ethernet`, `private1`, `private2`, `gold`, `silver` — and adds an "Underlay: …" legend row
+- `bandwidth` on every SD-WAN data link: circuit speed on underlay links (`"500 Mbps"`), bottleneck on overlay tunnels (`"up to 300 Mbps"`) — rendered on the middle line between A and Z, or after the `label`; also written to Shape Data
+- `color` (hex) on any connector overrides its line colour
+- `diagram.legendUsedOnly: true` lists only the link types the page uses; the legend box grows to fit
+- Controller stand-ins (no SD-WAN icons in the stencil): `Network management` = vManage, `Directory server` = vBond, `Software based server` = vSmart; edges use `Router`
+- Use `diagonal: true` on overlay and underlay links so they cross cleanly; put controllers in a top band, transport clouds in the middle, edges at the bottom, and offset vBond vertically so the vManage–vSmart line doesn't pass through it
+- Text boxes take `fontName` (e.g. `"Consolas"`) so space-padded site tables line up
 
 **HSRP / VRRP / GLBP pairs** — page-level `fhrp` array, one entry per redundant pair:
 - `protocol` (`HSRP` default, `VRRP`, `GLBP`); `members[]` of `{ node, role, priority }` — role adds
@@ -198,6 +209,10 @@ Extra stencils available in `%USERPROFILE%\Documents\My Shapes\Cisco\`:
 | `wireless` | Teal #00B0F0 — 1pt |
 | `portchannel` | Dark orange #C55A11 — 1.5pt |
 | `ha` | Green #00A651 — 1.5pt dashed (firewall/router HA or failover link) |
+| `overlay` | Teal #008B8B — 1.5pt dashed (SD-WAN IPsec tunnel) |
+| `control` | Gray #7F7F7F — 1pt dotted (SD-WAN DTLS/TLS control plane) |
+
+Underlay links with `tloc` take the transport colour instead: mpls #7030A0, biz-internet #C00000, public-internet #E46C0A, lte #00A651, metro-ethernet #2E75B6.
 
 ## Layout tips
 

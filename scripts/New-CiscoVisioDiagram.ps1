@@ -198,6 +198,10 @@ function Build-ConnLabel($conn, [bool]$isHorizontal = $false) {
         if ($conn.PSObject.Properties['zIp']   -and $conn.zIp)   { $zLines += $conn.zIp   }
     }
 
+    # "bandwidth" (e.g. "500 Mbps"): circuit or tunnel speed. Stacked labels put it on the middle
+    # line between A and Z (where the blank separator was), otherwise it is an extra line.
+    $bw = if ($conn.PSObject.Properties['bandwidth'] -and $conn.bandwidth) { "$($conn.bandwidth)" } else { '' }
+
     if ($aLines.Count -gt 0 -or $zLines.Count -gt 0) {
         if ($isHorizontal) {
             # On a horizontal connector, stacking A above a blank line above Z runs the label
@@ -210,12 +214,16 @@ function Build-ConnLabel($conn, [bool]$isHorizontal = $false) {
                 $z = if ($i -lt $zLines.Count) { $zLines[$i] } else { '' }
                 "$($a.PadRight($aWidth))     $z"
             }
+            if ($bw) { $rows = @($rows) + $bw }
             return ($rows -join "`n")
         }
-        return ($aLines + @('') + $zLines) -join "`n"
+        return ($aLines + @($bw) + $zLines) -join "`n"
     }
-    if ($conn.PSObject.Properties['label'] -and $conn.label) { return $conn.label }
-    return ''
+    if ($conn.PSObject.Properties['label'] -and $conn.label) {
+        if ($bw) { return "$($conn.label)`n$bw" }
+        return $conn.label
+    }
+    return $bw
 }
 
 $linkStyle = @{
@@ -227,7 +235,24 @@ $linkStyle = @{
     'wireless'    = @{ color = To-VisBgr '#00B0F0'; weight = '1 pt';    dash = $false }
     'portchannel' = @{ color = To-VisBgr '#C55A11'; weight = '1.5 pt';  dash = $false }
     'ha'          = @{ color = To-VisBgr '#00A651'; weight = '1.5 pt';  dash = $true  }
+    # SD-WAN: IPsec data-plane tunnel between edges, and DTLS/TLS control connection to controllers
+    'overlay'     = @{ color = To-VisBgr '#008B8B'; weight = '1.5 pt';  dash = $true;  pattern = '2' }
+    'control'     = @{ color = To-VisBgr '#7F7F7F'; weight = '1 pt';    dash = $true;  pattern = '3' }
     'default'    = @{ color = To-VisBgr '#808080'; weight = '1 pt';    dash = $false }
+}
+
+# SD-WAN transport (TLOC) colours: a connector with "tloc" takes this colour (underlay link from
+# an edge to its transport). Names are Cisco SD-WAN TLOC colour keywords.
+$tlocStyle = [ordered]@{
+    'mpls'            = @{ hex = '#7030A0'; name = 'MPLS' }
+    'biz-internet'    = @{ hex = '#C00000'; name = 'Business internet' }
+    'public-internet' = @{ hex = '#E46C0A'; name = 'Public internet' }
+    'lte'             = @{ hex = '#00A651'; name = 'LTE' }
+    'metro-ethernet'  = @{ hex = '#2E75B6'; name = 'Metro Ethernet' }
+    'private1'        = @{ hex = '#8B5A2B'; name = 'Private 1' }
+    'private2'        = @{ hex = '#5B9BD5'; name = 'Private 2' }
+    'gold'            = @{ hex = '#BF9000'; name = 'Gold' }
+    'silver'          = @{ hex = '#A6A6A6'; name = 'Silver' }
 }
 
 $tierFill = @{
@@ -661,9 +686,17 @@ try {
             $lt = if ($conn.PSObject.Properties['linkType']) { $conn.linkType.ToLower() } else { 'default' }
             $ls = if ($linkStyle.ContainsKey($lt)) { $linkStyle[$lt] } else { $linkStyle['default'] }
 
-            $connector.CellsU('LineColor').FormulaU  = "THEMEGUARD($($ls.color))"
+            # Colour: linkType default, then the TLOC transport colour ("tloc"), then an explicit "color"
+            $lineColor = $ls.color
+            if ($conn.PSObject.Properties['tloc'] -and $conn.tloc) {
+                $tk = "$($conn.tloc)".ToLower()
+                $lineColor = if ($tlocStyle.Contains($tk)) { To-VisBgr $tlocStyle[$tk].hex } else { To-VisBgr '#808080' }
+            }
+            if ($conn.PSObject.Properties['color'] -and $conn.color) { $lineColor = To-VisBgr $conn.color }
+            $connector.CellsU('LineColor').FormulaU  = "THEMEGUARD($lineColor)"
             $connector.CellsU('LineWeight').FormulaU = $ls.weight
-            if ($ls.dash) { $connector.CellsU('LinePattern').FormulaU = '2' }
+            if ($ls.ContainsKey('pattern') -and $ls.pattern) { $connector.CellsU('LinePattern').FormulaU = $ls.pattern }
+            elseif ($ls.dash) { $connector.CellsU('LinePattern').FormulaU = '2' }
 
             # "labelStack": true keeps A above Z even on a horizontal link (for short horizontal gaps)
             $isHoriz = [math]::Abs($connector.CellsU('BeginY').Result('in') - $connector.CellsU('EndY').Result('in')) -lt 0.05
@@ -704,6 +737,8 @@ try {
                 'AIP'       = if ($conn.PSObject.Properties['aIp'])    { $conn.aIp    } else { '' }
                 'ZIP'       = if ($conn.PSObject.Properties['zIp'])    { $conn.zIp    } else { '' }
                 'VLAN'      = if ($conn.PSObject.Properties['vlan'])   { "$($conn.vlan)" } else { '' }
+                'Bandwidth' = if ($conn.PSObject.Properties['bandwidth']) { "$($conn.bandwidth)" } else { '' }
+                'TLOC'      = if ($conn.PSObject.Properties['tloc'])   { "$($conn.tloc)" } else { '' }
                 'Label'     = if ($connLabel) { $connLabel } elseif ($conn.PSObject.Properties['label']) { $conn.label } else { '' }
             }
             foreach ($kv in $connMeta.GetEnumerator()) {
@@ -724,6 +759,7 @@ try {
             if ($conn.PSObject.Properties['aIp']   -and $conn.aIp)   { $cAltParts += "A-IP: $($conn.aIp)" }
             if ($conn.PSObject.Properties['zPort'] -and $conn.zPort) { $cAltParts += "Z-Port: $($conn.zPort)" }
             if ($conn.PSObject.Properties['zIp']   -and $conn.zIp)   { $cAltParts += "Z-IP: $($conn.zIp)" }
+            if ($conn.PSObject.Properties['bandwidth'] -and $conn.bandwidth) { $cAltParts += "Bandwidth: $($conn.bandwidth)" }
             if ($connLabel)                                           { $cAltParts += "Label: $connLabel" }
             try { $connector.AltText = $cAltParts -join ', ' } catch {}
 
@@ -858,6 +894,12 @@ try {
                 $bold = $tb.PSObject.Properties['bold'] -and $tb.bold
                 if ($bold) { $tbShape.CellsU('Char.Style').FormulaU = '17' }
 
+                # "fontName" (e.g. "Consolas") - a monospace font keeps space-padded table columns aligned
+                if ($tb.PSObject.Properties['fontName'] -and $tb.fontName) {
+                    try { $tbShape.CellsU('Char.Font').FormulaU = "$($doc.Fonts.Item([string]$tb.fontName).ID)" }
+                    catch { Write-Warning "Font '$($tb.fontName)' not available - keeping default" }
+                }
+
                 $align = if ($tb.PSObject.Properties['align']) { $tb.align } else { 'left' }
                 $tbShape.CellsU('Para.HorzAlign').FormulaU  = switch ($align) { 'center' { '1' } 'right' { '2' } default { '0' } }
                 $vaVal = if ($tb.PSObject.Properties['verticalAlign']) { switch ($tb.verticalAlign) { 'middle' { '1' } 'bottom' { '2' } default { '0' } } } else { '0' }
@@ -959,17 +1001,42 @@ try {
         # Auto legend - right panel, below VLAN table - swatch lines drawn from linkStyle definitions
         if (Get-ShowVal 'legend') {
         $lgndDefs = @(
-            @{ name = 'WAN Uplink';       color = '#C00000'; weight = '2 pt';    dash = $false }
-            @{ name = 'Routed L3';        color = '#003087'; weight = '2 pt';    dash = $false }
-            @{ name = '802.1Q Trunk';     color = '#E07000'; weight = '1.5 pt';  dash = $false }
-            @{ name = 'Access Port';      color = '#808080'; weight = '1 pt';    dash = $false }
-            @{ name = 'Wireless/CAPWAP';  color = '#00B0F0'; weight = '1 pt';    dash = $false }
-            @{ name = 'Management';       color = '#7030A0'; weight = '0.75 pt'; dash = $true  }
-            @{ name = 'Port-Channel';     color = '#C55A11'; weight = '1.5 pt';  dash = $false }
+            @{ type = 'wan';         name = 'WAN Uplink';       color = '#C00000'; weight = '2 pt';    dash = $false }
+            @{ type = 'routed';      name = 'Routed L3';        color = '#003087'; weight = '2 pt';    dash = $false }
+            @{ type = 'trunk';       name = '802.1Q Trunk';     color = '#E07000'; weight = '1.5 pt';  dash = $false }
+            @{ type = 'access';      name = 'Access Port';      color = '#808080'; weight = '1 pt';    dash = $false }
+            @{ type = 'wireless';    name = 'Wireless/CAPWAP';  color = '#00B0F0'; weight = '1 pt';    dash = $false }
+            @{ type = 'management';  name = 'Management';       color = '#7030A0'; weight = '0.75 pt'; dash = $true  }
+            @{ type = 'portchannel'; name = 'Port-Channel';     color = '#C55A11'; weight = '1.5 pt';  dash = $false }
         )
-        # HA row only when the page has an HA link, so the default legend still fits its 1.2in box
-        if ($ps.connectors | Where-Object { $_.PSObject.Properties['linkType'] -and $_.linkType -eq 'ha' }) {
-            $lgndDefs += @{ name = 'HA / Failover'; color = '#00A651'; weight = '1.5 pt'; dash = $true }
+        # Link types (and TLOC colours) actually used on this page
+        $usedTypes = @{}; $usedTlocs = [ordered]@{}
+        foreach ($c in $ps.connectors) {
+            $t = if ($c.PSObject.Properties['linkType'] -and $c.linkType) { "$($c.linkType)".ToLower() } else { 'default' }
+            if ($c.PSObject.Properties['tloc'] -and $c.tloc) { $usedTlocs["$($c.tloc)".ToLower()] = $t }
+            else { $usedTypes[$t] = $true }
+        }
+        # "legendUsedOnly": true drops default rows for link types the page does not use
+        if ($ps.diagram.PSObject.Properties['legendUsedOnly'] -and $ps.diagram.legendUsedOnly) {
+            $lgndDefs = @($lgndDefs | Where-Object { $usedTypes.ContainsKey($_.type) })
+        }
+        # HA / SD-WAN rows only when the page uses them, so the default legend still fits its 1.2in box
+        if ($usedTypes.ContainsKey('ha')) {
+            $lgndDefs += @{ type = 'ha'; name = 'HA / Failover'; color = '#00A651'; weight = '1.5 pt'; dash = $true }
+        }
+        foreach ($tk in $usedTlocs.Keys) {
+            $tw = if ($linkStyle.ContainsKey($usedTlocs[$tk])) { $linkStyle[$usedTlocs[$tk]].weight } else { '2 pt' }
+            if ($tlocStyle.Contains($tk)) {
+                $lgndDefs += @{ type = "tloc:$tk"; name = "Underlay: $($tlocStyle[$tk].name) ($tk)"; color = $tlocStyle[$tk].hex; weight = $tw; dash = $false }
+            } else {
+                $lgndDefs += @{ type = "tloc:$tk"; name = "Underlay: $tk"; color = '#808080'; weight = $tw; dash = $false }
+            }
+        }
+        if ($usedTypes.ContainsKey('overlay')) {
+            $lgndDefs += @{ type = 'overlay'; name = 'Overlay IPsec tunnel'; color = '#008B8B'; weight = '1.5 pt'; dash = $true; pattern = '2' }
+        }
+        if ($usedTypes.ContainsKey('control')) {
+            $lgndDefs += @{ type = 'control'; name = 'Control plane (DTLS/TLS)'; color = '#7F7F7F'; weight = '1 pt'; dash = $true; pattern = '3' }
         }
         # Override default entries if diagram.legendEntries is provided
         if ($ps.diagram.PSObject.Properties['legendEntries']) {
@@ -980,6 +1047,7 @@ try {
                     color  = $le.color
                     weight = if ($le.PSObject.Properties['weight']) { $le.weight } else { '1 pt' }
                     dash   = if ($le.PSObject.Properties['dash'])   { [bool]$le.dash } else { $false }
+                    pattern = if ($le.PSObject.Properties['pattern']) { "$($le.pattern)" } else { $null }
                 }
             }
         }
@@ -989,14 +1057,17 @@ try {
                   else { Get-LyVal 'legend' 'yFromTop' 4.40 }
         $lgW    = Get-LyVal 'legend' 'width'  2.70
         $lgH    = Get-LyVal 'legend' 'height' 1.20
+        $lgPad  = 0.08
+        $lgRowH = Get-LyVal 'legend' 'rowHeight'    0.115
+        # Grow the box to fit every row (pad + header + gap + rows + pad)
+        $lgNeed = $lgPad + 0.12 + 0.06 + $lgndDefs.Count * $lgRowH + $lgPad
+        if ($lgH -lt $lgNeed) { $lgH = [math]::Round($lgNeed, 3) }
         # Keep the legend clear of the footer on short pages (e.g. 9x6.5 branch pages)
         if (Get-ShowVal 'footer') {
             $lgMaxTop = $pgH - (Get-LyVal 'footer' 'bottomMargin' 0.20) - (Get-LyVal 'footer' 'height' 1.10) - $lgH - 0.05
             if ($lgYTop -gt $lgMaxTop) { $lgYTop = $lgMaxTop }
         }
         $lgX    = $pgW - $lgW - $lgXR
-        $lgPad  = 0.08
-        $lgRowH = Get-LyVal 'legend' 'rowHeight'    0.115
         $lgSwW  = Get-LyVal 'legend' 'swatchWidth'  0.22
 
         $lgBgColor     = Get-StVal 'legend' 'bgColor'     '#FAFAFA'
@@ -1035,7 +1106,8 @@ try {
             $lLine.Name = "legend_line_$li"
             $lLine.CellsU('LineColor').FormulaU  = "THEMEGUARD($(To-VisBgr $ld.color))"
             $lLine.CellsU('LineWeight').FormulaU = $ld.weight
-            if ($ld.dash) { $lLine.CellsU('LinePattern').FormulaU = '2' }
+            if ($ld.ContainsKey('pattern') -and $ld.pattern) { $lLine.CellsU('LinePattern').FormulaU = $ld.pattern }
+            elseif ($ld.dash) { $lLine.CellsU('LinePattern').FormulaU = '2' }
             try { $lLine.CellsU('BeginArrow').FormulaU = '0' } catch {}
             try { $lLine.CellsU('EndArrow').FormulaU   = '0' } catch {}
 

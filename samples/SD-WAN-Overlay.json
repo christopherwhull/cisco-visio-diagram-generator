@@ -1,0 +1,83 @@
+{
+  "site": {
+    "name": "Company Network - SD-WAN",
+    "code": "SDWAN-01",
+    "noc": "noc@company.com",
+    "emergency": "(800) 555-0911"
+  },
+  "project": {
+    "name": "SD-WAN Overlay Migration",
+    "start": "2027-01-15",
+    "end": "2027-06-30",
+    "funded": "2026-12-01",
+    "clientAcceptance": "2027-07-15",
+    "designAcceptedBy": "John Smith, Network Architect"
+  },
+  "pages": [
+    {
+      "diagram": {
+        "title": "SD-WAN Overlay - Controllers / Transports / Edges",
+        "pageName": "SDWAN-01",
+        "pageWidthIn": 17,
+        "pageHeightIn": 11,
+        "printSetup": { "paperKind": 5, "landscape": true, "fitPagesX": 1, "fitPagesY": 1 },
+        "legendYTop": 1.8,
+        "legendUsedOnly": true
+      },
+      "nodes": [
+        { "id": "vmanage", "master": "Network management", "label": "vManage\nSys 1.1.1.1", "labelSide": "below",
+          "x": 4.0, "y": 0.55, "width": 1.0, "height": 0.75, "tier": "control", "model": "vManage (NMS)" },
+        { "id": "vbond", "master": "Directory server", "label": "vBond\nSys 1.1.1.2", "labelSide": "left",
+          "x": 6.5, "y": 1.3, "width": 1.0, "height": 0.75, "tier": "control", "model": "vBond (orchestrator)" },
+        { "id": "vsmart", "master": "Software based server", "label": "vSmart\nSys 1.1.1.3", "labelSide": "below",
+          "x": 9.0, "y": 0.55, "width": 1.0, "height": 0.75, "tier": "control", "model": "vSmart (controller)" },
+
+        { "id": "mpls", "master": "Cloud", "label": "MPLS\nmpls", "labelSide": "inside", "labelColor": "black", "fontSize": 11,
+          "x": 2.375, "y": 3.3, "width": 1.25, "height": 0.75, "tier": "wan" },
+        { "id": "inet", "master": "Cloud", "label": "Internet\nbiz-internet", "labelSide": "inside", "labelColor": "black", "fontSize": 11,
+          "x": 6.375, "y": 3.3, "width": 1.25, "height": 0.75, "tier": "wan" },
+        { "id": "lte", "master": "Cloud", "label": "LTE\nlte", "labelSide": "inside", "labelColor": "black", "fontSize": 11,
+          "x": 10.375, "y": 3.3, "width": 1.25, "height": 0.75, "tier": "wan" },
+
+        { "id": "dc", "master": "Router", "label": "DC-CEDGE1\nSys 10.255.0.1\nSite 100", "labelSide": "left",
+          "x": 1.5, "y": 6.6, "width": 1.0, "height": 0.75, "tier": "edge", "model": "C8500-12X" },
+        { "id": "br1", "master": "Router", "label": "BR1-CEDGE1\nSys 10.255.1.1\nSite 200", "labelSide": "below",
+          "x": 6.5, "y": 8.1, "width": 1.0, "height": 0.75, "tier": "edge", "model": "C8300-1N1S" },
+        { "id": "br2", "master": "Router", "label": "BR2-CEDGE1\nSys 10.255.2.1\nSite 300", "labelSide": "right",
+          "x": 11.5, "y": 6.6, "width": 1.0, "height": 0.75, "tier": "edge", "model": "C8200-1N-4T" }
+      ],
+      "connectors": [
+        { "from": "mpls", "to": "dc",  "fromSide": "middle", "diagonal": true, "linkType": "wan", "tloc": "mpls", "bandwidth": "500 Mbps",
+          "aPort": "PE-DC", "aIp": "172.16.0.1/30", "zPort": "Gi0/0/1", "zIp": "172.16.0.2/30" },
+        { "from": "inet", "to": "dc",  "fromSide": "middle", "diagonal": true, "linkType": "wan", "tloc": "biz-internet", "bandwidth": "1 Gbps",
+          "aPort": "ISP1", "aIp": "203.0.113.1/30", "zPort": "Gi0/0/0", "zIp": "203.0.113.2/30" },
+        { "from": "mpls", "to": "br1", "fromSide": "middle", "diagonal": true, "linkType": "wan", "tloc": "mpls", "bandwidth": "100 Mbps",
+          "aPort": "PE-BR1", "aIp": "172.16.1.1/30", "zPort": "Gi0/0/1", "zIp": "172.16.1.2/30" },
+        { "from": "inet", "to": "br1", "fromSide": "middle", "diagonal": true, "linkType": "wan", "tloc": "biz-internet", "bandwidth": "200 Mbps",
+          "aPort": "ISP1", "aIp": "198.51.100.1/30", "zPort": "Gi0/0/0", "zIp": "198.51.100.2/30" },
+        { "from": "inet", "to": "br2", "fromSide": "middle", "diagonal": true, "linkType": "wan", "tloc": "biz-internet", "bandwidth": "300 Mbps",
+          "aPort": "ISP2", "aIp": "192.0.2.1/30", "zPort": "Gi0/0/0", "zIp": "192.0.2.2/30" },
+        { "from": "lte", "to": "br2",  "fromSide": "middle", "diagonal": true, "linkType": "wan", "tloc": "lte", "bandwidth": "50 Mbps",
+          "aPort": "LTE", "aIp": "100.64.2.1/30", "zPort": "Cell0/2/0", "zIp": "100.64.2.2/30" },
+
+        { "from": "dc",  "to": "br2", "linkType": "overlay", "diagonal": true, "labelPos": 0.7, "label": "IPsec: biz-internet, lte", "bandwidth": "up to 350 Mbps" },
+        { "from": "dc",  "to": "br1", "linkType": "overlay", "diagonal": true, "label": "IPsec: mpls, biz-internet", "bandwidth": "up to 300 Mbps" },
+        { "from": "br1", "to": "br2", "linkType": "overlay", "diagonal": true, "label": "IPsec: biz-internet, lte", "bandwidth": "up to 300 Mbps" },
+
+        { "from": "vmanage", "to": "vsmart", "linkType": "control", "diagonal": true, "label": "NETCONF / TLS" },
+        { "from": "vbond",   "to": "inet",   "linkType": "control", "diagonal": true, "label": "DTLS (public IP)" },
+        { "from": "vsmart",  "to": "inet",   "linkType": "control", "diagonal": true, "label": "OMP / DTLS" }
+      ],
+      "textBoxes": [
+        { "id": "tier-control", "x": 0.0, "y": 0.0, "width": 17, "height": 2.5, "content": "CONTROL PLANE",
+          "bgColor": "#F2EEF9", "fontSize": 8, "bold": true, "align": "left", "verticalAlign": "bottom" },
+        { "id": "tier-underlay", "x": 0.0, "y": 2.5, "width": 17, "height": 2.4, "content": "UNDERLAY TRANSPORT",
+          "bgColor": "#EEF3FA", "fontSize": 8, "bold": true, "align": "left", "verticalAlign": "bottom" },
+        { "id": "tier-edge", "x": 0.0, "y": 4.9, "width": 17, "height": 4.7, "content": "SITES / OVERLAY EDGES",
+          "bgColor": "#EEF9EF", "fontSize": 8, "bold": true, "align": "left", "verticalAlign": "bottom" },
+        { "id": "site-table", "x": 13.9, "y": 3.25, "width": 2.95, "height": 1.05, "fontSize": 6, "fontName": "Consolas", "bgColor": "#F0F7ED",
+          "content": "SD-WAN SITES\nSite  Edge        System IP   TLOC bandwidth\n100   DC-CEDGE1   10.255.0.1  mpls 500M, biz-internet 1G\n200   BR1-CEDGE1  10.255.1.1  mpls 100M, biz-internet 200M\n300   BR2-CEDGE1  10.255.2.1  biz-internet 300M, lte 50M\n\nVPN 0 transport | VPN 512 mgmt | VPN 10 corp\nOrg: COMPANY-SDWAN  |  vBond: vbond.company.example" }
+      ]
+    }
+  ]
+}
