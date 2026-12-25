@@ -273,7 +273,7 @@ Tracked on [GitHub Issues](https://github.com/christopherwhull/cisco-visio-diagr
 | [#3](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/3) | Rack elevation diagram type | enhancement |
 | [#4](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/4) | Node notes / callout shapes | enhancement |
 | [#5](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/5) | Auto-layout Y position from tier | enhancement |
-| [#6](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/6) | Branch pages: access-port labels overlap endpoint icons | bug |
+| [#6](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/6) | Branch pages: access-port labels overlap endpoint icons | bug — fixed |
 
 ## Claude Code Skill
 
