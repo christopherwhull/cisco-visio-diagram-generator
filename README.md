@@ -8,6 +8,7 @@ A PowerShell script that generates multi-page Cisco network topology diagrams (`
 - **A/Z end connector labels** — each link shows port, IP, and gateway for both endpoints
 - **Clean device labels** — name/IP sit beside each icon (`labelSide`), never on it, and never bend links
 - **HA links** — `ha` link type (green dashed) for firewall/router failover pairs; its legend row appears only on pages that use it
+- **HSRP / VRRP / GLBP pairs** — dashed ring and caption around each redundant gateway pair, role/priority in member labels, group numbers and names in the VLAN table
 - **Structured VLAN & SSID tables** — defined as JSON arrays, rendered automatically
 - **PoE budget totals** — calculates and displays cumulative PoE watts as a line in each switch's name label
 - **Branch info box** — dynamic top-right panel rendered from JSON fields
@@ -141,6 +142,24 @@ For `linkType: "routed"` or `"wan"` with both `aPort`/`aIp` (and/or `zPort`/`zIp
 `Interface IP(CIDR)` on one line per end, with a blank line between the A and Z ends. Other link
 types keep the interface name and IP/mode (`Trunk`, `VLAN N`) on separate lines.
 
+### HSRP / VRRP / GLBP (`fhrp`)
+
+A page-level `fhrp` array marks redundant gateway pairs. Each entry draws a dashed blue ring around
+its members with a caption ("HSRP groups 10, 20, 30 +4"), adds a role line to each member's label
+("HSRP Active (110)") and adds an HSRP column to the VLAN table listing each VLAN's group and name.
+
+```json
+"fhrp": [{
+  "protocol": "HSRP",
+  "members": [ { "node": "dist1", "role": "active",  "priority": 110 },
+               { "node": "dist2", "role": "standby", "priority": 100 } ],
+  "groups":  [ { "id": 10, "vlan": 10, "name": "USERS-GW", "vip": "10.10.10.1" } ]
+}]
+```
+
+Optional: `label` (caption text), `captionPos` (`bottom`/`top`), `color`, `padding`, `fontSize`.
+Full field reference: [references/spec-schema.md](references/spec-schema.md).
+
 ## Layout, Style & Show Overrides
 
 All box placements and styles have hardcoded defaults. Add any of these to `diagram` to override — omit any field to keep the default.
@@ -268,7 +287,7 @@ Tracked on [GitHub Issues](https://github.com/christopherwhull/cisco-visio-diagr
 
 | # | Item | Type |
 |---|------|------|
-| [#1](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/1) | HSRP/VRRP annotations for redundant gateway pairs | enhancement |
+| [#1](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/1) | HSRP/VRRP annotations for redundant gateway pairs | enhancement — done |
 | [#2](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/2) | SD-WAN overlay diagram type | enhancement |
 | [#3](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/3) | Rack elevation diagram type | enhancement |
 | [#4](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/4) | Node notes / callout shapes | enhancement |

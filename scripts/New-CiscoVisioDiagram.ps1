@@ -99,18 +99,62 @@ function To-VisBgr([string]$hex) {
     return "RGB($r,$g,$b)"
 }
 
+# Append one line to a node's name label: its separate label shape (label_<id>, grown by one
+# line height so the text still fits) or, for inside labels, the node's own text.
+function Add-NodeLabelLine($page, $shapeMap, [string]$nodeId, [string]$line) {
+    $lblShape = $null
+    try { $lblShape = $page.Shapes.ItemU("label_$($nodeId -replace '-','_')") } catch {}
+    if ($lblShape) {
+        $lineH = [double]$lblShape.CellsU('Char.Size').Result('in') * 1.25
+        $lblShape.Text = "$($lblShape.Text)`n$line"
+        $lblShape.CellsU('Height').FormulaU = "$([math]::Round($lblShape.CellsU('Height').Result('in') + $lineH, 3)) in"
+    } elseif ($shapeMap.ContainsKey($nodeId)) {
+        $shapeMap[$nodeId].Text = "$($shapeMap[$nodeId].Text)`n$line"
+    }
+}
+
 function Build-VlanSsidContent($ps) {
     $lines = @()
     if ($ps.PSObject.Properties['vlans'] -and $ps.vlans.Count -gt 0) {
+        # FHRP column: map each VLAN to its HSRP/VRRP/GLBP group. A group names its VLAN with
+        # "vlan"; otherwise it matches the VLAN whose gw equals the group's vip, then the VLAN
+        # whose id equals the group id. Cell text: "<group> <name>", e.g. "10 USERS-GW".
+        $fhrpByVlan = @{}
+        $fhrpProto  = $null
+        if ($ps.PSObject.Properties['fhrp']) {
+            foreach ($fg in $ps.fhrp) {
+                $proto = if ($fg.PSObject.Properties['protocol']) { "$($fg.protocol)".ToUpper() } else { 'HSRP' }
+                if (-not $fhrpProto) { $fhrpProto = $proto } elseif ($fhrpProto -ne $proto) { $fhrpProto = 'FHRP' }
+                foreach ($g in @($fg.groups | Where-Object { $_ })) {
+                    $vMatch = $null
+                    if ($g.PSObject.Properties['vlan'] -and "$($g.vlan)") { $vMatch = $ps.vlans | Where-Object { "$($_.id)" -eq "$($g.vlan)" } | Select-Object -First 1 }
+                    if (-not $vMatch -and $g.PSObject.Properties['vip'] -and $g.vip) { $vMatch = $ps.vlans | Where-Object { $_.PSObject.Properties['gw'] -and $_.gw -eq $g.vip } | Select-Object -First 1 }
+                    if (-not $vMatch) { $vMatch = $ps.vlans | Where-Object { "$($_.id)" -eq "$($g.id)" } | Select-Object -First 1 }
+                    if ($vMatch) {
+                        $cell = "$($g.id)"; if ($g.PSObject.Properties['name'] -and $g.name) { $cell += " $($g.name)" }
+                        $fhrpByVlan["$($vMatch.id)"] = $cell
+                    }
+                }
+            }
+        }
+        $hasFhrp = $fhrpByVlan.Count -gt 0
+
         $lines += 'VLAN TABLE'
-        $lines += 'VLAN  Name        Subnet           GW'
-        $lines += '----  ----------  ---------------  ----------'
+        if ($hasFhrp) {
+            $lines += "VLAN  Name        Subnet           GW           $fhrpProto"
+            $lines += '----  ----------  ---------------  -----------  ------------'
+        } else {
+            $lines += 'VLAN  Name        Subnet           GW'
+            $lines += '----  ----------  ---------------  ----------'
+        }
         foreach ($v in $ps.vlans) {
             $id   = "$($v.id)".PadRight(5)
             $name = "$($v.name)".PadRight(11)
+            $fh   = if ($hasFhrp -and $fhrpByVlan.ContainsKey("$($v.id)")) { $fhrpByVlan["$($v.id)"] } else { '' }
             if ($v.PSObject.Properties['gw'] -and $v.gw) {
                 $sub = "$($v.subnet)".PadRight(16)
-                $lines += "$id $name $sub $($v.gw)"
+                $gw  = if ($hasFhrp) { "$($v.gw)".PadRight(12) } else { "$($v.gw)" }
+                $lines += ("$id $name $sub $gw $fh").TrimEnd()
             } else {
                 $lines += "$id $name $($v.subnet)"
             }
@@ -703,23 +747,88 @@ try {
         foreach ($swId in $switchPoeTotals.Keys) {
             $totalPoe = $switchPoeTotals[$swId]
             if ($totalPoe -gt 0 -and $shapeMap.ContainsKey($swId)) {
-                # Add the PoE budget as an extra line in the switch's own name label
-                # (separate label shape if it has one, otherwise the node's text).
-                $poeLine = "PoE $($totalPoe.ToString('F1'))W"
-                $lblName = "label_$($swId -replace '-','_')"
-                $lblShape = $null
-                try { $lblShape = $page.Shapes.ItemU($lblName) } catch {}
-                if ($lblShape) {
-                    $lineH = [double]$lblShape.CellsU('Char.Size').Result('in') * 1.25
-                    $lblShape.Text = "$($lblShape.Text)`n$poeLine"
-                    $lblShape.CellsU('Height').FormulaU = "$([math]::Round($lblShape.CellsU('Height').Result('in') + $lineH, 3)) in"
-                } else {
-                    $swShape = $shapeMap[$swId]
-                    $swShape.Text = "$($swShape.Text)`n$poeLine"
-                }
+                Add-NodeLabelLine $page $shapeMap $swId "PoE $($totalPoe.ToString('F1'))W"
             }
         }
         Write-Host "  [$pgName] Added PoE budgets to switch labels."
+
+        # FHRP (HSRP / VRRP / GLBP) groups: role line on each member's label, then a dashed
+        # ring around the members (icons + labels) with a caption listing the groups.
+        if ($ps.PSObject.Properties['fhrp']) {
+            $fIdx = 1
+            foreach ($fg in $ps.fhrp) {
+                $proto   = if ($fg.PSObject.Properties['protocol']) { "$($fg.protocol)".ToUpper() } else { 'HSRP' }
+                $members = @($fg.members | Where-Object { $_.node })
+                $known   = @($members | Where-Object { $shapeMap.ContainsKey($_.node) })
+                foreach ($m in $members) { if (-not $shapeMap.ContainsKey($m.node)) { Write-Warning "  FHRP: unknown node '$($m.node)' - skipping member" } }
+                if ($known.Count -lt 1) { $fIdx++; continue }
+
+                # Role line, e.g. "HSRP Active (110)"
+                foreach ($m in $known) {
+                    if ($m.PSObject.Properties['role'] -and $m.role) {
+                        $role = (Get-Culture).TextInfo.ToTitleCase("$($m.role)".ToLower())
+                        $line = "$proto $role"
+                        if ($m.PSObject.Properties['priority'] -and "$($m.priority)") { $line += " ($($m.priority))" }
+                        Add-NodeLabelLine $page $shapeMap $m.node $line
+                    }
+                }
+
+                # Ring bounds: every member icon and its outside label shape (Visio coords, inches)
+                $L = [double]::MaxValue; $R = [double]::MinValue; $B = [double]::MaxValue; $T = [double]::MinValue
+                foreach ($m in $known) {
+                    $shps = @($shapeMap[$m.node])
+                    try { $shps += $page.Shapes.ItemU("label_$($m.node -replace '-','_')") } catch {}
+                    foreach ($s in $shps) {
+                        $px = $s.CellsU('PinX').Result('in'); $py = $s.CellsU('PinY').Result('in')
+                        $hw = $s.CellsU('Width').Result('in') / 2; $hh = $s.CellsU('Height').Result('in') / 2
+                        $L = [math]::Min($L, $px - $hw); $R = [math]::Max($R, $px + $hw)
+                        $B = [math]::Min($B, $py - $hh); $T = [math]::Max($T, $py + $hh)
+                    }
+                }
+                $pad = if ($fg.PSObject.Properties['padding']) { [double]$fg.padding } else { 0.08 }
+                $L -= $pad; $R += $pad; $B -= $pad; $T += $pad
+                $ringHex = if ($fg.PSObject.Properties['color']) { $fg.color } else { '#2E75B6' }
+
+                $ring = $page.DrawRectangle($L, $T, $R, $B)
+                $ring.Name = "fhrp_ring_$fIdx"
+                $ring.CellsU('ObjType').FormulaU     = '4'
+                $ring.CellsU('FillPattern').FormulaU = '0'
+                $ring.CellsU('LinePattern').FormulaU = '2'
+                $ring.CellsU('LineWeight').FormulaU  = '1.25 pt'
+                $ring.CellsU('LineColor').FormulaU   = "THEMEGUARD($(To-VisBgr $ringHex))"
+                $ring.CellsU('Rounding').FormulaU    = '0.15 in'
+
+                # Caption: one group -> "HSRP 10 · VIP 10.10.10.1"; several -> "HSRP groups 10, 20, 30 +4"
+                $groups = @($fg.groups | Where-Object { $_ })
+                $caption = if ($fg.PSObject.Properties['label'] -and $fg.label) { $fg.label }
+                           elseif ($groups.Count -eq 1) { "$proto $($groups[0].id)" + $(if ($groups[0].vip) { " · VIP $($groups[0].vip)" } else { '' }) }
+                           elseif ($groups.Count -gt 1) {
+                               $maxShow = 3
+                               $ids = ($groups | Select-Object -First $maxShow | ForEach-Object { $_.id }) -join ', '
+                               "$proto groups $ids" + $(if ($groups.Count -gt $maxShow) { " +$($groups.Count - $maxShow)" } else { '' })
+                           } else { $proto }
+                $capFs  = if ($fg.PSObject.Properties['fontSize']) { [double]$fg.fontSize } else { 7 }
+                $capH   = [math]::Round($capFs * 1.25 / 72 + 0.04, 3)
+                $capW   = 2.6
+                $cx     = ($L + $R) / 2
+                $capTop = if ($fg.PSObject.Properties['captionPos'] -and $fg.captionPos -eq 'top') { $T + 0.02 + $capH } else { $B - 0.02 }
+                $cap = $page.DrawRectangle(($cx - $capW / 2), $capTop, ($cx + $capW / 2), ($capTop - $capH))
+                $cap.Name = "fhrp_caption_$fIdx"
+                $cap.CellsU('ObjType').FormulaU     = '4'
+                $cap.CellsU('FillPattern').FormulaU = '0'
+                $cap.CellsU('LinePattern').FormulaU = '0'
+                foreach ($mg in 'LeftMargin','RightMargin','TopMargin','BottomMargin') { $cap.CellsU($mg).FormulaU = '0 pt' }
+                $cap.Text = $caption
+                $cap.CellsU('Char.Size').FormulaU      = "$capFs pt"
+                $cap.CellsU('Char.Style').FormulaU     = '1'
+                $cap.CellsU('Char.Color').FormulaU     = "THEMEGUARD($(To-VisBgr $ringHex))"
+                $cap.CellsU('Para.HorzAlign').FormulaU = '1'
+                $cap.CellsU('VerticalAlign').FormulaU  = '1'
+
+                Write-Host "  [$pgName] FHRP ring $fIdx`: $caption ($($known.node -join ', '))"
+                $fIdx++
+            }
+        }
 
         # Render textBoxes from spec
         if ($ps.PSObject.Properties['textBoxes']) {

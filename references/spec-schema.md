@@ -12,6 +12,7 @@ origin at top-left of the page.
 | `diagram` | Yes | Page-level settings |
 | `nodes` | Yes | Array of device shapes |
 | `connectors` | Yes | Array of links between nodes |
+| `fhrp` | No | Array of HSRP/VRRP/GLBP redundancy pairs — see below |
 
 ---
 
@@ -118,6 +119,37 @@ Override any auto-placed box. All measurements in inches. Omit any field to use 
 - Layer 2 trunk: `Gi1/0/1 — Trunk`
 - Access: `Gi0/1 — VLAN 10`
 - WAN: `Se0/1/0 — 100Mbps MPLS`
+
+---
+
+## `fhrp` array — HSRP / VRRP / GLBP pairs
+
+One entry per redundant pair of devices; an entry can carry many groups (one per VLAN).
+Each entry draws a dashed ring around its members (icons and labels) with a caption, adds a
+role line to each member's label, and adds a protocol column to the VLAN table.
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `protocol` | No | `HSRP` (default), `VRRP` or `GLBP` |
+| `members` | Yes | Array of `{ "node", "role", "priority" }`. `node` is a node `id`; `role` e.g. `active`/`standby` (HSRP) or `master`/`backup` (VRRP) adds a line such as "HSRP Active (110)" to the node label |
+| `groups` | No | Array of `{ "id", "vlan", "name", "vip" }`. `id` is the group number; `name` (e.g. `USERS-GW`) shows in the VLAN table. A group is matched to a VLAN by `vlan`, else by `vip` = VLAN `gw`, else by `id` = VLAN `id` |
+| `label` | No | Caption override. Default: one group → `HSRP 10 · VIP 10.10.10.1`; several → `HSRP groups 10, 20, 30 +4` |
+| `captionPos` | No | `bottom` (default) or `top` of the ring |
+| `color` | No | Ring and caption colour. Default `#2E75B6` |
+| `padding` | No | Gap between the members and the ring, inches. Default `0.08` |
+| `fontSize` | No | Caption size, pt. Default `7` |
+
+```json
+"fhrp": [{
+  "protocol": "HSRP",
+  "members": [ { "node": "dist1", "role": "active",  "priority": 110 },
+               { "node": "dist2", "role": "standby", "priority": 100 } ],
+  "groups":  [ { "id": 10, "vlan": 10, "name": "USERS-GW", "vip": "10.10.10.1" },
+               { "id": 20, "vlan": 20, "name": "VOICE-GW", "vip": "10.10.20.1" } ]
+}]
+```
+
+Keep each `vip` equal to the VLAN's `gw` so the diagram and the VLAN table agree.
 
 ---
 

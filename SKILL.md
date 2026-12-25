@@ -76,6 +76,15 @@ Create a spec file following the format in `references/spec-schema.md`.
 - Label format: `linkType: "routed"` and `"wan"` combine `Interface IP(CIDR)` on one line per end (blank
   line between A/Z); other link types keep interface and IP/mode on separate lines
 
+**HSRP / VRRP / GLBP pairs** — page-level `fhrp` array, one entry per redundant pair:
+- `protocol` (`HSRP` default, `VRRP`, `GLBP`); `members[]` of `{ node, role, priority }` — role adds
+  e.g. "HSRP Active (110)" to the member's label
+- `groups[]` of `{ id, vlan, name, vip }` — fills an HSRP column in the VLAN table ("10 USERS-GW");
+  keep `vip` equal to the VLAN's `gw`
+- Draws a dashed ring around the members (icons + labels) with a caption; optional `label`,
+  `captionPos` (`bottom`/`top`), `color`, `padding`, `fontSize`
+- One entry per pair, not per group: several VLANs on the same pair share one ring
+
 **Layout, style and show overrides** (all optional, all have hardcoded defaults):
 ```json
 "diagram": {
@@ -199,6 +208,7 @@ Extra stencils available in `%USERPROFILE%\Documents\My Shapes\Cisco\`:
 - Cloud → device links: centre the cloud over the device and use `fromSide: "middle"`.
 - Short horizontal links: give ~1.0 in between shapes and set `labelStack: true`.
 - Crossing diagonals: `labelPos` 0.33 / 0.67 on the pair.
+- FHRP rings: the caption sits below the ring by default; use `captionPos: "top"` if links or labels crowd the space below. Rings don't add a legend row.
 - The legend auto-moves up to clear the footer; keep the column above it free (short VLAN tables
   on 9×6.5 pages). The HA row appears only when a page has an `ha` link.
 
@@ -209,6 +219,7 @@ Extra stencils available in `%USERPROFILE%\Documents\My Shapes\Cisco\`:
 | Dynamic connectors route around a node's text block | Outside labels are separate text shapes with `ObjType = 4` (not routed around), positioned by formula from the node |
 | Connector `TxtPinX` is SETATREF-bound to `Controls.TextPosition` | `labelPos` moves the control, not `TxtPinX` |
 | Default 4 pt text margins overflow small boxes | Margins zeroed on legend header and label shapes |
+| Ring/caption shapes would make connectors detour | FHRP ring and caption also use `ObjType = 4`, no fill |
 | Cloud outline doesn't fill its frame | `fromSide: "middle"` starts the link at the shape centre, behind the cloud |
 
 ## Open issues and roadmap
