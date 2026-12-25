@@ -136,6 +136,7 @@
     <button class="tab-btn" onclick="showTab('dal',this)">DAL-01 &mdash; Dallas</button>
     <button class="tab-btn" onclick="showTab('hou',this)">HOU-01 &mdash; Houston</button>
     <button class="tab-btn" onclick="showTab('campus',this)">ACCESS-01 &mdash; Campus</button>
+    <button class="tab-btn" onclick="showTab('demo',this)">&#9654; Build demo</button>
   </div>
   <div id="tab-aus" class="tab-panel active">
     <img src="preview-aus.png" alt="Austin Branch L3 Topology">
@@ -151,13 +152,18 @@
   </div>
   <div id="tab-campus" class="tab-panel">
     <img src="preview-campus.png" alt="Campus Access Layer Topology">
-    <div class="preview-caption">Campus Access Layer &mdash; ACCESS-01 &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; Dual Internet &rarr; ASA HA Firewall Pair &rarr; Dual Router &rarr; Dual Distro &rarr; 10 Access Switches &rarr; 30 APs (3 per switch) &nbsp;|&nbsp; Port labels on every link &nbsp;|&nbsp; PoE totals per switch</div>
+    <div class="preview-caption">Campus Access Layer &mdash; ACCESS-01 &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; Dual Internet &rarr; ASA HA Firewall Pair &rarr; Dual Router &rarr; HSRP Distro Pair &rarr; 2 Access Switches &rarr; 4 APs &nbsp;|&nbsp; Port labels on every link &nbsp;|&nbsp; PoE totals per switch &nbsp;|&nbsp; HSRP groups in the VLAN table</div>
+  </div>
+  <div id="tab-demo" class="tab-panel">
+    <video src="build-demo.mp4" poster="preview-campus.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
+    <div class="preview-caption">Live build of ACCESS-01 &mdash; the script drives Visio over COM: drops Cisco stencil shapes, glues connectors, adds labels, the HSRP ring, VLAN table, legend and footer, then saves and exports the PNG (about 1 minute, recorded in the Visio window)</div>
   </div>
 </div>
 <script>
 function showTab(id, btn) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel video').forEach(v => v.pause());
   document.getElementById('tab-' + id).classList.add('active');
   btn.classList.add('active');
 }
