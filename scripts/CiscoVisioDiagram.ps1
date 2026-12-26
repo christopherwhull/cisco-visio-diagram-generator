@@ -949,6 +949,33 @@ try {
             else { $rackItemsPlaced += (Add-RackPage $page $ps $pageRacks $pgW $pgH (Get-ShowVal 'footer') $pgName) }
         }
 
+        # Tier auto-layout: nodes with 'tier' but no 'y' are centred in one horizontal band per
+        # tier used on the page (diagram.tierOrder, default wan > dmz > core > distribution >
+        # access > datacenter > management; unknown tiers last). The bands fill contentStartY ..
+        # contentEndY (default 0.8 in to just above the footer). A tier-placed node with no 'x'
+        # and no 'row' joins the row layout below as row "tier:<tier>", spreading it across its band.
+        $tierNodes = @($ps.nodes | Where-Object { $_.PSObject.Properties['tier'] -and "$($_.tier)" -and -not $_.PSObject.Properties['y'] })
+        if ($tierNodes.Count -gt 0) {
+            $order = if ($ps.diagram.PSObject.Properties['tierOrder']) { @($ps.diagram.tierOrder | ForEach-Object { "$_".ToLower() }) }
+                     else { @('wan','dmz','core','distribution','access','datacenter','management') }
+            $used = [System.Collections.ArrayList]@()
+            foreach ($t in $order) { if (@($tierNodes | Where-Object { "$($_.tier)".ToLower() -eq $t }).Count -gt 0) { [void]$used.Add($t) } }
+            foreach ($n in $tierNodes) { $t = "$($n.tier)".ToLower(); if (-not $used.Contains($t)) { [void]$used.Add($t) } }
+            $yTop = if ($ps.diagram.PSObject.Properties['contentStartY']) { [double]$ps.diagram.contentStartY } else { 0.8 }
+            $yBot = if ($ps.diagram.PSObject.Properties['contentEndY'])   { [double]$ps.diagram.contentEndY }
+                    elseif (Get-ShowVal 'footer') { $pgH - (Get-LyVal 'footer' 'bottomMargin' 0.20) - (Get-LyVal 'footer' 'height' 1.10) - 0.2 }
+                    else { $pgH - 0.4 }
+            $bandH = ($yBot - $yTop) / $used.Count
+            foreach ($n in $tierNodes) {
+                $i = $used.IndexOf("$($n.tier)".ToLower())
+                $n | Add-Member -NotePropertyName 'y' -NotePropertyValue ([math]::Round($yTop + $bandH * ($i + 0.5) - $n.height / 2, 3)) -Force
+                if (-not $n.PSObject.Properties['x'] -and -not $n.PSObject.Properties['row']) {
+                    $n | Add-Member -NotePropertyName 'row' -NotePropertyValue "tier:$("$($n.tier)".ToLower())" -Force
+                }
+            }
+            Write-Host "  [$pgName] Tier layout: $($tierNodes.Count) node(s) in $($used.Count) band(s) ($($used -join ', '))"
+        }
+
         # Row auto-layout: nodes with 'row' but no 'x' get evenly-spaced X
         $layoutStart = if ($ps.diagram.PSObject.Properties['contentStartX']) { $ps.diagram.contentStartX } else { 0.4 }
         $layoutEnd   = if ($ps.diagram.PSObject.Properties['contentEndX'])   { $ps.diagram.contentEndX   } else { $pgW * 0.65 }

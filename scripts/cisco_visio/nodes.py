@@ -58,6 +58,40 @@ def add_node_label_line(page, shape_map, node_id, line):
         shape_map[node_id].Text = f"{shape_map[node_id].Text}\n{line}"
 
 
+TIER_ORDER = ("wan", "dmz", "core", "distribution", "access", "datacenter", "management")
+
+
+def tier_layout(ctx):
+    """Nodes with "tier" but no "y" are centred in one horizontal band per tier used on the page
+    (diagram.tierOrder, else TIER_ORDER; unknown tiers last), filling contentStartY .. contentEndY
+    (default 0.8 in to just above the footer). A tier-placed node with no "x" and no "row" joins
+    the row layout as row "tier:<tier>", spreading it across its band."""
+    ps, dg = ctx.ps, ctx.dg
+    nodes = [n for n in ps.get("nodes") or [] if get(n, "tier") and not has(n, "y")]
+    if not nodes:
+        return
+    order = [str(t).lower() for t in dg["tierOrder"]] if has(dg, "tierOrder") else list(TIER_ORDER)
+    tiers = [str(n["tier"]).lower() for n in nodes]
+    used = [t for t in order if t in tiers]
+    for t in tiers:
+        if t not in used:
+            used.append(t)
+    y_top = float(dg["contentStartY"]) if has(dg, "contentStartY") else 0.8
+    if has(dg, "contentEndY"):
+        y_bot = float(dg["contentEndY"])
+    elif ctx.shown("footer"):
+        y_bot = ctx.height - ctx.ly("footer", "bottomMargin", 0.20) - ctx.ly("footer", "height", 1.10) - 0.2
+    else:
+        y_bot = ctx.height - 0.4
+    band_h = (y_bot - y_top) / len(used)
+    for n in nodes:
+        t = str(n["tier"]).lower()
+        n["y"] = round(y_top + band_h * (used.index(t) + 0.5) - n["height"] / 2, 3)
+        if not has(n, "x") and not has(n, "row"):
+            n["row"] = f"tier:{t}"
+    print(f"  [{ctx.name}] Tier layout: {len(nodes)} node(s) in {len(used)} band(s) ({', '.join(used)})")
+
+
 def row_layout(ps, page_width):
     """Nodes with "row" but no "x" get evenly spaced X positions across the content area."""
     dg = ps.get("diagram") or {}
@@ -86,6 +120,7 @@ def _label_color(raw):
 
 def place_nodes(page, ctx, session):
     ps, pg_w, pg_h = ctx.ps, ctx.width, ctx.height
+    tier_layout(ctx)
     row_layout(ps, pg_w)
     nodes = ps.get("nodes") or []
     print(f"  [{ctx.name}] Placing {len(nodes)} nodes...")

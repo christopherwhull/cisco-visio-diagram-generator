@@ -88,11 +88,13 @@ Override any auto-placed box. All measurements in inches. Omit any field to use 
 | `id` | Yes | Unique identifier. Pattern: `^[A-Za-z][A-Za-z0-9_-]*$` |
 | `master` | Yes | Exact stencil master name (see stencil-map.md). If not found, falls back to a colored rectangle. |
 | `label` | Yes | Displayed text. Use `\n` for hostname + IP on two lines. |
-| `x` | Yes | Left edge of shape in inches from page left |
-| `y` | Yes | Top edge of shape in inches from page top |
+| `x` | No* | Left edge of shape in inches from page left. Omit it to auto-place by `row`, or by `tier` (see below) |
+| `y` | No* | Top edge of shape in inches from page top. Omit it to auto-place by `tier` (see below) |
 | `width` | Yes | Shape width in inches. Typical Cisco icon: `1.0` |
 | `height` | Yes | Shape height in inches. Typical Cisco icon: `0.75` |
-| `tier` | No | Zone for rectangle fallback fill color. Values: `core`, `distribution`, `access`, `wan`, `dmz`, `datacenter`, `management` |
+| `tier` | No | Zone: sets the rectangle fallback fill color, and the band a node without `y` is placed in. Values: `wan`, `dmz`, `core`, `distribution`, `access`, `datacenter`, `management` (other values work for layout and fall back to the default fill) |
+
+\* A node needs `x` (or `row`, or `tier`) and `y` (or `tier`).
 
 **Typical sizes by device type:**
 
@@ -104,6 +106,24 @@ Override any auto-placed box. All measurements in inches. Omit any field to use 
 | Access point | 0.75 | 0.75 |
 | Cloud / internet | 1.25 | 0.75 |
 | PC / phone | 0.75 | 0.75 |
+
+### Tier auto-layout
+
+A node with a `tier` and no `y` is placed automatically, so a simple diagram needs no
+coordinates at all (see `samples/Tier-Auto-Layout.json`):
+
+- Each tier used on the page gets one horizontal band, top to bottom in the order
+  `wan`, `dmz`, `core`, `distribution`, `access`, `datacenter`, `management`. Tiers that aren't
+  in the order go last, in the order they first appear. Each node is centred vertically in its band.
+- If the node also has no `x` and no `row`, the nodes of each tier are spread evenly
+  across the page (the same spacing as `row`, between `contentStartX` and `contentEndX`).
+- A node with its own `y` (or `x`) keeps it, so you can mix placed and auto-placed nodes.
+
+| `diagram` field | Default | Description |
+|-----------------|---------|-------------|
+| `tierOrder` | see above | Array of tier names, top band first |
+| `contentStartY` | `0.8` | Top of the first band, inches from page top |
+| `contentEndY` | just above the footer | Bottom of the last band, inches from page top (0.4 in from the bottom when the footer is hidden) |
 
 ---
 

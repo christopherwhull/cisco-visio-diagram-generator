@@ -1,0 +1,30 @@
+{
+  "site": { "name": "Tier Auto Layout", "code": "DEMO-01" },
+  "diagram": {
+    "title": "Tier auto-layout - no x/y coordinates",
+    "pageName": "TIERS",
+    "pageWidthIn": 17,
+    "pageHeightIn": 11
+  },
+  "nodes": [
+    { "id": "isp",     "label": "ISP",            "master": "Cloud",            "tier": "wan",          "width": 1.25, "height": 0.75 },
+    { "id": "edge1",   "label": "EDGE-RTR1\n10.20.255.1", "master": "Router",   "tier": "wan",          "width": 1.0,  "height": 0.75 },
+    { "id": "fw1",     "label": "FW-01\n10.20.254.1",     "master": "ASA 5500", "tier": "dmz",          "width": 1.0,  "height": 0.75 },
+    { "id": "core1",   "label": "CORE-01\n10.20.0.1",     "master": "Layer 3 switch", "tier": "core",   "width": 1.0,  "height": 0.75 },
+    { "id": "core2",   "label": "CORE-02\n10.20.0.2",     "master": "Layer 3 switch", "tier": "core",   "width": 1.0,  "height": 0.75 },
+    { "id": "acc1",    "label": "ACC-01\n10.20.1.11",     "master": "Workgroup switch", "tier": "access", "width": 1.0, "height": 0.75 },
+    { "id": "acc2",    "label": "ACC-02\n10.20.1.12",     "master": "Workgroup switch", "tier": "access", "width": 1.0, "height": 0.75 },
+    { "id": "acc3",    "label": "ACC-03\n10.20.1.13",     "master": "Workgroup switch", "tier": "access", "width": 1.0, "height": 0.75 }
+  ],
+  "connectors": [
+    { "from": "isp",   "to": "edge1", "linkType": "wan",    "aIp": "198.51.100.1/30", "zIp": "198.51.100.2/30" },
+    { "from": "edge1", "to": "fw1",   "linkType": "routed", "diagonal": true },
+    { "from": "fw1",   "to": "core1", "linkType": "routed", "diagonal": true },
+    { "from": "fw1",   "to": "core2", "linkType": "routed", "diagonal": true },
+    { "from": "core1", "to": "core2", "linkType": "portchannel", "label": "Po1" },
+    { "from": "core1", "to": "acc1",  "linkType": "trunk", "diagonal": true },
+    { "from": "core1", "to": "acc2",  "linkType": "trunk", "diagonal": true },
+    { "from": "core2", "to": "acc2",  "linkType": "trunk", "diagonal": true },
+    { "from": "core2", "to": "acc3",  "linkType": "trunk", "diagonal": true }
+  ]
+}

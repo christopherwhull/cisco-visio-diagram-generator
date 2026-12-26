@@ -253,6 +253,7 @@ Underlay links with `tloc` take the transport colour instead: mpls #7030A0, biz-
 - Cloud → device links: centre the cloud over the device and use `fromSide: "middle"`.
 - Short horizontal links: give ~1.0 in between shapes and set `labelStack: true`.
 - Crossing diagonals: `labelPos` 0.33 / 0.67 on the pair.
+- Quick layouts: give nodes a `tier` and leave out `x`/`y`; each tier gets its own band, top to bottom (wan, dmz, core, distribution, access, datacenter, management), with its nodes spread across it. Add `x`/`y` only to nodes that need a fixed spot. Mark links between bands `diagonal: true` so they don't route along a row.
 - FHRP rings: the caption sits below the ring by default; use `captionPos: "top"` if links or labels crowd the space below. Rings don't add a legend row.
 - The legend auto-moves up to clear the footer; keep the column above it free (short VLAN tables
   on 9×6.5 pages). The HA row appears only when a page has an `ha` link.
