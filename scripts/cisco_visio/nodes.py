@@ -1,5 +1,5 @@
 """Nodes (device icons), their name labels, shape data and alt text, switch PoE budgets and
-FHRP rings. Ported from New-CiscoVisioDiagram.ps1 (row layout ... FHRP section)."""
+FHRP rings. Ported from CiscoVisioDiagram.ps1 (row layout ... FHRP section)."""
 import re
 
 from .spec import get, has, title_case

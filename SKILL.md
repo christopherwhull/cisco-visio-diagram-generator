@@ -138,7 +138,7 @@ See `references/master-index.json` for all 440 available master names across all
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File `
-  "$env:USERPROFILE\Projects\.claude\skills\cisco-visio\scripts\New-CiscoVisioDiagram.ps1" `
+  "$env:USERPROFILE\Projects\.claude\skills\cisco-visio\scripts\CiscoVisioDiagram.ps1" `
   -SpecPath "path\to\spec.json" `
   -OutputPath "path\to\output.vsdx" `
   -PreviewPath "path\to\preview.png"
@@ -154,7 +154,7 @@ Add `-ListMasters` to dump every available master name and its source stencil â€
 is drawn. Output is tab-separated (`MasterName <TAB> Stencil`):
 
 ```powershell
-.\scripts\New-CiscoVisioDiagram.ps1 -SpecPath spec.json -OutputPath out\diag.vsdx -ListMasters |
+.\scripts\CiscoVisioDiagram.ps1 -SpecPath spec.json -OutputPath out\diag.vsdx -ListMasters |
     Out-File masters.tsv
 ```
 

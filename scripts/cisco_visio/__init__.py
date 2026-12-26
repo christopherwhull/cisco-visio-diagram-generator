@@ -1,4 +1,4 @@
-"""Python port of New-CiscoVisioDiagram.ps1 (cv-12), driving Visio through COM (pywin32).
+"""Python port of CiscoVisioDiagram.ps1 (cv-12), driving Visio through COM (pywin32).
 
 Stage 1 (this version): spec loading, Visio session, stencils and master lookup, page setup,
 title box, text boxes, info box, footer, z-order, PNG export, save and verification.

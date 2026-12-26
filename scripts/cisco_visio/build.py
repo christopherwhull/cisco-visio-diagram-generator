@@ -1,4 +1,4 @@
-"""Build a .vsdx from a spec: the page loop of New-CiscoVisioDiagram.ps1."""
+"""Build a .vsdx from a spec: the page loop of CiscoVisioDiagram.ps1."""
 import argparse
 import os
 import sys

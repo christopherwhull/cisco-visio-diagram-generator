@@ -1,5 +1,5 @@
 """Page framework shared by every page type: size, print setup, title box, text boxes,
-branch-info box, footer and final z-order. Ported from New-CiscoVisioDiagram.ps1."""
+branch-info box, footer and final z-order. Ported from CiscoVisioDiagram.ps1."""
 import os
 import re
 from datetime import datetime

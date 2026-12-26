@@ -1,4 +1,4 @@
-"""Rack CSV import (runs before Visio starts). Ported from New-CiscoVisioDiagram.ps1 (Import-RackCsv).
+"""Rack CSV import (runs before Visio starts). Ported from CiscoVisioDiagram.ps1 (Import-RackCsv).
 
 A rack page's "racksCsv" (path, or list of paths, relative to the spec) is merged into racks[]:
   - a row with Rack and U places a device (Master column, else Model looked up as

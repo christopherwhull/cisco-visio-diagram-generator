@@ -278,7 +278,7 @@ function showTab(id, btn) {
   <h3>Directory layout</h3>
   <pre><code>cisco-visio-diagram-generator\
 ├── scripts\
-│   └── New-CiscoVisioDiagram.ps1       &lt;-- generator script
+│   └── CiscoVisioDiagram.ps1       &lt;-- generator script
 ├── samples\
 │   └── Company-Network-Branch-Offices.json  &lt;-- sample spec
 └── output\                               &lt;-- writable folder for .vsdx and .png output</code></pre>
@@ -307,7 +307,7 @@ cd cisco-visio-diagram-generator</code></pre>
     </li>
     <li>
       <strong>Run the generator</strong>
-      <pre><code>.\scripts\New-CiscoVisioDiagram.ps1 `
+      <pre><code>.\scripts\CiscoVisioDiagram.ps1 `
     -SpecPath  "samples\Company-Network-Branch-Offices.json" `
     -OutputPath "output\diagram.vsdx"</code></pre>
       Visio opens (or attaches to a running instance), builds every page, exports a PNG preview per tab, and saves the timestamped <code>.vsdx</code>.
@@ -498,7 +498,7 @@ python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.v
 
   <h3>Discover available shape names</h3>
   <pre><code># Print every master name + source stencil — no diagram is drawn
-.\scripts\New-CiscoVisioDiagram.ps1 `
+.\scripts\CiscoVisioDiagram.ps1 `
     -SpecPath "samples\Company-Network-Branch-Offices.json" `
     -OutputPath "out\diag.vsdx" `
     -ListMasters | Out-File masters.tsv</code></pre>

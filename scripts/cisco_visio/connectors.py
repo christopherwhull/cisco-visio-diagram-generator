@@ -1,5 +1,5 @@
 """Dynamic connectors between nodes: glue, fromSide, link / TLOC styles, labels, labelPos,
-shape data and alt text. Ported from New-CiscoVisioDiagram.ps1 (Draw connectors)."""
+shape data and alt text. Ported from CiscoVisioDiagram.ps1 (Draw connectors)."""
 from .nodes import ps_str, set_shape_data
 from .spec import get, has
 from .styles import LINK_STYLE, TLOC_STYLE, to_vis_bgr

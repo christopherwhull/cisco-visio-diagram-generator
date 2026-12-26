@@ -1,4 +1,4 @@
-"""Rack elevation pages ("type": "rack"). Ported from New-CiscoVisioDiagram.ps1 (Add-RackPage,
+"""Rack elevation pages ("type": "rack"). Ported from CiscoVisioDiagram.ps1 (Add-RackPage,
 Set-RackShapeData, Add-RackText).
 
 Cisco product masters are drawn at real size (19 in wide, 1.75 in per RU) with Height guarded to

@@ -1,6 +1,6 @@
 # Cisco Visio Diagram JSON Spec Schema
 
-The spec file drives `New-CiscoVisioDiagram.ps1`. All coordinates are in inches,
+The spec file drives `CiscoVisioDiagram.ps1`. All coordinates are in inches,
 origin at top-left of the page.
 
 ---

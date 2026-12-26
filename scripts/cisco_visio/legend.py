@@ -1,4 +1,4 @@
-"""Auto connection legend (right panel). Ported from New-CiscoVisioDiagram.ps1 (Auto legend)."""
+"""Auto connection legend (right panel). Ported from CiscoVisioDiagram.ps1 (Auto legend)."""
 from .nodes import ps_str
 from .spec import get, has
 from .styles import LINK_STYLE, TLOC_STYLE, themeguard

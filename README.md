@@ -58,7 +58,7 @@ Test-Path "$env:USERPROFILE\Documents\My Shapes\Cisco\CISCONETWORKSHAPES_M.VSSX"
 ```
 cisco-visio-diagram-generator\
 ├── scripts\
-│   └── New-CiscoVisioDiagram.ps1   ← generator script
+│   └── CiscoVisioDiagram.ps1   ← generator script
 ├── samples\
 │   └── Company-Network-Branch-Offices.json  ← sample spec
 └── output\                          ← writable folder for .vsdx and .png output
@@ -69,7 +69,7 @@ The `output\` folder must exist before running. It can be anywhere — the path 
 ## Usage
 
 ```powershell
-.\scripts\New-CiscoVisioDiagram.ps1 `
+.\scripts\CiscoVisioDiagram.ps1 `
     -SpecPath  "samples\Company-Network-Branch-Offices.json" `
     -OutputPath "output\diagram.vsdx"
 ```
@@ -315,7 +315,7 @@ The script loads the built-in Cisco stencil (`CISCONETWORKSHAPES_M.VSSX`) automa
 
 ```powershell
 # List every master name and its source stencil — no diagram is drawn
-.\scripts\New-CiscoVisioDiagram.ps1 `
+.\scripts\CiscoVisioDiagram.ps1 `
     -SpecPath "samples\Company-Network-Branch-Offices.json" `
     -OutputPath "out\diag.vsdx" `
     -ListMasters
@@ -324,7 +324,7 @@ The script loads the built-in Cisco stencil (`CISCONETWORKSHAPES_M.VSSX`) automa
 Output is tab-separated (`MasterName <TAB> Stencil`), so pipe to a file for easy searching:
 
 ```powershell
-.\scripts\New-CiscoVisioDiagram.ps1 ... -ListMasters | Out-File masters.tsv
+.\scripts\CiscoVisioDiagram.ps1 ... -ListMasters | Out-File masters.tsv
 ```
 
 ### Use a shape from an extra stencil
