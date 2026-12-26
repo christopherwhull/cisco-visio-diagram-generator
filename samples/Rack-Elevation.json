@@ -16,16 +16,20 @@
     "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\secure-firewall-3100-series\\Cisco Secure Firewall 3100 Series.vss",
     "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\wireless\\Wireless.vss",
     "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\switches_cisco_nexus_9000\\Switches - Cisco Nexus 9000.vssx",
-    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\unified-computing-system-hyperflex-systems\\unified-computing-system-ucs-servers.vssx"
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\unified-computing-system-hyperflex-systems\\unified-computing-system-ucs-servers.vssx",
+    "%USERPROFILE%\\Documents\\My Shapes\\F5\\F5_Hardware_Stencils_v2.2\\F5_Hardware_Stencils_v2.2.vssx"
   ],
   "pages": [
     {
       "type": "rack",
+      "racksCsv": "Rack-Elevation-Assets.csv",
       "diagram": {
         "title": "HQ Rack Elevations - Front",
         "pageName": "Racks Front",
         "pageWidthIn": 17,
-        "pageHeightIn": 11
+        "pageHeightIn": 11,
+        "rackLabelWidthIn": 1.75,
+        "rackGapIn": 0.15
       },
       "racks": [
         {
@@ -67,6 +71,22 @@
           ]
         },
         {
+          "id": "mdf-c",
+          "name": "MDF Rack C - Load balancers",
+          "uHeight": 42,
+          "items": [
+            { "u": 42, "type": "patch-panel", "text": "24-port Cat6", "label": "PP-C1", "detail": "LB data / HA ports" },
+            { "u": 41, "type": "cable-manager" },
+            { "u": 40, "master": "rSeries r5000", "label": "HQ-LB1", "detail": "BIG-IP r5000 active  10.0.4.1" },
+            { "u": 39, "master": "rSeries r5000", "label": "HQ-LB2", "detail": "BIG-IP r5000 standby  10.0.4.2" },
+            { "u": 38, "type": "cable-manager" },
+            { "u": 37, "master": "i5000 Series", "label": "DMZ-LB1", "detail": "BIG-IP i5000 active  10.0.5.1" },
+            { "u": 36, "master": "i5000 Series", "label": "DMZ-LB2", "detail": "BIG-IP i5000 standby  10.0.5.2" },
+            { "u": 3, "type": "pdu", "text": "Switched PDU", "label": "PDU-C1", "detail": "30A 208V" },
+            { "u": 1, "ru": 2, "type": "ups", "text": "UPS 3 kVA", "label": "UPS-C1", "detail": "3 kVA, 2U" }
+          ]
+        },
+        {
           "id": "idf-1",
           "name": "IDF-1 - Floor 2",
           "uHeight": 24,
@@ -91,7 +111,9 @@
         "title": "HQ Rack Elevations - Rear",
         "pageName": "Racks Rear",
         "pageWidthIn": 17,
-        "pageHeightIn": 11
+        "pageHeightIn": 11,
+        "rackLabelWidthIn": 1.75,
+        "rackGapIn": 0.15
       }
     }
   ]

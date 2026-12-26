@@ -76,6 +76,9 @@ The `output\` folder must exist before running. It can be anywhere — the path 
 
 The output filename is auto-timestamped. If the spec has a `site.name`, that becomes the filename base.
 
+Building images to publish? Add `-PublicPaths`: the footer's Path line then shows
+`C:\Users\johnsmith\...` instead of your real profile folder (`-PublicUser <name>` changes the name).
+
 By default the script attaches to a running Visio instance (or launches a new one) without
 touching any existing session. Add `-KillExistingVisio` only if you need to force-close a hung
 Visio process and clear its recovery folder first — this discards unsaved work in *any* open
@@ -207,6 +210,17 @@ modules for chassis slots are not placed. Faceplates keep their own aspect ratio
 between the title and the footer; the run warns about overlapping or out-of-range units, missing
 masters and masters drawn taller than their `ru`.
 
+**Asset data and CSV import.** Add `"racksCsv": "assets.csv"` to a rack page to pull an asset
+export into the drawing. Rows with `Rack` and `U` columns place devices (from `Master`, or `Model`
+looked up as `"<Model> Front"`); rows without them add data to the device whose label matches the
+`Hostname` / `Label` column. Every other column — Asset Tag, Serial Number, Date Installed, Date Into
+Production, Owning Department, Managing Department, Predicted Decom Date, Scheduled Decom Date,
+Warranty Expiration, or anything else — becomes Visio **shape data** on the device, so it shows in
+the Shape Data pane and in Review > Shape Reports. Date columns are stored as real dates;
+`rackLabelFields` prints chosen fields (e.g. the asset tag) next to each device. See
+[Rack CSV import](references/spec-schema.md#rack-csv-import), `samples/Rack-Elevation-Assets.csv`
+and `samples/Rack-From-CSV.json`.
+
 ## Layout, Style & Show Overrides
 
 All box placements and styles have hardcoded defaults. Add any of these to `diagram` to override — omit any field to keep the default.
@@ -270,7 +284,9 @@ The included `samples/Company-Network-Branch-Offices.json` builds a 4-tab diagra
 
 `samples/SD-WAN-Overlay.json` builds one SDWAN-01 page: vManage / vBond / vSmart control plane, MPLS / Internet / LTE underlay coloured by TLOC, and three cEdges in a full mesh of IPsec overlay tunnels.
 
-`samples/Rack-Elevation.json` builds two rack pages: the front of three racks (MDF network, MDF servers, 24U IDF) with C9300, C9800-40, Secure Firewall 3110, C8300, Nexus 93180YC-FX, UCS C220/C240 and C9200 faceplates, then the rear view of the same racks.
+`samples/Rack-Elevation.json` builds two rack pages: the front of four racks (MDF network, MDF servers, MDF load balancers, 24U IDF) with C9300, C9800-40, Secure Firewall 3110, C8300, Nexus 93180YC-FX, UCS C220/C240, C9200 and F5 BIG-IP r5000 / i5000 faceplates, then the rear view of the same racks. The F5 rack needs the F5 Hardware Stencils v2.2 (`My Shapes\F5\`, not from cisco.com); without it the script warns and draws placeholders. Its front page also reads `samples/Rack-Elevation-Assets.csv` (invented asset data) into each device's shape data.
+
+`samples/Rack-From-CSV.json` builds a 24U IDF rack entirely from `samples/Rack-From-CSV.csv`: placement, models and asset fields.
 
 ## Stencils & shape names
 

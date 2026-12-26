@@ -14,6 +14,10 @@
 .PARAMETER PreviewPath
     Optional path for a PNG preview of page 1. Defaults to OutputPath with .png extension.
 
+.PARAMETER PublicPaths
+    For images that will be published (GitHub README, Pages site): the footer's Path line shows
+    C:\Users\<PublicUser>\... instead of the real user profile folder. PublicUser defaults to johnsmith.
+
 .PARAMETER Force
     Accepted for compatibility; output is always a new timestamped file.
 
@@ -29,6 +33,8 @@ param(
     [Parameter(Mandatory)][string]$OutputPath,
     [string]$PreviewPath,
     [switch]$Force,
+    [switch]$PublicPaths,  # for images published to GitHub: footer path shows C:\Users\<PublicUser> instead of the real profile folder
+    [string]$PublicUser = 'johnsmith',
     [switch]$ListMasters,  # dump all master names from every loaded stencil then exit
     [switch]$KillExistingVisio   # force-close any running Visio process and clear its recovery folder first (off by default — can discard unsaved work in other open Visio documents)
 )
@@ -70,6 +76,116 @@ $isMultiPage = $spec.PSObject.Properties['pages'] -and $spec.pages.Count -gt 0
 $pageSpecs   = if ($isMultiPage) { [array]$spec.pages } else { @($spec) }
 $topSite     = if ($spec.PSObject.Properties['site']) { $spec.site } else { $null }
 $topProject = if ($spec.PSObject.Properties['project']) { $spec.project } else { $null }
+
+# ---------------------------------------------------------------------------------------
+# Rack CSV import (runs before Visio starts). A rack page's "racksCsv" (path relative to the
+# spec) is merged into its racks[]:
+#   - a row with Rack and U places a device (Master column, else Model looked up as
+#     "<Model> Front" / "<Model>", else a labelled block); unknown racks are created
+#   - a row without Rack/U adds its data to the existing device whose label matches the
+#     key column (csvKey; default Label, Hostname or Name)
+# Every other column becomes a shape data field on the device (item.data).
+# ---------------------------------------------------------------------------------------
+$rackCsvPlacement = @{   # normalised header -> item field
+    'rack' = 'rack'; 'rackname' = 'rack'; 'rackid' = 'rack'
+    'u' = 'u'; 'startu' = 'u'; 'position' = 'u'; 'rackposition' = 'u'; 'upos' = 'u'
+    'ru' = 'ru'; 'height' = 'ru'; 'rackunits' = 'ru'; 'heightu' = 'ru'
+    'master' = 'master'; 'masterrear' = 'masterRear'; 'type' = 'type'; 'text' = 'text'
+    'detail' = 'detail'; 'face' = 'face'; 'fontsize' = 'fontSize'
+    'rackheight' = 'rackHeight'; 'racksize' = 'rackHeight'; 'rackuheight' = 'rackHeight'
+}
+$rackCsvLabelCols = @('label', 'hostname', 'name', 'devicename')
+$rackCsvModelCols = @('model', 'modelnumber', 'pid', 'productid', 'partnumber')
+
+function Get-RackCsvNorm([string]$h) { ($h -replace '[^A-Za-z0-9]', '').ToLower() }
+
+function Import-RackCsv($ps, [string]$specDir) {
+    $pgN = if ($ps.PSObject.Properties['diagram'] -and $ps.diagram.PSObject.Properties['pageName']) { $ps.diagram.pageName } else { 'rack page' }
+    if (-not $ps.PSObject.Properties['racks']) { $ps | Add-Member -NotePropertyName racks -NotePropertyValue @() }
+    $racks = [System.Collections.ArrayList]@($ps.racks)
+    $keyNorm = if ($ps.PSObject.Properties['csvKey']) { Get-RackCsvNorm $ps.csvKey } else { '' }
+    $warn = 0; $placedN = 0; $enrichedN = 0
+    foreach ($csvRel in @($ps.racksCsv)) {
+        $csvPath = if ([System.IO.Path]::IsPathRooted("$csvRel")) { "$csvRel" } else { Join-Path $specDir "$csvRel" }
+        if (-not (Test-Path -LiteralPath $csvPath)) { Write-Warning "[$pgN] racksCsv not found: $csvPath"; continue }
+        $rows = @(Import-Csv -LiteralPath $csvPath -Encoding UTF8)
+        if ($rows.Count -eq 0) { Write-Warning "[$pgN] racksCsv is empty: $csvPath"; continue }
+        $cols = @($rows[0].PSObject.Properties | ForEach-Object { $_.Name })
+        $labelCol = $null; $modelCol = $null
+        foreach ($c in $cols) {
+            $n = Get-RackCsvNorm $c
+            if (-not $labelCol -and ($n -eq $keyNorm -or (-not $keyNorm -and $rackCsvLabelCols -contains $n))) { $labelCol = $c }
+            if (-not $modelCol -and $rackCsvModelCols -contains $n) { $modelCol = $c }
+        }
+        if ($keyNorm -and -not $labelCol) { Write-Warning "[$pgN] csvKey '$($ps.csvKey)' is not a column in $csvPath"; $warn++ }
+        $seenKeys = @{}
+        $rowNo = 1
+        foreach ($row in $rows) {
+            $rowNo++
+            $f = @{}; $data = [ordered]@{}
+            foreach ($c in $cols) {
+                $val = "$($row.$c)".Trim()
+                $n = Get-RackCsvNorm $c
+                if ($rackCsvPlacement.ContainsKey($n)) { if ($val) { $f[$rackCsvPlacement[$n]] = $val } }
+                elseif ($c.Trim()) { $data[$c.Trim()] = $val }
+            }
+            $key = if ($labelCol) { "$($row.$labelCol)".Trim() } else { '' }
+            if ($key) {
+                if ($seenKeys.ContainsKey($key.ToLower())) { Write-Warning "[$pgN] CSV row ${rowNo}: '$key' appears more than once (rows $($seenKeys[$key.ToLower()]) and $rowNo)"; $warn++ }
+                else { $seenKeys[$key.ToLower()] = $rowNo }
+            }
+            if ($f.ContainsKey('rack') -and $f.ContainsKey('u')) {
+                # Place a new device
+                $rack = $racks | Where-Object { "$(Get-RackField $_ 'id')" -eq $f.rack -or "$(Get-RackField $_ 'name')" -eq $f.rack } | Select-Object -First 1
+                if (-not $rack) {
+                    $rh = 42; if ($f.ContainsKey('rackHeight')) { $rh = [int]$f.rackHeight }
+                    $rack = [pscustomobject]@{ id = ($f.rack -replace '[^A-Za-z0-9]', '_'); name = $f.rack; uHeight = $rh; items = @() }
+                    [void]$racks.Add($rack)
+                }
+                $u = 0
+                if (-not [int]::TryParse($f.u, [ref]$u)) { Write-Warning "[$pgN] CSV row ${rowNo}: U '$($f.u)' is not a number - skipped"; $warn++; continue }
+                $item = [pscustomobject]@{ u = $u }
+                if ($f.ContainsKey('ru')) { $r = 0; if ([int]::TryParse($f.ru, [ref]$r)) { $item | Add-Member ru $r } }
+                foreach ($k in 'master', 'masterRear', 'type', 'text', 'detail', 'face') { if ($f.ContainsKey($k)) { $item | Add-Member $k $f[$k] } }
+                if ($f.ContainsKey('fontSize')) { $item | Add-Member fontSize ([double]$f.fontSize) }
+                if ($key) { $item | Add-Member label $key }
+                if ($modelCol -and "$($row.$modelCol)".Trim()) { $item | Add-Member model "$($row.$modelCol)".Trim() }
+                $item | Add-Member data ([pscustomobject]$data)
+                if (-not $rack.PSObject.Properties['items']) { $rack | Add-Member items @() }
+                $rack.items = @($rack.items) + $item
+                $placedN++
+            } elseif ($key) {
+                # Enrich the existing device(s) with this label
+                $hits = 0
+                foreach ($rk in $racks) {
+                    foreach ($it in @(Get-RackField $rk 'items')) {
+                        if ($null -eq $it -or "$(Get-RackField $it 'label')".ToLower() -ne $key.ToLower()) { continue }
+                        $d = Get-RackField $it 'data'
+                        if ($null -eq $d) { $d = [pscustomobject]@{}; $it | Add-Member data $d }
+                        foreach ($dk in $data.Keys) { $d | Add-Member -NotePropertyName $dk -NotePropertyValue $data[$dk] -Force }
+                        $hits++
+                    }
+                }
+                if ($hits -eq 0) { Write-Warning "[$pgN] CSV row ${rowNo}: no device labelled '$key' (add Rack and U columns to place it)"; $warn++ }
+                else { $enrichedN++ }
+            } else {
+                Write-Warning "[$pgN] CSV row ${rowNo}: no Rack/U and no $(if ($labelCol) { $labelCol } else { 'Label/Hostname/Name' }) value - skipped"; $warn++
+            }
+        }
+        Write-Host "  [$pgN] $([System.IO.Path]::GetFileName($csvPath)): $($rows.Count) rows, $placedN placed, $enrichedN matched to devices, $warn warning(s)"
+    }
+    $ps.racks = @($racks)
+}
+
+function Get-RackField($obj, [string]$name) {
+    if ($null -ne $obj -and $obj.PSObject.Properties[$name]) { return $obj.PSObject.Properties[$name].Value }
+    return $null
+}
+
+$specDir = Split-Path -Parent $SpecPath
+foreach ($ps in $pageSpecs) {
+    if ($ps.PSObject.Properties['racksCsv'] -and $ps.racksCsv) { Import-RackCsv $ps $specDir }
+}
 
 # Built-in Cisco stencil — resolved at startup
 $builtInStencil = "C:\Program Files\Microsoft Office\root\Office16\Visio Content\1033\CISCONETWORKSHAPES_M.VSSX"
@@ -389,6 +505,54 @@ try {
         return $default
     }
 
+    # Shape data for a rack item: Rack / U / RU / Face, then every field of item.data. A field
+    # whose name mentions a date or expiry (or that dataTypes marks "date") is stored as a Visio
+    # date; "number" stores a number; everything else is text. Rows the master already has
+    # (e.g. F5's Prop.SerialNumber) are reused. Blank values leave the field empty.
+    $rackDateFormats = [string[]]@('yyyy-MM-dd', 'yyyy/MM/dd', 'yyyy-MM-ddTHH:mm:ss', 'yyyy-MM-dd HH:mm:ss', 'yyyyMMdd',
+                                   'M/d/yyyy', 'MM/dd/yyyy', 'M/d/yy', 'd-MMM-yyyy', 'dd-MMM-yyyy', 'd MMM yyyy',
+                                   'MMM d, yyyy', 'MMMM d, yyyy', 'M/d/yyyy H:mm', 'M/d/yyyy h:mm tt')
+    function Set-RackShapeData($sh, [System.Collections.Specialized.OrderedDictionary]$fields, $types, [string]$pgName, [string]$who) {
+        $bad = 0
+        foreach ($name in $fields.Keys) {
+            $val = "$($fields[$name])".Trim()
+            $row = ($name -replace '[^A-Za-z0-9_]', '')
+            if (-not $row) { continue }
+            if ($row -match '^[0-9]') { $row = "F$row" }
+            $kind = 'string'
+            $tp = Get-Prop $types $name $null
+            if ($tp) { $kind = "$tp".ToLower() }
+            elseif ($name -match '(?i)date|expir') { $kind = 'date' }
+            if (-not $sh.CellExistsU("Prop.$row", 0)) {
+                [void]$sh.AddNamedRow(243, $row, 0)      # visSectionProp
+                $sh.CellsU("Prop.$row.Label").FormulaU = '"' + ($name -replace '"', '""') + '"'
+            }
+            $typeCell = $sh.CellsU("Prop.$row.Type"); $valCell = $sh.CellsU("Prop.$row.Value")
+            $formula = '""'; $t = 0
+            if ($kind -eq 'date') {
+                $t = 5
+                if ($val) {
+                    $dt = [datetime]::MinValue
+                    if ([datetime]::TryParseExact($val, $rackDateFormats, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AllowWhiteSpaces, [ref]$dt)) {
+                        $formula = "DATE($($dt.Year),$($dt.Month),$($dt.Day))"
+                    } else {
+                        Write-Warning "  [$pgName] $who '$name' = '$val' is not a date (use yyyy-mm-dd) - stored as text"; $bad++
+                        $t = 0; $formula = '"' + ($val -replace '"', '""') + '"'
+                    }
+                }
+            } elseif ($kind -eq 'number' -and $val) {
+                $num = 0.0
+                if ([double]::TryParse($val, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$num)) { $t = 2; $formula = $num.ToString([Globalization.CultureInfo]::InvariantCulture) }
+                else { $formula = '"' + ($val -replace '"', '""') + '"' }
+            } elseif ($val) {
+                $formula = '"' + ($val -replace '"', '""') + '"'
+            }
+            try { $typeCell.FormulaU = "$t" } catch { }
+            try { $valCell.FormulaU = $formula } catch { Write-Warning "  [$pgName] $who '$name': $($_.Exception.Message)"; $bad++ }
+        }
+        return $bad
+    }
+
     # Borderless, fill-less text shape with zero margins. Nothing is returned (COM shape
     # references returned from functions have been observed to go null on this machine).
     function Add-RackText($page, [string]$name, [double]$l, [double]$t, [double]$r, [double]$b,
@@ -503,6 +667,17 @@ try {
                 $mName  = "$(Get-Prop $item 'master' '')"
                 $ru     = if ($item.PSObject.Properties['ru']) { [int]$item.ru } else { 0 }
                 $iname  = "rackitem_${rid}_$ix"
+                $model  = "$(Get-Prop $item 'model' '')"
+                $modelText = ''
+                if (-not $mName -and -not $type -and $model) {
+                    # CSV "Model": try "<Model> Front", then "<Model>"; else a labelled block
+                    foreach ($cand in @("$model Front", $model)) { if (Find-Master $cand) { $mName = $cand; break } }
+                    if (-not $mName) {
+                        $type = 'generic'; $modelText = $model
+                        Write-Host "  [$pgName] $rName '$label': no master for model '$model' - drawn as a block (set Master)"
+                    }
+                }
+                if (-not $detail -and $model) { $detail = $model }
 
                 $master = $null
                 $showBack = $false
@@ -585,7 +760,7 @@ try {
                 } else {
                     if ($ru -le 0) { $ru = 1 }
                     $st = if ($rackGenericStyle.ContainsKey($type)) { $rackGenericStyle[$type] } else { $rackGenericStyle['generic'] }
-                    $inner = "$(Get-Prop $item 'text' $(if ($mName) { $mName } else { $st.name }))"
+                    $inner = "$(Get-Prop $item 'text' $(if ($mName) { $mName } elseif ($modelText) { $modelText } else { $st.name }))"
                     $sh = $page.DrawRectangle(($il + 0.01), ($yb + $ru * $uH - 0.006), ($ir - 0.01), ($yb + 0.006))
                     $sh.Name = $iname
                     $sh.Text = $inner
@@ -596,6 +771,19 @@ try {
                     $sh.CellsU('Char.Color').FormulaU    = "THEMEGUARD($(To-VisBgr $st.text))"
                     foreach ($mg in 'TopMargin','BottomMargin') { $sh.CellsU($mg).FormulaU = '0 pt' }
                     if ($mName) { $sh.CellsU('LineColor').FormulaU = "THEMEGUARD($(To-VisBgr '#C00000'))"; $sh.CellsU('LineWeight').FormulaU = '1 pt' }
+                }
+                # Shape data: position first, then the device's data fields (CSV or spec)
+                $fields = [ordered]@{ 'Rack' = $rName; 'U Position' = "$u"; 'Rack Units' = "$(if ($ru -gt 0) { $ru } else { 1 })"; 'Face' = $face }
+                if ($label) { $fields['Label'] = $label }
+                $itemData = Get-Prop $item 'data' $null
+                if ($null -ne $itemData) { foreach ($p in $itemData.PSObject.Properties) { $fields[$p.Name] = $p.Value } }
+                $dTypes = Get-Prop $ps 'dataTypes' (Get-Prop $dg 'dataTypes' $null)
+                $types = [pscustomobject]@{ 'U Position' = 'number'; 'Rack Units' = 'number' }
+                if ($null -ne $dTypes) { foreach ($p in $dTypes.PSObject.Properties) { $types | Add-Member -NotePropertyName $p.Name -NotePropertyValue $p.Value -Force } }
+                $warnings += (Set-RackShapeData $sh $fields $types $pgName "$rName '$(if ($label) { $label } else { $iname })'")
+                # Chosen data fields printed after the detail text (rackLabelFields)
+                foreach ($lf in @(Get-Prop $ps 'rackLabelFields' (Get-Prop $dg 'rackLabelFields' @()))) {
+                    if ($fields.Contains("$lf") -and "$($fields["$lf"])".Trim()) { $detail = "$detail  $($fields["$lf"])".Trim() }
                 }
                 $placed++
 
@@ -1263,7 +1451,13 @@ try {
         $fDoc = $page.DrawRectangle(($fL + 0.08), ($fTopV - 0.06), ($fMid - 0.05), ($fBotV + 0.06))
         $fDoc.Name = 'footer_doc'
         $fFileName = [System.IO.Path]::GetFileName($OutputPath)
-        $fDoc.Text = "Document: $pgTitle`nFile: $fFileName`nPath: $OutputPath`nCreated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  |  Run time: $([math]::Round($elapsed.TotalSeconds,1))s"
+        $fPath = $OutputPath
+        if ($PublicPaths) {
+            # Content for publishing: hide the real user folder in the footer
+            $fPath = [regex]::Replace($fPath, '^' + [regex]::Escape($env:USERPROFILE), "C:\Users\$PublicUser", 'IgnoreCase')
+            $fPath = [regex]::Replace($fPath, [regex]::Escape($env:USERNAME), $PublicUser, 'IgnoreCase')
+        }
+        $fDoc.Text = "Document: $pgTitle`nFile: $fFileName`nPath: $fPath`nCreated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  |  Run time: $([math]::Round($elapsed.TotalSeconds,1))s"
         $fDoc.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr $fBgColor))"
         $fDoc.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr $fBgColor))"
         $fDoc.CellsU('Char.Size').FormulaU      = "$fFontSize pt"

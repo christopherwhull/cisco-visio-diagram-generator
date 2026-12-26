@@ -1,0 +1,8 @@
+Rack,Rack Height,U,RU,Hostname,Model,Master,Type,Text,Asset Tag,Serial Number,Date Installed,Date Into Production,Owning Department,Managing Department,Support Contract,Warranty Expiration,Predicted Decom Date,Scheduled Decom Date,Notes
+IDF-2 - Floor 3,24,24,,PP-I3,,,patch-panel,24-port Cat6,,,,,,,,,,,Desks 301-324
+IDF-2 - Floor 3,24,23,,,,,cable-manager,,,,,,,,,,,,
+IDF-2 - Floor 3,24,22,,IDF2-SW1,C9300-48P,,,,HQ-100501,FOC0000A501,2025-08-04,2025-08-18,IT Infrastructure,Network Engineering,CON-SNT-100501,2030-08-04,2032-08-31,,Stack member 1
+IDF-2 - Floor 3,24,21,,IDF2-SW2,C9300-48P,,,,HQ-100502,FOC0000A502,2025-08-04,2025-08-18,IT Infrastructure,Network Engineering,CON-SNT-100502,2030-08-04,2032-08-31,,Stack member 2
+IDF-2 - Floor 3,24,20,,,,,cable-manager,,,,,,,,,,,,
+IDF-2 - Floor 3,24,19,,FP-I3,,,fiber-panel,12-strand OM4,,,,,,,,,,,Uplinks to MDF Rack A
+IDF-2 - Floor 3,24,1,2,UPS-I3,,,ups,UPS 1.5 kVA,HQ-100503,UPS0000A503,2025-08-04,2025-08-18,Facilities,Facilities,,2028-08-04,2030-08-31,,

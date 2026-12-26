@@ -2,9 +2,9 @@
 import zipfile, os, copy
 from lxml import etree
 
-WORKING = r"C:\Users\chris\OneDrive\Documents2\wp-dmz-simple-for-IPS.vsdx"
+WORKING = os.path.join(os.path.expanduser("~"), r"OneDrive\Documents2\wp-dmz-simple-for-IPS.vsdx")
 STENCIL = r"C:\Program Files\Microsoft Office\root\Office16\Visio Content\1033\CISCONETWORKSHAPES_M.VSSX"
-OUTPUT  = r"C:\Users\chris\Projects\.claude\skills\cisco-visio\samples\single-router-test.vsdx"
+OUTPUT  = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "samples", "single-router-test.vsdx")
 os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
 
 VNS = "http://schemas.microsoft.com/office/visio/2012/main"

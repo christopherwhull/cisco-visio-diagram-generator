@@ -1,0 +1,22 @@
+Hostname,Asset Tag,Serial Number,Manufacturer,Model,Date Installed,Date Into Production,Owning Department,Managing Department,Cost Center,Support Contract,Warranty Expiration,End of Support Date,Predicted Decom Date,Scheduled Decom Date,Status,Notes
+HQ-CORE-SW1,HQ-100101,FOC0000A101,Cisco,C9300-48P,2024-03-15,2024-04-01,IT Infrastructure,Network Engineering,CC-4100,CON-SNT-100101,2029-03-15,2031-10-31,2031-03-31,2030-06-30,In production,Core stack member 1
+HQ-CORE-SW2,HQ-100102,FOC0000A102,Cisco,C9300-48P,2024-03-15,2024-04-01,IT Infrastructure,Network Engineering,CC-4100,CON-SNT-100102,2029-03-15,2031-10-31,2031-03-31,2030-06-30,In production,Core stack member 2
+HQ-WLC1,HQ-100103,FOC0000A103,Cisco,C9800-40-K9,2023-11-02,2023-11-20,IT Infrastructure,Wireless Team,CC-4100,CON-SNT-100103,2028-11-02,2030-04-30,2030-04-30,,In production,
+HQ-FW1,HQ-100104,JMX0000A104,Cisco,FPR3110-ASA-K9,2024-06-10,2024-07-01,Information Security,Security Operations,CC-4200,CON-SNT-100104,2029-06-10,2032-01-31,2032-01-31,,In production,Failover pair - active
+HQ-FW2,HQ-100105,JMX0000A105,Cisco,FPR3110-ASA-K9,2024-06-10,2024-07-01,Information Security,Security Operations,CC-4200,CON-SNT-100105,2029-06-10,2032-01-31,2032-01-31,,In production,Failover pair - standby
+HQ-RTR1,HQ-100106,FGL0000A106,Cisco,C8300-2N2S-6T,2023-09-01,2023-09-15,IT Infrastructure,Network Engineering,CC-4100,CON-SNT-100106,2028-09-01,2031-06-30,2030-09-01,2029-12-31,Decom scheduled,Replace with SD-WAN edge
+HQ-DC-LEAF1,HQ-100201,FDO0000A201,Cisco,N9K-C93180YC-FX,2022-08-15,2022-09-01,Data Center,Data Center Ops,CC-4300,CON-SNT-100201,2027-08-15,2029-02-28,2028-08-31,2028-03-31,Decom scheduled,
+ESX-01,HQ-100202,WZP0000A202,Cisco,UCSC-C220-M6S,2022-10-03,2022-10-24,Data Center,Server Team,CC-4300,CON-SNT-100202,2027-10-03,2029-06-30,2028-10-31,,In production,vSphere cluster A
+ESX-02,HQ-100203,WZP0000A203,Cisco,UCSC-C220-M6S,2022-10-03,2022-10-24,Data Center,Server Team,CC-4300,CON-SNT-100203,2027-10-03,2029-06-30,2028-10-31,,In production,vSphere cluster A
+ESX-03,HQ-100204,WZP0000A204,Cisco,UCSC-C220-M6S,2023-02-13,2023-03-01,Data Center,Server Team,CC-4300,CON-SNT-100204,2028-02-13,2029-06-30,2029-02-28,,In production,vSphere cluster A
+NAS-01,HQ-100205,WZP0000A205,Cisco,UCSC-C240-M6SX,2023-02-13,2023-03-01,Data Center,Storage Team,CC-4300,CON-SNT-100205,2028-02-13,2029-06-30,2029-02-28,,In production,
+HQ-LB1,HQ-100301,f5-aaaa-0301,F5,BIG-IP r5000,2025-01-13,2025-02-03,Applications,Network Engineering,CC-4400,F5-PRM-100301,2030-01-13,,2032-01-31,,In production,LTM HA pair - active
+HQ-LB2,HQ-100302,f5-aaaa-0302,F5,BIG-IP r5000,2025-01-13,2025-02-03,Applications,Network Engineering,CC-4400,F5-PRM-100302,2030-01-13,,2032-01-31,,In production,LTM HA pair - standby
+DMZ-LB1,HQ-100303,f5-aaaa-0303,F5,BIG-IP i5000,2019-05-06,2019-06-03,Applications,Network Engineering,CC-4400,F5-STD-100303,2024-05-06,2027-12-31,2026-12-31,2026-09-30,Decom scheduled,Migrate to r5000 pair
+DMZ-LB2,HQ-100304,f5-aaaa-0304,F5,BIG-IP i5000,2019-05-06,2019-06-03,Applications,Network Engineering,CC-4400,F5-STD-100304,2024-05-06,2027-12-31,2026-12-31,2026-09-30,Decom scheduled,Migrate to r5000 pair
+IDF1-SW1,HQ-100401,FOC0000A401,Cisco,C9200-48P,2021-07-19,2021-08-02,IT Infrastructure,Network Engineering,CC-4100,CON-SNT-100401,2026-07-19,2028-10-31,2027-07-31,,In production,Floor 2 access
+IDF1-SW2,HQ-100402,FOC0000A402,Cisco,C9200-48P,2021-07-19,2021-08-02,IT Infrastructure,Network Engineering,CC-4100,CON-SNT-100402,2026-07-19,2028-10-31,2027-07-31,,In production,Floor 2 access
+UPS-A1,HQ-100107,UPS0000A107,Generic,3 kVA 2U UPS,2024-03-15,2024-04-01,Facilities,Facilities,CC-4000,,2027-03-15,,2028-03-31,,In production,Battery replaced 2026-03
+UPS-B1,HQ-100206,UPS0000A206,Generic,3 kVA 2U UPS,2022-08-15,2022-09-01,Facilities,Facilities,CC-4000,,2025-08-15,,2027-08-31,,In production,
+UPS-C1,HQ-100305,UPS0000A305,Generic,3 kVA 2U UPS,2025-01-13,2025-02-03,Facilities,Facilities,CC-4000,,2028-01-13,,2030-01-31,,In production,
+UPS-I1,HQ-100403,UPS0000A403,Generic,1.5 kVA 2U UPS,2021-07-19,2021-08-02,Facilities,Facilities,CC-4000,,2024-07-19,,2026-07-31,2026-06-30,Decom scheduled,

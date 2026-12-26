@@ -3,12 +3,13 @@ Cisco Visio diagram builder template.
 Copy and modify this script for each diagram task.
 Requires: pip install vsdx
 """
+import os
 import vsdx
 from datetime import date
 
 # --- Configuration ---
 OUTPUT_PATH = "diagram-output.vsdx"
-STENCIL_BASE = r"C:\Users\chris\Documents\My Shapes\Cisco"
+STENCIL_BASE = os.path.join(os.path.expanduser("~"), r"Documents\My Shapes\Cisco")
 
 # Common stencil paths — adjust if Cisco stencils are elsewhere
 STENCILS = {

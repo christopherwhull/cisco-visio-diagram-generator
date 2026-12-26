@@ -1,0 +1,14 @@
+{
+  "site": { "name": "HQ IDF-2 Rack from CSV" },
+  "stencils": [
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\switches-catalyst-9000\\switches-catalyst-9000\\Switches - Catalyst 9000.vssx"
+  ],
+  "pages": [
+    {
+      "type": "rack",
+      "racksCsv": "Rack-From-CSV.csv",
+      "rackLabelFields": ["Asset Tag"],
+      "diagram": { "title": "IDF-2 - Floor 3 (from CSV)", "pageName": "IDF-2", "pageWidthIn": 11, "pageHeightIn": 8.5 }
+    }
+  ]
+}

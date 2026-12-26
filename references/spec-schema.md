@@ -191,9 +191,13 @@ have none. The stencil draws the r10000 as 1U, so give it `"ru": 2`.
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| `racks` | — | Array of racks (below). Required unless `racksFrom` is set |
-| `racksFrom` | — | `pageName` of another rack page whose `racks` to reuse, e.g. a rear-view page of the same racks |
+| `racks` | — | Array of racks (below). Required unless `racksFrom` or `racksCsv` is set |
+| `racksFrom` | — | `pageName` of another rack page whose `racks` to reuse, e.g. a rear-view page of the same racks (it gets the CSV data too) |
 | `face` | `front` | `front` or `rear` for every rack on the page; a rack's own `face` wins |
+| `racksCsv` | — | CSV file (or array of files), path relative to the spec: places devices and/or adds asset data — see [Rack CSV import](#rack-csv-import) |
+| `csvKey` | `Label` / `Hostname` / `Name` | CSV column that names the device (matched to item `label`) |
+| `dataTypes` | — | Field types for shape data, e.g. `{ "PO Number": "string", "Purchase Cost": "number", "Go-Live": "date" }`. Without it, a field whose name contains "date" or "expir" is a date; everything else is text. Also allowed in `diagram` |
+| `rackLabelFields` | — | Data fields printed after each label's detail, e.g. `["Asset Tag", "Scheduled Decom Date"]`. Also allowed in `diagram` |
 
 ### `diagram` fields for rack pages
 
@@ -232,6 +236,16 @@ have none. The stencil draws the r10000 as 1U, so give it `"ru": 2`.
 | `label` | No | Hostname / asset name beside the rack |
 | `detail` | No | Model, IP etc. after the label (next line when `ru` ≥ 2) |
 | `fontSize` | No | Label size override, pt |
+| `model` | No | Used when there is no `master` or `type`: tries `"<model> Front"`, then `"<model>"`; else a labelled block showing the model. Also the default `detail` |
+| `data` | No | Asset fields stored as Visio shape data, e.g. `{ "Asset Tag": "HQ-100101", "Date Installed": "2024-03-15", "Owning Department": "IT" }` — any names, any number |
+
+Every rack item gets shape data (right-click > Data > Shape Data in Visio, and usable in
+Review > Shape Reports): `Rack`, `U Position`, `Rack Units`, `Face`, `Label`, then every `data`
+field in order. Dates are real Visio dates (sortable and filterable in reports): write them as
+`yyyy-mm-dd`; `m/d/yyyy` and `15-Mar-2024` are read too (slash dates are month first). A value that
+doesn't parse as a date is stored as text with a warning; a blank value leaves the field empty.
+A field the master already has (the F5 shapes carry `SerialNumber`, `AssetNumber` etc.) is filled in
+rather than duplicated — names are matched without spaces.
 
 Checks (logged as warnings, the page is still drawn): items past the top or below U1, two
 items in the same U, a master drawn noticeably taller than its `ru`, or — with no `ru` — a
@@ -248,6 +262,42 @@ gets a summary line: units, used, free, view.
       { "u": 40, "master": "C9300-48P Front", "label": "CORE-SW1", "detail": "C9300-48P  10.0.2.1" },
       { "u": 31, "master": "C8300-2N2S-6T Front", "label": "RTR1" },
       { "u": 1,  "ru": 2, "type": "ups", "text": "UPS 3 kVA" } ] } ] }
+```
+
+### Rack CSV import
+
+`"racksCsv": "assets.csv"` on a rack page reads a CSV (Excel "CSV UTF-8" is fine) before Visio
+starts. Headers are matched ignoring case, spaces and punctuation. Each row does one of two things:
+
+- **Place a device** — the row has `Rack` and `U`. The rack is matched by `id` or `name`, or created
+  (`Rack Height` sets its size, default 42U). The device is drawn from `Master`, else `Model`
+  (looked up as `"<Model> Front"`, then `"<Model>"`), else `Type` (`patch-panel`, `ups` …), else a
+  labelled block.
+- **Add data to a device** — no `Rack`/`U`: the row's `Label` / `Hostname` / `Name` (or `csvKey`)
+  is matched to an item `label` already in `racks[]`. CSV values replace the item's `data` values
+  of the same name.
+
+| Column (aliases) | Used for |
+|------------------|----------|
+| `Rack` (`Rack Name`, `Rack ID`) | Rack to place the device in |
+| `U` (`Start U`, `Position`, `Rack Position`) | Lowest U |
+| `RU` (`Height`, `Rack Units`, `Height U`) | Height in RU |
+| `Rack Height` (`Rack Size`) | Size of a rack the CSV creates |
+| `Master`, `Master Rear`, `Type`, `Text`, `Detail`, `Face`, `Font Size` | As the `items[]` fields |
+| `Label` (`Hostname`, `Name`, `Device Name`) | Item label and match key (also kept as data) |
+| `Model` (`Model Number`, `PID`, `Product ID`, `Part Number`) | Master lookup and default detail (also kept as data) |
+| **anything else** | A shape data field with the header as its name — e.g. `Asset Tag`, `Serial Number`, `Date Installed`, `Date Into Production`, `Owning Department`, `Managing Department`, `Cost Center`, `Support Contract`, `Warranty Expiration`, `End of Support Date`, `Predicted Decom Date`, `Scheduled Decom Date`, `Status`, `Notes` |
+
+The run warns about rows that match no device, a label that appears twice, a `U` that isn't a
+number, and rows with neither `Rack`/`U` nor a label. Samples: `samples/Rack-Elevation-Assets.csv`
+(adds data to every device in `Rack-Elevation.json`) and `samples/Rack-From-CSV.json` +
+`Rack-From-CSV.csv` (a whole rack placed from the CSV).
+
+```csv
+Rack,Rack Height,U,RU,Hostname,Model,Type,Text,Asset Tag,Date Installed,Owning Department,Scheduled Decom Date
+IDF-2,24,24,,PP-I3,,patch-panel,24-port Cat6,,,,
+IDF-2,24,22,,IDF2-SW1,C9300-48P,,,HQ-100501,2025-08-04,IT Infrastructure,2032-08-31
+,,,,HQ-CORE-SW1,,,,HQ-100101,2024-03-15,IT Infrastructure,2030-06-30
 ```
 
 ---

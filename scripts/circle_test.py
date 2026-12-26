@@ -2,8 +2,8 @@
 import zipfile, os
 from lxml import etree
 
-WORKING = r"C:\Users\chris\OneDrive\Documents2\wp-dmz-simple-for-IPS.vsdx"
-OUTPUT  = r"C:\Users\chris\Projects\.claude\skills\cisco-visio\samples\circle-test.vsdx"
+WORKING = os.path.join(os.path.expanduser("~"), r"OneDrive\Documents2\wp-dmz-simple-for-IPS.vsdx")
+OUTPUT  = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "samples", "circle-test.vsdx")
 os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
 
 VNS = "http://schemas.microsoft.com/office/visio/2012/main"
