@@ -113,6 +113,7 @@
   <div>
     <a href="#prerequisites">Prerequisites</a>
     <a href="#quickstart">Quick Start</a>
+    <a href="#python">Python</a>
     <a href="#schema">Schema</a>
     <a href="#layout">Layout &amp; Style</a>
     <a href="#stencils">Stencils</a>
@@ -316,6 +317,20 @@ cd cisco-visio-diagram-generator</code></pre>
       Modify the sample spec — change IPs, add nodes, add VLANs, adjust page sizes. Re-run to rebuild. All box positions and styles are overridable per page; defaults require no JSON at all.
     </li>
   </ol>
+</section>
+
+<section id="python">
+  <h2>Python version</h2>
+  <p><code>scripts/cisco_visio/</code> is a Python port of the generator. It drives the same Visio COM API through pywin32, reads the same JSON specs, and draws the same diagrams: topology pages (nodes, connectors, PoE, HSRP/VRRP rings, legend), rack pages (Cisco and F5 masters, rear views, shape data) and rack CSV import.</p>
+  <h3>Install and run</h3>
+  <pre><code>pip install pywin32
+cd scripts
+python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.vsdx</code></pre>
+  <p>The options match the PowerShell parameters: <code>--preview</code>, <code>--public-paths</code> and <code>--public-user</code>, <code>--list-masters</code>, <code>--kill-existing-visio</code>. Each also accepts the PowerShell spelling, so <code>-SpecPath</code> works too.</p>
+  <h3>Checked against the PowerShell output</h3>
+  <p><code>scripts/compare_vsdx.py</code> opens two <code>.vsdx</code> files and compares every shape by name: position, size, style cells, text, shape data and alt text. It prints <code>PARITY OK</code> or lists each difference.</p>
+  <pre><code>python scripts\compare_vsdx.py powershell.vsdx python.vsdx</code></pre>
+  <p id="python-parity">Samples that match the PowerShell output shape for shape: SD-WAN-Overlay, branch-office-spec, Rack-Elevation (with its asset CSV) and Rack-From-CSV.</p>
 </section>
 
 <section id="schema">

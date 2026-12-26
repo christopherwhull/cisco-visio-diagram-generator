@@ -169,6 +169,19 @@ The script:
 7. Final z-order pass: tables and their boxes behind devices and links, tier bands at the very back
 8. Saves, exports a PNG preview per page, then reopens to verify shape count
 
+**Python version.** `scripts/cisco_visio/` does the same job through pywin32
+(`pip install pywin32`) and takes the same specs. Use it when the user asks for Python;
+otherwise the PowerShell script stays the default. Run it from `scripts\`:
+
+```powershell
+python -m cisco_visio --spec "path\to\spec.json" --output "path\to\output.vsdx" --preview "path\to\preview.png"
+```
+
+`--public-paths`, `--list-masters` and `--kill-existing-visio` match the PowerShell switches.
+To check that the two versions agree after a change to either one, build the same spec with
+both and run `python scripts\compare_vsdx.py ps.vsdx py.vsdx`. It prints `PARITY OK`, or else
+each difference.
+
 ### Step 4 — Deliver
 
 Tell the user:
