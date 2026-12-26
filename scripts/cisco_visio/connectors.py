@@ -133,7 +133,7 @@ def draw_connectors(page, ctx, app, shape_map):
         if label:
             alt.append(f"Label: {label}")
         try:
-            con.AltText = ", ".join(alt)
+            con.AlternativeText = ", ".join(alt)
         except Exception:  # noqa: BLE001
             pass
         print(f"    Connected: {c['from']} -> {c['to']}")

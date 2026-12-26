@@ -1112,7 +1112,7 @@ try {
             if ($node.PSObject.Properties['model']  -and $node.model)                 { $altParts += "Model: $($node.model)" }
             if ($node.PSObject.Properties['poeW']   -and [double]$node.poeW -gt 0)    { $altParts += "PoE: $($node.poeW)W" }
             $altText = $altParts -join ', '
-            try { $shape.AltText = $altText } catch {}
+            try { $shape.AlternativeText = $altText } catch {}
             try { $shape.CellsU('Comment').FormulaU = """$($altText -replace '"', "'")""" } catch {}
 
             $shapeMap[$node.id] = $shape
@@ -1243,7 +1243,7 @@ try {
             if ($conn.PSObject.Properties['zIp']   -and $conn.zIp)   { $cAltParts += "Z-IP: $($conn.zIp)" }
             if ($conn.PSObject.Properties['bandwidth'] -and $conn.bandwidth) { $cAltParts += "Bandwidth: $($conn.bandwidth)" }
             if ($connLabel)                                           { $cAltParts += "Label: $connLabel" }
-            try { $connector.AltText = $cAltParts -join ', ' } catch {}
+            try { $connector.AlternativeText = $cAltParts -join ', ' } catch {}
 
             Write-Host "    Connected: $($conn.from) -> $($conn.to)"
         }

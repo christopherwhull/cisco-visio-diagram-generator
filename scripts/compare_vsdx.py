@@ -1,7 +1,7 @@
 """Compare two .vsdx files shape by shape (cv-12 parity check: Python port vs PowerShell).
 
 Shapes are matched by name on pages matched by name. Reports shapes missing on either side
-and differences in geometry, text, a few style cells, shape data (Prop rows) and the Comment cell. The footer_doc text (time stamps,
+and differences in geometry, text, a few style cells, shape data (Prop rows) alt text and the Comment cell. The footer_doc text (time stamps,
 file name) is ignored.
 
     python scripts/compare_vsdx.py reference.vsdx candidate.vsdx [--ignore-prefix node_ --ignore-prefix connector_]
@@ -42,7 +42,11 @@ def read_doc(app, path):
                         v = s.CellsSRC(243, r, 0)
                         props[v.RowNameU] = (s.CellsSRC(243, r, 2).FormulaU, s.CellsSRC(243, r, 5).FormulaU, v.FormulaU)
                 info["props"] = props
-                info["alt"] = s.CellsU("Comment").FormulaU   # the scripts' AltText writes are no-ops; Comment holds it
+                try:
+                    alt = s.AlternativeText
+                except pythoncom.com_error:   # raises when the shape has no alt text
+                    alt = ""
+                info["alt"] = (alt, s.CellsU("Comment").FormulaU)
                 shapes[s.Name] = info
             pages[pg.Name] = shapes
     finally:

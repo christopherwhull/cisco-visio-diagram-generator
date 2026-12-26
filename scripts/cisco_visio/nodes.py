@@ -191,7 +191,7 @@ def place_nodes(page, ctx, session):
             alt.append(f"PoE: {ps_str(node['poeW'])}W")
         alt_text = ", ".join(alt)
         try:
-            shape.AltText = alt_text
+            shape.AlternativeText = alt_text
         except Exception:  # noqa: BLE001
             pass
         try:
