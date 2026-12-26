@@ -1,0 +1,258 @@
+"""Page framework shared by every page type: size, print setup, title box, text boxes,
+branch-info box, footer and final z-order. Ported from New-CiscoVisioDiagram.ps1."""
+import os
+import re
+from datetime import datetime
+
+from .spec import get, has, title_case, camel_to_label
+from .styles import themeguard
+
+
+class PageContext:
+    """One page spec plus the layout / style / show lookups (Get-LyVal, Get-StVal, Get-ShowVal)."""
+
+    def __init__(self, ps):
+        self.ps = ps
+        dg = ps.get("diagram") or {}
+        self.dg = dg
+        self.is_rack = str(get(ps, "type", "")).lower() == "rack"
+        self.width = float(get(dg, "pageWidthIn", 11))
+        self.height = float(get(dg, "pageHeightIn", 8.5))
+        self.name = str(get(dg, "pageName", "Network"))
+        self.title = str(get(dg, "title", "Cisco Diagram"))
+        self.layout = dg.get("layout") if has(dg, "layout") else None
+        self.style = dg.get("style") if has(dg, "style") else None
+        self.show = dg.get("show") if has(dg, "show") else None
+
+    def ly(self, section, key, default):
+        sec = get(self.layout, section)
+        if has(sec, key):
+            return float(sec[key])
+        return default
+
+    def st(self, section, key, default):
+        sec = get(self.style, section)
+        if has(sec, key):
+            return sec[key]
+        return default
+
+    def shown(self, key):
+        if has(self.show, key):
+            return bool(self.show[key])
+        if self.is_rack and key == "legend":
+            return False   # no links on a rack page
+        return True
+
+
+def setup_page(page, ctx: PageContext):
+    sheet = page.PageSheet
+    sheet.CellsU("PageWidth").FormulaU = f"{ctx.width:g}"
+    sheet.CellsU("PageHeight").FormulaU = f"{ctx.height:g}"
+    # Print setup - default: tabloid (5), landscape (2), fit 1x1
+    paper, orient, fit_x, fit_y = 5, 2, 1, 1
+    psu = get(ctx.dg, "printSetup")
+    if psu:
+        if has(psu, "paperKind"):
+            paper = int(psu["paperKind"])
+        if has(psu, "landscape"):
+            orient = 2 if psu["landscape"] else 1
+        if has(psu, "fitPagesX"):
+            fit_x = int(psu["fitPagesX"])
+        if has(psu, "fitPagesY"):
+            fit_y = int(psu["fitPagesY"])
+        if has(psu, "scalePct"):
+            fit_x = fit_y = 0
+    try:
+        sheet.CellsU("PaperKind").FormulaU = str(paper)
+        sheet.CellsU("PrintPageOrientation").FormulaU = str(orient)
+        sheet.CellsU("PagesX").FormulaU = str(fit_x)
+        sheet.CellsU("PagesY").FormulaU = str(fit_y)
+        if fit_x > 0 or fit_y > 0:
+            sheet.CellsU("OnPage").FormulaU = "TRUE"
+    except Exception as e:  # noqa: BLE001 - COM errors vary by Visio build
+        print(f"WARNING: Print setup skipped on {ctx.name}: {e}")
+
+
+def add_title_box(page, ctx: PageContext):
+    if not ctx.shown("titleBox"):
+        return
+    x = ctx.ly("titleBox", "x", 0.4)
+    y_from = ctx.ly("titleBox", "yFromTop", 0.1)
+    w = ctx.ly("titleBox", "width", 5.1)
+    h = ctx.ly("titleBox", "height", 0.4)
+    s = page.DrawRectangle(x, ctx.height - y_from, x + w, ctx.height - y_from - h)
+    s.Text = ctx.title
+    s.Name = "diagram_title"
+    s.CellsU("LineColor").FormulaU = themeguard(ctx.st("titleBox", "lineColor", "#FFFFFF"))
+    s.CellsU("FillForegnd").FormulaU = themeguard(ctx.st("titleBox", "fillColor", "#FFFFFF"))
+    s.CellsU("Char.Size").FormulaU = f"{ctx.st('titleBox', 'fontSize', 14)} pt"
+    s.CellsU("Char.Style").FormulaU = "17"
+    s.CellsU("Para.HorzAlign").FormulaU = "0"
+    s.CellsU("VerticalAlign").FormulaU = "0"
+    s.SendToBack()
+
+
+def build_vlan_ssid_content(ps) -> str:
+    lines = []
+    vlans = ps.get("vlans") or []
+    if vlans:
+        # FHRP column: map each VLAN to its HSRP/VRRP/GLBP group ("vlan", else vip = gw, else id)
+        fhrp_by_vlan, fhrp_proto = {}, None
+        for fg in ps.get("fhrp") or []:
+            proto = str(get(fg, "protocol", "HSRP")).upper()
+            fhrp_proto = proto if fhrp_proto in (None, proto) else "FHRP"
+            for g in [g for g in (fg.get("groups") or []) if g]:
+                v_match = None
+                if has(g, "vlan") and str(g["vlan"]):
+                    v_match = next((v for v in vlans if str(v.get("id")) == str(g["vlan"])), None)
+                if not v_match and get(g, "vip"):
+                    v_match = next((v for v in vlans if get(v, "gw") == g["vip"]), None)
+                if not v_match:
+                    v_match = next((v for v in vlans if str(v.get("id")) == str(g.get("id"))), None)
+                if v_match:
+                    cell = str(g.get("id"))
+                    if get(g, "name"):
+                        cell += f" {g['name']}"
+                    fhrp_by_vlan[str(v_match.get("id"))] = cell
+        has_fhrp = bool(fhrp_by_vlan)
+        lines.append("VLAN TABLE")
+        if has_fhrp:
+            lines.append(f"VLAN  Name        Subnet           GW           {fhrp_proto}")
+            lines.append("----  ----------  ---------------  -----------  ------------")
+        else:
+            lines.append("VLAN  Name        Subnet           GW")
+            lines.append("----  ----------  ---------------  ----------")
+        for v in vlans:
+            vid = str(v.get("id")).ljust(5)
+            name = str(v.get("name", "")).ljust(11)
+            fh = fhrp_by_vlan.get(str(v.get("id")), "") if has_fhrp else ""
+            if get(v, "gw"):
+                sub = str(v.get("subnet", "")).ljust(16)
+                gw = str(v["gw"]).ljust(12) if has_fhrp else str(v["gw"])
+                lines.append(f"{vid} {name} {sub} {gw} {fh}".rstrip())
+            else:
+                lines.append(f"{vid} {name} {v.get('subnet', '')}")
+    ssids = ps.get("ssids") or []
+    if ssids:
+        if lines:
+            lines.append("")
+        lines.append("SSID MAP")
+        lines.append("SSID             VLAN  Security    Band")
+        lines.append("---------------  ----  ----------  ----")
+        for s in ssids:
+            lines.append(f"{str(s.get('name', '')).ljust(16)} {str(s.get('vlan', '')).ljust(5)} "
+                         f"{str(s.get('security', '')).ljust(11)} {s.get('band', '')}")
+    return "\n".join(lines)
+
+
+def add_text_boxes(page, ctx: PageContext, doc):
+    boxes = ctx.ps.get("textBoxes") or []
+    if not has(ctx.ps, "textBoxes"):
+        return
+    print(f"  [{ctx.name}] Rendering {len(boxes)} text boxes...")
+    for tb in boxes:
+        x, y, w, h = float(tb["x"]), float(tb["y"]), float(tb["width"]), float(tb["height"])
+        s = page.DrawRectangle(x, ctx.height - y, x + w, ctx.height - y - h)
+        s.Name = "textbox_" + re.sub(r"[^A-Za-z0-9]", "_", str(tb.get("id", "")))
+        content = ""
+        if get(tb, "generateFrom") == "vlans-ssids":
+            content = build_vlan_ssid_content(ctx.ps)
+        elif get(tb, "content"):
+            content = tb["content"]
+        s.Text = content
+        s.CellsU("FillForegnd").FormulaU = themeguard(get(tb, "bgColor", "#F7F7F7"))
+        s.CellsU("LineColor").FormulaU = themeguard("#CCCCCC")
+        s.CellsU("Char.Size").FormulaU = f"{get(tb, 'fontSize', 8)} pt"
+        if get(tb, "bold"):
+            s.CellsU("Char.Style").FormulaU = "17"
+        if get(tb, "fontName"):
+            try:
+                s.CellsU("Char.Font").FormulaU = str(doc.Fonts.Item(str(tb["fontName"])).ID)
+            except Exception:  # noqa: BLE001
+                print(f"WARNING: Font '{tb['fontName']}' not available - keeping default")
+        s.CellsU("Para.HorzAlign").FormulaU = {"center": "1", "right": "2"}.get(get(tb, "align", "left"), "0")
+        s.CellsU("VerticalAlign").FormulaU = {"middle": "1", "bottom": "2"}.get(get(tb, "verticalAlign", "top"), "0")
+        s.SendToBack()
+        print(f"    Text box: {tb.get('id')}")
+
+
+def add_info_box(page, ctx: PageContext, site):
+    info = ctx.ps["branchInfo"] if has(ctx.ps, "branchInfo") else site
+    if not info or not ctx.shown("infoBox"):
+        return
+    w = ctx.ly("infoBox", "width", 2.70)
+    h = ctx.ly("infoBox", "height", 1.40)
+    xr = ctx.ly("infoBox", "xFromRight", 0.15)
+    yt = ctx.ly("infoBox", "yFromTop", 0.25)
+    s = page.DrawRectangle(ctx.width - w - xr, ctx.height - yt, ctx.width - xr, ctx.height - yt - h)
+    s.Name = "branch_info"
+    s.Text = "\n".join(f"{title_case(k)}: {v}" for k, v in info.items())
+    s.CellsU("FillForegnd").FormulaU = themeguard(ctx.st("infoBox", "fillColor", "#EBF3FB"))
+    s.CellsU("LineColor").FormulaU = themeguard(ctx.st("infoBox", "lineColor", "#7BAFD4"))
+    s.CellsU("Char.Size").FormulaU = f"{ctx.st('infoBox', 'fontSize', 6)} pt"
+    s.CellsU("Para.HorzAlign").FormulaU = "0"
+    s.CellsU("VerticalAlign").FormulaU = "0"
+    s.SendToBack()
+    print(f"  [{ctx.name}] Added branch-info box.")
+
+
+def public_path(path: str, public_user: str) -> str:
+    """Hide the real profile folder: C:\\Users\\<real>\\... -> C:\\Users\\<public_user>\\..."""
+    profile = os.environ.get("USERPROFILE", "")
+    user = os.environ.get("USERNAME", "")
+    if profile:
+        path = re.sub("^" + re.escape(profile), lambda _m: f"C:\\Users\\{public_user}", path, flags=re.IGNORECASE)
+    if user:
+        path = re.sub(re.escape(user), lambda _m: public_user, path, flags=re.IGNORECASE)
+    return path
+
+
+def add_footer(page, ctx: PageContext, project, output_path, started, public_user=None):
+    if not ctx.shown("footer"):
+        return
+    elapsed = (datetime.now() - started).total_seconds()
+    fh = ctx.ly("footer", "height", 1.10)
+    bot = ctx.ly("footer", "bottomMargin", 0.20)
+    side = ctx.ly("footer", "sideMargin", 0.15)
+    top_v, bot_v = bot + fh, bot
+    left, right = side, ctx.width - side
+    mid = left + (right - left) * ctx.ly("footer", "splitRatio", 0.50)
+    bg = ctx.st("footer", "bgColor", "#F2F2F2")
+    rt = ctx.st("footer", "rightFillColor", "#EBF3FB")
+    fs = ctx.st("footer", "fontSize", 6)
+
+    b = page.DrawRectangle(left, top_v, right, bot_v)
+    b.Name = "footer_bg"
+    b.Text = ""
+    b.CellsU("FillForegnd").FormulaU = themeguard(bg)
+    b.CellsU("LineColor").FormulaU = themeguard("#AAAAAA")
+    b.SendToBack()
+
+    d = page.DrawRectangle(left + 0.08, top_v - 0.06, mid - 0.05, bot_v + 0.06)
+    d.Name = "footer_doc"
+    shown_path = public_path(output_path, public_user) if public_user else output_path
+    d.Text = (f"Document: {ctx.title}\nFile: {os.path.basename(output_path)}\nPath: {shown_path}\n"
+              f"Created: {datetime.now():%Y-%m-%d %H:%M:%S}  |  Run time: {round(elapsed, 1)}s")
+    for cell, val in (("FillForegnd", themeguard(bg)), ("LineColor", themeguard(bg)), ("Char.Size", f"{fs} pt"),
+                      ("Para.HorzAlign", "0"), ("VerticalAlign", "0")):
+        d.CellsU(cell).FormulaU = val
+
+    if project:
+        p = page.DrawRectangle(mid + 0.05, top_v - 0.06, right - 0.08, bot_v + 0.06)
+        p.Name = "footer_project"
+        p.Text = "\n".join(["PROJECT"] + [f"{camel_to_label(k)}: {v}" for k, v in project.items()])
+        for cell, val in (("FillForegnd", themeguard(rt)), ("LineColor", themeguard(bg)), ("Char.Size", f"{fs} pt"),
+                          ("Para.HorzAlign", "0"), ("VerticalAlign", "0")):
+            p.CellsU(cell).FormulaU = val
+    print(f"  [{ctx.name}] Added doc footer.")
+
+
+def final_z_order(page):
+    """Table boxes behind devices, links and labels; tier bands behind everything."""
+    names = [page.Shapes.Item(i).Name for i in range(1, page.Shapes.Count + 1)]
+    boxes = [n for n in names if re.match(r"^(textbox_|legend_bg$|branch_info$|footer_bg$)", n) and not n.startswith("textbox_tier_")]
+    tiers = [n for n in names if n.startswith("textbox_tier_")]
+    for n in boxes:
+        page.Shapes.ItemU(n).SendToBack()
+    for n in tiers:
+        page.Shapes.ItemU(n).SendToBack()

@@ -76,6 +76,13 @@ The `output\` folder must exist before running. It can be anywhere — the path 
 
 The output filename is auto-timestamped. If the spec has a `site.name`, that becomes the filename base.
 
+**Python port (cv-12).** `scripts/cisco_visio/` is a Python version driving the same Visio COM
+API through pywin32 (`pip install pywin32`). It covers every page type: topology pages (nodes,
+connectors, PoE, FHRP rings, legend), rack pages (Cisco and F5 masters, rear views, shape data) and
+rack CSV import, and matches the PowerShell output on the SD-WAN, branch-office and Rack-Elevation samples. Run it from `scripts\`:
+`python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.vsdx --public-paths`.
+`scripts/compare_vsdx.py ref.vsdx cand.vsdx` checks the two versions shape by shape (geometry, style, text and shape data).
+
 Building images to publish? Add `-PublicPaths`: the footer's Path line then shows
 `C:\Users\johnsmith\...` instead of your real profile folder (`-PublicUser <name>` changes the name).
 

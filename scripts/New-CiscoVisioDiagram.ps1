@@ -54,6 +54,9 @@ $dir      = if ([System.IO.Path]::IsPathRooted($OutputPath)) {
             } else {
                 Join-Path (Get-Location) ([System.IO.Path]::GetDirectoryName($OutputPath))
             }
+# Visio cannot save or export into a missing folder (the export fails and the unsaved
+# drawing then raises a "Do you want to save" dialog that blocks the run)
+if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
 
 $OutputPath  = Join-Path $dir "$base-$ts.vsdx"
 $PreviewPath = if ($PreviewPath) { $PreviewPath } else { Join-Path $dir "$base-$ts.png" }
