@@ -17,3 +17,7 @@ desktop.ini
 # Visio lock files and old scratch specs
 samples/~$*.~vsdx
 samples/branch-office-spec.json
+
+# Python bytecode
+__pycache__/
+*.pyc
