@@ -348,12 +348,282 @@ try {
             if (-not $masterIndex.ContainsKey($key)) { $masterIndex[$key] = $m }
         }
     }
-    Write-Host "  $($masterIndex.Count) unique masters across $($allStencils.Count) stencil(s)."
+    $uniqueMasters = $masterIndex.Count
+    # Universal names too (some stencils, e.g. F5's, keep an older NameU: "VELOCITY 4U" = "VELOS 4U")
+    foreach ($st in $allStencils) {
+        foreach ($m in $st.Masters) {
+            $key = "$($m.NameU)".ToLower()
+            if ($key -and -not $masterIndex.ContainsKey($key)) { $masterIndex[$key] = $m }
+        }
+    }
+    Write-Host "  $uniqueMasters unique masters across $($allStencils.Count) stencil(s)."
 
     function Find-Master([string]$name) {
         $k = $name.ToLower()
         if ($masterIndex.ContainsKey($k)) { return $masterIndex[$k] }
         return $null
+    }
+
+    # ---------------------------------------------------------------------------------------
+    # Rack elevation pages ("type": "rack"). Cisco product stencils carry front/rear panel
+    # masters drawn at real size (19 in wide, 1.75 in per RU) under a 1:10 drawing scale, with
+    # Height guarded to Width (aspect locked) and the pin at bottom-centre. Each item is resized
+    # to 19 in x page scale and bottom-aligned on its lowest U. Rack frame, rails, U numbers,
+    # labels and generic items (patch panels, blanks, PDUs ...) are plain shapes.
+    # ---------------------------------------------------------------------------------------
+    $rackGenericStyle = @{
+        'patch-panel'   = @{ fill = '#262626'; text = '#FFFFFF'; name = 'Patch panel' }
+        'fiber-panel'   = @{ fill = '#1F4E79'; text = '#FFFFFF'; name = 'Fiber panel' }
+        'cable-manager' = @{ fill = '#595959'; text = '#FFFFFF'; name = 'Cable manager' }
+        'blank'         = @{ fill = '#D0D0D0'; text = '#595959'; name = 'Blank' }
+        'shelf'         = @{ fill = '#BFBFBF'; text = '#262626'; name = 'Shelf' }
+        'pdu'           = @{ fill = '#7F6000'; text = '#FFFFFF'; name = 'PDU' }
+        'ups'           = @{ fill = '#375623'; text = '#FFFFFF'; name = 'UPS' }
+        'generic'       = @{ fill = '#A6A6A6'; text = '#000000'; name = 'Equipment' }
+    }
+
+    function Get-Prop($obj, [string]$name, $default) {
+        if ($null -ne $obj -and $obj.PSObject.Properties[$name] -and $null -ne $obj.PSObject.Properties[$name].Value) {
+            return $obj.PSObject.Properties[$name].Value
+        }
+        return $default
+    }
+
+    # Borderless, fill-less text shape with zero margins. Nothing is returned (COM shape
+    # references returned from functions have been observed to go null on this machine).
+    function Add-RackText($page, [string]$name, [double]$l, [double]$t, [double]$r, [double]$b,
+                          [string]$text, [double]$pt, [string]$color, [int]$hAlign, [bool]$bold) {
+        $s = $page.DrawRectangle($l, $t, $r, $b)
+        $s.Name = $name
+        $s.Text = $text
+        $s.CellsU('LinePattern').FormulaU    = '0'
+        $s.CellsU('FillPattern').FormulaU    = '0'
+        $s.CellsU('Char.Size').FormulaU      = "$pt pt"
+        $s.CellsU('Char.Color').FormulaU     = "THEMEGUARD($(To-VisBgr $color))"
+        $s.CellsU('Char.Style').FormulaU     = if ($bold) { '1' } else { '0' }
+        $s.CellsU('Para.HorzAlign').FormulaU = "$hAlign"
+        $s.CellsU('VerticalAlign').FormulaU  = '1'
+        foreach ($mg in 'TopMargin','BottomMargin','LeftMargin','RightMargin') { $s.CellsU($mg).FormulaU = '0 pt' }
+        $s.CellsU('ObjType').FormulaU = '4'
+    }
+
+    # Draws every rack on a rack page. Returns the number of rack items placed.
+    function Add-RackPage($page, $ps, $racks, [double]$pgW, [double]$pgH, [bool]$footerOn, [string]$pgName) {
+        $dg     = $ps.diagram
+        $uIn    = 1.75                                     # one rack unit, real inches
+        $railW  = [double](Get-Prop $dg 'rackRailIn' 0.16)  # rail width on the page
+        $capH   = 0.10                                     # top/bottom frame cap on the page
+        $lblGap = 0.08
+        $lblW   = [double](Get-Prop $dg 'rackLabelWidthIn' 2.2)
+        $gapX   = [double](Get-Prop $dg 'rackGapIn' 0.35)
+        $fontPt = [double](Get-Prop $dg 'rackFontSize' 6)
+        $pageFace = "$(Get-Prop $ps 'face' 'front')".ToLower()
+
+        # Vertical band between the title and the footer; every rack stands on the same floor line.
+        $topIn = [double](Get-Prop $dg 'rackTopIn' 1.0)
+        $botIn = [double](Get-Prop $dg 'rackBottomIn' $(if ($footerOn) { 1.85 } else { 0.6 }))
+        $maxU  = ($racks | ForEach-Object { [int](Get-Prop $_ 'uHeight' 42) } | Measure-Object -Maximum).Maximum
+        $scale = ($pgH - $topIn - $botIn - 2 * $capH) / ($maxU * $uIn)
+        # Also fit the width when the racks are auto-placed side by side (short racks would
+        # otherwise scale up past the page edge)
+        $autoX = @($racks | Where-Object { -not $_.PSObject.Properties['x'] }).Count -eq $racks.Count
+        if ($autoX) {
+            $n = $racks.Count
+            $startX = [double](Get-Prop $dg 'rackStartX' 0.4)
+            $fixedW = $n * (2 * $railW + $lblGap + $lblW) + ($n - 1) * $gapX
+            $wScale = ($pgW - 0.15 - $startX - $fixedW) / (19 * $n)
+            if ($wScale -gt 0) { $scale = [math]::Min($scale, $wScale) }
+        }
+        if ($dg.PSObject.Properties['rackScale']) { $scale = [math]::Min($scale, [double]$dg.rackScale) }
+        $scale  = [math]::Floor($scale * 10000) / 10000
+        $innerW = 19 * $scale
+        $uH     = $uIn * $scale
+        $floor  = $botIn + $capH                           # bottom edge of U1
+        Write-Host "  [$pgName] Rack scale $scale ($([math]::Round($uH,3)) in per RU), $($racks.Count) rack(s)"
+
+        $placed = 0
+        $nextX  = [double](Get-Prop $dg 'rackStartX' 0.4)
+        foreach ($rack in $racks) {
+            $rid   = "$(Get-Prop $rack 'id' "rack$placed")" -replace '[^A-Za-z0-9]','_'
+            $rName = "$(Get-Prop $rack 'name' $rid)"
+            $units = [int](Get-Prop $rack 'uHeight' 42)
+            $face  = "$(Get-Prop $rack 'face' $pageFace)".ToLower()
+            $fl    = [double](Get-Prop $rack 'x' $nextX)    # frame left
+            $il    = $fl + $railW
+            $ir    = $il + $innerW
+            $fr    = $ir + $railW
+            $ib    = $floor
+            $it    = $ib + $units * $uH
+            $nextX = $fr + $lblGap + $lblW + $gapX
+            if ($fr + $lblGap + $lblW -gt $pgW - 0.1) { Write-Warning "  [$pgName] Rack '$rName' (with labels) runs past the right page edge" }
+
+            # Frame and opening
+            $frame = $page.DrawRectangle($fl, ($it + $capH), $fr, ($ib - $capH))
+            $frame.Name = "rack_${rid}_frame"
+            $frame.CellsU('FillForegnd').FormulaU = "THEMEGUARD($(To-VisBgr '#404040'))"
+            $frame.CellsU('LineColor').FormulaU   = "THEMEGUARD($(To-VisBgr '#1A1A1A'))"
+            $frame.CellsU('ObjType').FormulaU     = '4'
+            $open = $page.DrawRectangle($il, $it, $ir, $ib)
+            $open.Name = "rack_${rid}_opening"
+            $open.CellsU('FillForegnd').FormulaU = "THEMEGUARD($(To-VisBgr '#FFFFFF'))"
+            $open.CellsU('LinePattern').FormulaU = '0'
+            $open.CellsU('ObjType').FormulaU     = '4'
+
+            # U lines across the opening, U numbers on the left rail (every U when it fits, else every 5th)
+            $numPt   = [math]::Min(5, [math]::Max(3.5, [math]::Round($uH * 72 * 0.6, 1)))
+            $numStep = if ($uH -ge 0.09) { 1 } else { 5 }
+            for ($u = 1; $u -le $units; $u++) {
+                $yb = $ib + ($u - 1) * $uH
+                if ($u -gt 1) {
+                    $ln = $page.DrawLine($il, $yb, $ir, $yb)
+                    $ln.Name = "rack_${rid}_u$u"
+                    $ln.CellsU('LineColor').FormulaU  = "THEMEGUARD($(To-VisBgr '#E3E3E3'))"
+                    $ln.CellsU('LineWeight').FormulaU = '0.25 pt'
+                    $ln.CellsU('ObjType').FormulaU    = '4'
+                }
+                if ($u % $numStep -eq 0 -or $u -eq 1) {
+                    Add-RackText $page "rack_${rid}_n$u" $fl ($yb + $uH) $il $yb "$u" $numPt '#FFFFFF' 1 $false
+                }
+            }
+
+            # Captions: name above, summary below (filled in after the items are counted)
+            Add-RackText $page "rack_${rid}_name" $fl ($it + $capH + 0.30) ($fr + $lblGap + $lblW) ($it + $capH + 0.04) $rName 9 '#000000' 0 $true
+
+            # Items
+            $occupied = @{}
+            $warnings = 0
+            $items = @(Get-Prop $rack 'items' @())
+            for ($ix = 0; $ix -lt $items.Count; $ix++) {
+                $item = $items[$ix]
+                if (-not $item.PSObject.Properties['u']) { Write-Warning "  [$pgName] $rName item $ix has no 'u' - skipped"; $warnings++; continue }
+                $u      = [int]$item.u
+                $label  = "$(Get-Prop $item 'label' '')"
+                $detail = "$(Get-Prop $item 'detail' '')"
+                $type   = "$(Get-Prop $item 'type' '')".ToLower()
+                $mName  = "$(Get-Prop $item 'master' '')"
+                $ru     = if ($item.PSObject.Properties['ru']) { [int]$item.ru } else { 0 }
+                $iname  = "rackitem_${rid}_$ix"
+
+                $master = $null
+                $showBack = $false
+                if ($mName) {
+                    $master = Find-Master $mName
+                    if (-not $master) { Write-Warning "  [$pgName] Master '$mName' not found - drawing a placeholder for '$label'"; $warnings++ }
+                    elseif ($face -eq 'rear' -and -not "$(Get-Prop $item 'masterRear' '')" -and
+                            $master.Shapes.Item(1).CellExistsU('User.ShowBack', 0)) {
+                        $showBack = $true   # F5 smart shapes carry their own rear view
+                    }
+                    elseif ($face -eq 'rear') {
+                        # Rear view: "masterRear" if given, else the master name with " Front" -> " Rear"
+                        $rearName = "$(Get-Prop $item 'masterRear' '')"
+                        if (-not $rearName -and $mName -match '(?i) Front$') { $rearName = $mName -replace '(?i) Front$', ' Rear' }
+                        $rearMaster = if ($rearName) { Find-Master $rearName } else { $null }
+                        if ($rearMaster) { $master = $rearMaster; $mName = $rearName }
+                        elseif ($rearName) { Write-Warning "  [$pgName] No rear view '$rearName' for '$label' - using the front view (set masterRear)"; $warnings++ }
+                        else { Write-Warning "  [$pgName] '$mName' has no rear view (name doesn't end in ' Front') - using it as is; set masterRear if a rear master exists"; $warnings++ }
+                    }
+                }
+
+                $yb = $ib + ($u - 1) * $uH
+                if ($master) {
+                    # Real width from the master (its own page is real size): 16 in or more is a
+                    # 19-in chassis and fills the rack; narrower desktop chassis (ISR 4221/4321)
+                    # keep their true width, centred, as on a shelf or rack-mount kit.
+                    $realW = 19.0
+                    try { $realW = [double]$master.Shapes.Item(1).CellsU('Width').ResultIU } catch { }
+                    if ($realW -le 0) { $realW = 19.0 }
+                    $fullWidth = $realW -ge 16
+                    $targetW = if ($fullWidth) { $innerW } else { $realW * $scale }
+                    $sh = $page.Drop($master, ($il + $innerW / 2), ($yb + 0.5))
+                    if ($showBack) { $sh.CellsU('User.ShowBack').FormulaU = '1' }
+                    $ruGiven = $ru -gt 0
+                    $is1D = [bool]$sh.OneD
+                    if ($is1D) {
+                        # 1-D rack smart shapes (F5 stencils): Width is the Begin-End line, the
+                        # faceplate hangs above it, and the master scale varies. Treat as 19 in,
+                        # take the RU from the drawn outline, stretch the line to the rack width and
+                        # scale Height by the same factor (never change the aspect ratio: a guarded
+                        # Height already follows Width), then align the outline on U$u.
+                        $fullWidth = $true; $targetW = $innerW
+                        $bl = 0.0; $bb = 0.0; $br = 0.0; $bt = 0.0
+                        [void]$sh.BoundingBox(1, [ref]$bl, [ref]$bb, [ref]$br, [ref]$bt)
+                        $ratio = if (($br - $bl) -gt 0) { ($bt - $bb) / ($br - $bl) } else { $uIn / 19 }
+                        $natRu = $ratio * 19 / $uIn
+                        if (-not $ruGiven) { $ru = [math]::Max(1, [int][math]::Round($natRu)) }
+                        $w0 = $sh.CellsU('Width').ResultIU; $h0 = $sh.CellsU('Height').ResultIU
+                        $sh.CellsU('BeginX').FormulaU = "$il"; $sh.CellsU('EndX').FormulaU = "$($il + $innerW)"
+                        $sh.CellsU('BeginY').FormulaU = "$yb"; $sh.CellsU('EndY').FormulaU = "$yb"
+                        if ($w0 -gt 0 -and $sh.CellsU('Height').FormulaU -notmatch '(?i)GUARD') {
+                            try { $sh.CellsU('Height').FormulaU = "$($h0 * $innerW / $w0)" } catch { }
+                        }
+                        [void]$sh.BoundingBox(1, [ref]$bl, [ref]$bb, [ref]$br, [ref]$bt)
+                        $dx = $il - $bl; $dy = $yb - $bb
+                        $sh.CellsU('BeginX').FormulaU = "$($il + $dx)"; $sh.CellsU('EndX').FormulaU = "$($il + $innerW + $dx)"
+                        $sh.CellsU('BeginY').FormulaU = "$($yb + $dy)"; $sh.CellsU('EndY').FormulaU = "$($yb + $dy)"
+                        $drawnRu = ($bt - $bb) / $uH
+                    } else {
+                        $ratio = $sh.CellsU('Height').ResultIU / $sh.CellsU('Width').ResultIU
+                        $natRu = $ratio * $(if ($fullWidth) { 19 } else { $realW }) / $uIn
+                        if (-not $ruGiven) { $ru = [math]::Max(1, [int][math]::Round($natRu)) }
+                        $sh.CellsU('Width').FormulaU = "$targetW"
+                        # Keep the drawn aspect ratio (Cisco masters guard Height; images and
+                        # F5 2-D shapes don't): never stretch a faceplate to fit 'ru'.
+                        try { $sh.CellsU('Height').FormulaU = "$($targetW * $ratio)" } catch { }   # guarded = follows width
+                        $drawnRu = $sh.CellsU('Height').ResultIU / $uH
+                    }
+                    if ($ruGiven -and [math]::Abs($drawnRu - $ru) -gt 0.3) {
+                        Write-Warning ("  [$pgName] '$mName' is drawn {0:N1} RU tall but placed as $ru RU (e.g. antennas or modules) - check U$u" -f $drawnRu); $warnings++
+                    } elseif (-not $ruGiven -and [math]::Abs($natRu - [math]::Round($natRu)) -gt 0.15) {
+                        # A drawn height that isn't close to whole RUs usually means antennas, handles or modules
+                        Write-Warning ("  [$pgName] '$mName' is drawn {0:N1} RU tall, so U$u-U$($u + $ru - 1) ($ru RU) is reserved - set 'ru' if the chassis is shorter" -f $natRu); $warnings++
+                    }
+                    if (-not $is1D) {
+                        $sh.CellsU('PinX').FormulaU = "$($il + ($innerW - $targetW) / 2 + $sh.CellsU('LocPinX').ResultIU)"
+                        $sh.CellsU('PinY').FormulaU = "$($yb + $sh.CellsU('LocPinY').ResultIU)"
+                    }
+                    $sh.Name = $iname
+                } else {
+                    if ($ru -le 0) { $ru = 1 }
+                    $st = if ($rackGenericStyle.ContainsKey($type)) { $rackGenericStyle[$type] } else { $rackGenericStyle['generic'] }
+                    $inner = "$(Get-Prop $item 'text' $(if ($mName) { $mName } else { $st.name }))"
+                    $sh = $page.DrawRectangle(($il + 0.01), ($yb + $ru * $uH - 0.006), ($ir - 0.01), ($yb + 0.006))
+                    $sh.Name = $iname
+                    $sh.Text = $inner
+                    $sh.CellsU('FillForegnd').FormulaU   = "THEMEGUARD($(To-VisBgr $st.fill))"
+                    $sh.CellsU('LineColor').FormulaU     = "THEMEGUARD($(To-VisBgr '#1A1A1A'))"
+                    $sh.CellsU('LineWeight').FormulaU    = '0.25 pt'
+                    $sh.CellsU('Char.Size').FormulaU     = "$([math]::Min($fontPt, [math]::Max(4, [math]::Round($uH * 72 * 0.55, 1)))) pt"
+                    $sh.CellsU('Char.Color').FormulaU    = "THEMEGUARD($(To-VisBgr $st.text))"
+                    foreach ($mg in 'TopMargin','BottomMargin') { $sh.CellsU($mg).FormulaU = '0 pt' }
+                    if ($mName) { $sh.CellsU('LineColor').FormulaU = "THEMEGUARD($(To-VisBgr '#C00000'))"; $sh.CellsU('LineWeight').FormulaU = '1 pt' }
+                }
+                $placed++
+
+                # Range checks: inside the rack, no two items sharing a U
+                $top = $u + $ru - 1
+                if ($u -lt 1 -or $top -gt $units) { Write-Warning "  [$pgName] $rName '$label' U$u-U$top is outside the ${units}U rack"; $warnings++ }
+                for ($k = $u; $k -le $top; $k++) {
+                    if ($occupied.ContainsKey($k)) { Write-Warning "  [$pgName] $rName U$k is used by both '$($occupied[$k])' and '$(if ($label) { $label } else { $mName })'"; $warnings++ }
+                    else { $occupied[$k] = if ($label) { $label } elseif ($mName) { $mName } else { $type } }
+                }
+
+                # Side label, vertically centred on the item
+                if ($label -or $detail) {
+                    $txt = if ($detail -and $ru -ge 2) { "$label`n$detail" } elseif ($detail) { "$label   $detail".Trim() } else { $label }
+                    $lPt = [double](Get-Prop $item 'fontSize' $fontPt)
+                    $lH  = [math]::Max($ru * $uH, 0.16)
+                    $cy  = $yb + $ru * $uH / 2
+                    Add-RackText $page "rackLabel_${rid}_$ix" ($fr + $lblGap) ($cy + $lH / 2) ($fr + $lblGap + $lblW) ($cy - $lH / 2) $txt $lPt '#000000' 0 $false
+                }
+            }
+
+            $used = @($occupied.Keys | Where-Object { $_ -ge 1 -and $_ -le $units }).Count
+            $faceTxt = (Get-Culture).TextInfo.ToTitleCase($face)
+            $summary = "${units}U  |  $used U used  |  $($units - $used) U free  |  $faceTxt view"
+            Add-RackText $page "rack_${rid}_summary" $fl ($ib - $capH - 0.04) ($fr + $lblGap + $lblW) ($ib - $capH - 0.24) $summary 6 '#404040' 0 $false
+            Write-Host "  [$pgName] Rack '$rName': $($items.Count) items, $used/$units U used, $warnings warning(s)"
+        }
+        return $placed
     }
 
     # -ListMasters: dump all names + source stencil as TSV, then exit
@@ -379,6 +649,7 @@ try {
     $firstVPage      = $true
     $previewExported = $false
     $firstPageSpec   = $null
+    $rackItemsPlaced = 0
 
     foreach ($ps in $pageSpecs) {
         # Skip pages flagged with "skip": true in the JSON
@@ -386,6 +657,20 @@ try {
             $skipName = if ($ps.PSObject.Properties['diagram'] -and $ps.diagram.PSObject.Properties['pageName']) { $ps.diagram.pageName } else { '(unnamed)' }
             Write-Host "  Skipping page: $skipName"
             continue
+        }
+
+        # Rack elevation page: no nodes/connectors (normalised to empty so StrictMode is happy).
+        # "racksFrom": "<pageName>" reuses another page's racks, e.g. a rear view of the same racks.
+        $isRackPage = $ps.PSObject.Properties['type'] -and "$($ps.type)".ToLower() -eq 'rack'
+        if (-not $ps.PSObject.Properties['nodes'])      { $ps | Add-Member -NotePropertyName nodes      -NotePropertyValue @() }
+        if (-not $ps.PSObject.Properties['connectors']) { $ps | Add-Member -NotePropertyName connectors -NotePropertyValue @() }
+        $pageRacks = @()
+        if ($isRackPage) {
+            if ($ps.PSObject.Properties['racks']) { $pageRacks = @($ps.racks) }
+            elseif ($ps.PSObject.Properties['racksFrom']) {
+                $srcPage = $pageSpecs | Where-Object { $_.PSObject.Properties['diagram'] -and $_.diagram.PSObject.Properties['pageName'] -and $_.diagram.pageName -eq $ps.racksFrom -and $_.PSObject.Properties['racks'] } | Select-Object -First 1
+                if ($srcPage) { $pageRacks = @($srcPage.racks) } else { Write-Warning "racksFrom '$($ps.racksFrom)': no page with that pageName and racks[]" }
+            }
         }
 
         $pgW    = if ($ps.diagram.PSObject.Properties['pageWidthIn'])  { $ps.diagram.pageWidthIn  } else { 11 }
@@ -446,6 +731,7 @@ try {
         }
         function Get-ShowVal($key) {
             if ($showCfg -and $showCfg.PSObject.Properties[$key]) { return [bool]($showCfg.PSObject.Properties[$key].Value) }
+            if ($isRackPage -and $key -eq 'legend') { return $false }   # no links on a rack page
             return $true
         }
 
@@ -465,6 +751,11 @@ try {
         $titleShape.CellsU('Para.HorzAlign').FormulaU = '0'
         $titleShape.CellsU('VerticalAlign').FormulaU  = '0'
         $titleShape.SendToBack()
+        }
+
+        if ($isRackPage) {
+            if ($pageRacks.Count -eq 0) { Write-Warning "  [$pgName] Rack page has no racks[]" }
+            else { $rackItemsPlaced += (Add-RackPage $page $ps $pageRacks $pgW $pgH (Get-ShowVal 'footer') $pgName) }
         }
 
         # Row auto-layout: nodes with 'row' but no 'x' get evenly-spaced X
@@ -1165,6 +1456,15 @@ try {
         Write-Warning "Verification: expected $expected nodes on page 1, found $placed"
     } else {
         Write-Host "Verification passed: $placed/$expected nodes on page 1." -ForegroundColor Green
+    }
+    if ($rackItemsPlaced -gt 0) {
+        $rackFound = 0
+        foreach ($vp in $verDoc.Pages) { $rackFound += @($vp.Shapes | Where-Object { $_.Name -match '^rackitem_' }).Count }
+        if ($rackFound -lt $rackItemsPlaced) {
+            Write-Warning "Verification: placed $rackItemsPlaced rack items, found $rackFound after reopening"
+        } else {
+            Write-Host "Verification passed: $rackFound/$rackItemsPlaced rack items." -ForegroundColor Green
+        }
     }
     $totalPages = $verDoc.Pages.Count
     Write-Host "Total pages in document: $totalPages" -ForegroundColor Cyan

@@ -35,6 +35,7 @@ Visio install. Extra stencils (grey icons, TelePresence, etc.) can be added via 
 | Wireless | AP placement, 9800 WLC, RF zones |
 | Data center | Nexus, UCS, server racks |
 | Campus access layer | Multi-switch/AP hierarchy, dual distro, PoE totals |
+| Rack elevation | Front/rear rack views with real Cisco faceplates, patch panels, PDUs, UPS, U usage |
 
 Read `references/diagram-types.md` for layout patterns and conventions per type.
 
@@ -96,6 +97,15 @@ Create a spec file following the format in `references/spec-schema.md`.
   `captionPos` (`bottom`/`top`), `color`, `padding`, `fontSize`
 - One entry per pair, not per group: several VLANs on the same pair share one ring
 
+**Rack elevations** — a page with `"type": "rack"` and `racks[]` instead of nodes/connectors (sample `samples/Rack-Elevation.json`, full fields in `references/spec-schema.md`):
+- Each rack: `id`, `name`, `uHeight` (default 42), `items[]`; racks stand side by side on one floor line, auto-scaled to the page
+- Each item: `u` (lowest U, U1 at the bottom), then either `master` (a Cisco front-panel master such as `"C9300-48P Front"`) or `type` (`patch-panel`, `fiber-panel`, `cable-manager`, `blank`, `shelf`, `pdu`, `ups`, `generic`, with optional `text`); `ru` for height (default from the master, else 1); `label` + `detail` print beside the rack
+- Look up master names, RU and the stencil path in `references/rack-masters.tsv`, and list each needed stencil in `stencils[]`. 19-inch masters fill the rack; narrower desktop chassis (ISR 4221/4321, ASA 5505; Width "narrow" in the index) are drawn at true width, centred. Don't place line cards or modules (A9K-*, NIM-*, SM-X-*): they go in chassis slots, not rack units
+- Rear views: `"face": "rear"` on the page or rack swaps `… Front` for `… Rear`; `masterRear` names the rear master when it differs (C9200: `"C9200-48x Rear"`). `"racksFrom": "<pageName>"` reuses another page's racks, so a rear page needs no copy
+- The run logs overlapping U, items outside the rack, missing masters (red placeholder) and masters drawn taller than their `ru` (antennas, modules); each rack gets a U used/free summary
+- ISR 4000 front/rear views are installed (`routers-isr-4000\routers_isr_4000.vss`: ISR 4221–4461). ASA 55xx front/rear views are installed as a converted copy, `products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx` (ASA 5505, 5510–5555-X, 5580, 5585-X) — use the `.vssx`, not the `.vss` (Visio 2000-2002 format, refused by File Block). Not available: ASA 5506-X / 5508-X / 5516-X and Catalyst 9800-L — substitute (ASA 5512-X / 5515-X, Secure Firewall 1200/3100 "ASA" models) or use `type: "generic"` with `text`
+- F5 hardware is installed at `%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx` (BIG-IP 1600–110x0, i2000–i10000, rSeries r5000/r10000, VIPRION 2400/4400/4800, VELOS 4U/16U, EM 4000); names, RU and rear support are in `references/f5-rack-masters.tsv`. F5 shapes are never stretched: they keep their own aspect ratio. The i-Series and rSeries switch to their own rear view on rear pages; the others are front-only (a warning). The stencil draws the r10000 as 1U, so give it `"ru": 2`
+
 **Layout, style and show overrides** (all optional, all have hardcoded defaults):
 ```json
 "diagram": {
@@ -153,7 +163,7 @@ The script:
 4. Places each node using `Page.Drop(master, x, y)` — real Cisco icons; falls back to a
    colored rectangle if the master name is not found in any loaded stencil
 5. Draws connectors with `ConnectorToolDataObject`, glued to shapes
-6. Renders VLAN/SSID tables, info box, footer and connection legend, and adds each switch's PoE total to its name label
+6. Renders VLAN/SSID tables, info box, footer and connection legend, and adds each switch's PoE total to its name label (rack pages: draws rack frames, U numbers, faceplates, generic blocks and labels instead of nodes and links)
 7. Final z-order pass: tables and their boxes behind devices and links, tier bands at the very back
 8. Saves, exports a PNG preview per page, then reopens to verify shape count
 
@@ -187,6 +197,11 @@ Common masters from the built-in stencil (`CISCONETWORKSHAPES_M.VSSX`):
 | Access point | `AccessPoint` |
 | PC | `PC` |
 | IP Phone | `IP Phone` |
+
+Cisco product stencils (front/rear panel views, all 33 cisco.com equipment stencils dated 2020+)
+are installed one folder per family under `%USERPROFILE%\Documents\My Shapes\Cisco\`; their
+rack-mountable masters are indexed in `references/rack-masters.tsv`. F5 hardware shapes are in
+`%USERPROFILE%\Documents\My Shapes\F5\`, indexed in `references/f5-rack-masters.tsv`.
 
 Extra stencils available in `%USERPROFILE%\Documents\My Shapes\Cisco\`:
 

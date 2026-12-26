@@ -138,6 +138,7 @@
     <button class="tab-btn" onclick="showTab('campus',this)">ACCESS-01 &mdash; Campus</button>
     <button class="tab-btn" onclick="showTab('sdwan',this)">SDWAN-01 &mdash; SD-WAN overlay</button>
 <button class="tab-btn" onclick="showTab('demo',this)">&#9654; Build demo</button>
+    <button class="tab-btn" onclick="showTab('rack',this)">&#9654; Rack elevations</button>
   </div>
   <div id="tab-aus" class="tab-panel active">
     <img src="preview-aus.png" alt="Austin Branch L3 Topology">
@@ -162,6 +163,10 @@
 <div id="tab-demo" class="tab-panel">
     <video src="build-demo.mp4" poster="preview-campus.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
     <div class="preview-caption">Live build of ACCESS-01 &mdash; the script drives Visio over COM: drops Cisco stencil shapes, glues connectors, adds labels, the HSRP ring, VLAN table, legend and footer, then saves and exports the PNG (about 1 minute, recorded in the Visio window)</div>
+  </div>
+  <div id="tab-rack" class="tab-panel">
+    <video src="rack-demo.mp4" poster="preview-rack.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
+    <div class="preview-caption">Rack elevations &mdash; HQ MDF / IDF &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; Live build of two pages from one spec: front view of three racks, then the rear view of the same racks (<code>"face": "rear"</code>, <code>racksFrom</code>) &nbsp;|&nbsp; Real Cisco faceplates from the cisco.com product stencils (C9300, C9200, C9800-40, Secure Firewall 3110, C8300, Nexus 93180YC-FX, UCS C220/C240) &nbsp;|&nbsp; Patch panels, cable managers, PDUs and UPS as labelled blocks &nbsp;|&nbsp; U used / free per rack &nbsp;|&nbsp; Sample: <code>samples/Rack-Elevation.json</code></div>
   </div>
 </div>
 <script>
@@ -221,6 +226,11 @@ function showTab(id, btn) {
       <div class="icon">&#9729;</div>
       <h3>HSRP / VRRP pairs</h3>
       <p>A page-level <code>fhrp</code> array rings each redundant gateway pair in dashed blue with a caption, adds the role and priority to each member's label (<em>HSRP Active (110)</em>), and adds an HSRP column with group numbers and names to the VLAN table.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#128451;</div>
+      <h3>Rack elevations</h3>
+      <p>A page with <code>"type": "rack"</code> draws front or rear rack views with the real Cisco faceplates from the cisco.com product stencils. Place each item by its lowest <code>u</code>; patch panels, fiber panels, cable managers, PDUs and UPSs are labelled blocks. The run warns about overlapping or out-of-range units and missing masters, and every rack gets a U used / free line.</p>
     </div>
     <div class="feat new">
       <div class="icon">&#9729;</div>
@@ -512,7 +522,7 @@ cd cisco-visio-diagram-generator</code></pre>
 
 <section>
   <h2>Roadmap &amp; known issues</h2>
-  <p>Planned features and open bugs are tracked on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a>: rack elevations, node callouts, tier-based auto-layout.</p>
+  <p>Planned features and open bugs are tracked on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a>: node callouts, tier-based auto-layout, line cards in rack chassis slots.</p>
 </section>
 
 <footer>

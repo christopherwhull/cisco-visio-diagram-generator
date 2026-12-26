@@ -10,8 +10,9 @@ origin at top-left of the page.
 | Key | Required | Description |
 |-----|----------|-------------|
 | `diagram` | Yes | Page-level settings |
-| `nodes` | Yes | Array of device shapes |
-| `connectors` | Yes | Array of links between nodes |
+| `nodes` | Yes (topology pages) | Array of device shapes. Not used on rack pages |
+| `connectors` | Yes (topology pages) | Array of links between nodes. Not used on rack pages |
+| `type` | No | `"rack"` for a rack elevation page — see **Rack elevation pages** below |
 | `fhrp` | No | Array of HSRP/VRRP/GLBP redundancy pairs — see below |
 
 ---
@@ -162,6 +163,92 @@ role line to each member's label, and adds a protocol column to the VLAN table.
 ```
 
 Keep each `vip` equal to the VLAN's `gw` so the diagram and the VLAN table agree.
+
+---
+
+## Rack elevation pages — `"type": "rack"`
+
+A page with `"type": "rack"` draws rack elevations instead of a topology: no `nodes` or
+`connectors`, and no legend unless `show.legend` is `true`. The title box, info box,
+text boxes and footer work as on any page. Sample: `samples/Rack-Elevation.json`.
+
+Cisco product shapes (front/rear panels) come from the cisco.com product stencils in
+`%USERPROFILE%\Documents\My Shapes\Cisco\`. Find master names, their RU and the stencil path
+to add to `stencils[]` in `references/rack-masters.tsv` (930 masters, 30 stencils, with a
+Width column). 19-inch masters fill the rack width; narrower ones (desktop chassis such as
+ISR 4221 / 4321, ASA 5505) are drawn at their true width, centred, as on a shelf or rack-mount kit.
+Line cards and modules for chassis slots (e.g. `A9K-*`, NIM, SM-X) are not placed by this page type.
+Masters keep their drawn aspect ratio: a faceplate is never stretched to fit `ru`.
+
+F5 hardware (`%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx`)
+is listed in `references/f5-rack-masters.tsv` (24 masters). These are 1-D smart shapes: the builder
+stretches the line to the rack width, scales the height by the same factor, and aligns the outline
+on the item's U. A master's local name or its older universal name both work (`"VELOS 4U"` or `"VELOCITY 4U"`).
+On rear pages the i-Series and rSeries switch on their own rear view (`User.ShowBack`); the others
+have none. The stencil draws the r10000 as 1U, so give it `"ru": 2`.
+
+### Page fields
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| `racks` | — | Array of racks (below). Required unless `racksFrom` is set |
+| `racksFrom` | — | `pageName` of another rack page whose `racks` to reuse, e.g. a rear-view page of the same racks |
+| `face` | `front` | `front` or `rear` for every rack on the page; a rack's own `face` wins |
+
+### `diagram` fields for rack pages
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| `rackTopIn` | `1.0` | Space above the tallest rack (below the title), inches |
+| `rackBottomIn` | `1.85` (`0.6` without footer) | Floor line above the page bottom, inches; all racks stand on it |
+| `rackScale` | auto | Max page inches per real inch. Default fits the tallest rack between `rackTopIn` and `rackBottomIn` (≈0.108 for 42U on 11 in) and, when no rack sets `x`, fits all racks and their label columns across the page width |
+| `rackStartX` | `0.4` | Left edge of the first rack; the next racks follow left to right |
+| `rackLabelWidthIn` | `2.2` | Width of the label column right of each rack |
+| `rackGapIn` | `0.35` | Gap between one rack's label column and the next rack |
+| `rackRailIn` | `0.16` | Rail width (U numbers are printed on the left rail) |
+| `rackFontSize` | `6` | Label size, pt |
+
+### `racks[]`
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| `id` | — | Short id, used in shape names |
+| `name` | `id` | Caption above the rack |
+| `uHeight` | `42` | Rack units |
+| `face` | page `face` | `front` or `rear` |
+| `x` | auto | Frame left edge, inches |
+| `items` | `[]` | Equipment (below) |
+
+### `items[]`
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `u` | Yes | Lowest rack unit the item occupies (U1 = bottom) |
+| `master` | No | Product master, e.g. `"C9300-48P Front"`. Resized to the rack and bottom-aligned on `u`, keeping its own aspect ratio |
+| `masterRear` | No | Master for rear views when it isn't `master` with `Front` → `Rear` (e.g. `"C9200-48x Rear"`) |
+| `type` | No | Generic item drawn as a labelled block when there is no `master`: `patch-panel`, `fiber-panel`, `cable-manager`, `blank`, `shelf`, `pdu`, `ups`, `generic` |
+| `ru` | No | Height in RU. Default: from the master's drawn height, or `1` for generic items |
+| `text` | No | Text inside a generic block (default: the type name) |
+| `label` | No | Hostname / asset name beside the rack |
+| `detail` | No | Model, IP etc. after the label (next line when `ru` ≥ 2) |
+| `fontSize` | No | Label size override, pt |
+
+Checks (logged as warnings, the page is still drawn): items past the top or below U1, two
+items in the same U, a master drawn noticeably taller than its `ru`, or — with no `ru` — a
+drawn height that isn't close to whole RUs (antennas, modules — e.g. `C8300-1N1S-6G Front` is
+a 1RU router drawn 3.8 RU tall with LTE antennas: without `"ru": 1` it reserves 4U), a missing
+master (red-outlined placeholder block), and a missing rear view (front view used). Each rack
+gets a summary line: units, used, free, view.
+
+```json
+{ "type": "rack",
+  "diagram": { "title": "MDF Racks", "pageName": "Racks Front", "pageWidthIn": 17, "pageHeightIn": 11 },
+  "racks": [ { "id": "a", "name": "MDF Rack A", "uHeight": 42, "items": [
+      { "u": 42, "type": "patch-panel", "text": "24-port Cat6", "label": "PP-A1" },
+      { "u": 40, "master": "C9300-48P Front", "label": "CORE-SW1", "detail": "C9300-48P  10.0.2.1" },
+      { "u": 31, "master": "C8300-2N2S-6T Front", "label": "RTR1" },
+      { "u": 1,  "ru": 2, "type": "ups", "text": "UPS 3 kVA" } ] } ] }
+```
 
 ---
 

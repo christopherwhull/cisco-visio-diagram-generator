@@ -1,0 +1,98 @@
+{
+  "site": {
+    "name": "HQ Rack Elevations",
+    "address": "123 Main St, Austin, TX 78701",
+    "rooms": "MDF (room 104), IDF-1 (floor 2)",
+    "power": "2x 30A 208V per MDF rack, 20A 120V IDF"
+  },
+  "project": {
+    "projectName": "HQ refresh",
+    "revision": "A",
+    "author": "Network Engineering"
+  },
+  "stencils": [
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\switches-catalyst-9000\\switches-catalyst-9000\\Switches - Catalyst 9000.vssx",
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\catalyst-8300-v2\\catalyst-8300_v2.vss",
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\secure-firewall-3100-series\\Cisco Secure Firewall 3100 Series.vss",
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\wireless\\Wireless.vss",
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\switches_cisco_nexus_9000\\Switches - Cisco Nexus 9000.vssx",
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\unified-computing-system-hyperflex-systems\\unified-computing-system-ucs-servers.vssx"
+  ],
+  "pages": [
+    {
+      "type": "rack",
+      "diagram": {
+        "title": "HQ Rack Elevations - Front",
+        "pageName": "Racks Front",
+        "pageWidthIn": 17,
+        "pageHeightIn": 11
+      },
+      "racks": [
+        {
+          "id": "mdf-a",
+          "name": "MDF Rack A - Network",
+          "uHeight": 42,
+          "items": [
+            { "u": 42, "type": "patch-panel", "text": "24-port Cat6", "label": "PP-A1", "detail": "Ports 1-24 to IDF-1" },
+            { "u": 41, "type": "cable-manager" },
+            { "u": 40, "master": "C9300-48P Front", "label": "HQ-CORE-SW1", "detail": "C9300-48P  10.0.2.1" },
+            { "u": 39, "master": "C9300-48P Front", "label": "HQ-CORE-SW2", "detail": "C9300-48P  10.0.2.2" },
+            { "u": 38, "type": "cable-manager" },
+            { "u": 37, "master": "C9800-40-K9 Front", "label": "HQ-WLC1", "detail": "C9800-40  10.0.2.5" },
+            { "u": 36, "type": "blank" },
+            { "u": 35, "master": "FPR3110-ASA-K9 Front", "label": "HQ-FW1", "detail": "FPR3110 (ASA) active  10.0.1.1" },
+            { "u": 34, "master": "FPR3110-ASA-K9 Front", "label": "HQ-FW2", "detail": "FPR3110 (ASA) standby  10.0.1.2" },
+            { "u": 33, "type": "blank" },
+            { "u": 31, "master": "C8300-2N2S-6T Front", "label": "HQ-RTR1", "detail": "C8300-2N2S-6T  10.0.0.1" },
+            { "u": 30, "type": "fiber-panel", "text": "Carrier demarc", "label": "FP-A1", "detail": "ISP fiber hand-off" },
+            { "u": 3, "type": "pdu", "text": "Switched PDU", "label": "PDU-A1", "detail": "30A 208V" },
+            { "u": 1, "ru": 2, "type": "ups", "text": "UPS 3 kVA", "label": "UPS-A1", "detail": "3 kVA, 2U" }
+          ]
+        },
+        {
+          "id": "mdf-b",
+          "name": "MDF Rack B - Servers",
+          "uHeight": 42,
+          "items": [
+            { "u": 42, "type": "patch-panel", "text": "24-port Cat6", "label": "PP-B1", "detail": "Server NICs" },
+            { "u": 41, "type": "cable-manager" },
+            { "u": 40, "master": "N9K-C93180YC-FX Front", "label": "HQ-DC-LEAF1", "detail": "N9K-C93180YC-FX  10.0.9.1" },
+            { "u": 38, "master": "C220 M6 Front", "label": "ESX-01", "detail": "UCS C220 M6  10.0.10.11" },
+            { "u": 37, "master": "C220 M6 Front", "label": "ESX-02", "detail": "UCS C220 M6  10.0.10.12" },
+            { "u": 36, "master": "C220 M6 Front", "label": "ESX-03", "detail": "UCS C220 M6  10.0.10.13" },
+            { "u": 33, "master": "C240 M6 SFF Front", "label": "NAS-01", "detail": "UCS C240 M6 SFF  10.0.10.20" },
+            { "u": 20, "type": "shelf", "text": "Shelf - modems / carrier CPE" },
+            { "u": 3, "type": "pdu", "text": "Switched PDU", "label": "PDU-B1", "detail": "30A 208V" },
+            { "u": 1, "ru": 2, "type": "ups", "text": "UPS 3 kVA", "label": "UPS-B1", "detail": "3 kVA, 2U" }
+          ]
+        },
+        {
+          "id": "idf-1",
+          "name": "IDF-1 - Floor 2",
+          "uHeight": 24,
+          "items": [
+            { "u": 24, "type": "patch-panel", "text": "24-port Cat6", "label": "PP-I1", "detail": "Desks 201-224" },
+            { "u": 23, "type": "patch-panel", "text": "24-port Cat6", "label": "PP-I2", "detail": "Desks 225-248" },
+            { "u": 22, "type": "cable-manager" },
+            { "u": 21, "master": "C9200-48P Front", "masterRear": "C9200-48x Rear", "label": "IDF1-SW1", "detail": "C9200-48P  10.0.3.1" },
+            { "u": 20, "master": "C9200-48P Front", "masterRear": "C9200-48x Rear", "label": "IDF1-SW2", "detail": "C9200-48P  10.0.3.2" },
+            { "u": 19, "type": "cable-manager" },
+            { "u": 18, "type": "fiber-panel", "text": "12-strand OM4", "label": "FP-I1", "detail": "Uplinks to MDF Rack A" },
+            { "u": 1, "ru": 2, "type": "ups", "text": "UPS 1.5 kVA", "label": "UPS-I1", "detail": "1.5 kVA, 2U" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rack",
+      "face": "rear",
+      "racksFrom": "Racks Front",
+      "diagram": {
+        "title": "HQ Rack Elevations - Rear",
+        "pageName": "Racks Rear",
+        "pageWidthIn": 17,
+        "pageHeightIn": 11
+      }
+    }
+  ]
+}

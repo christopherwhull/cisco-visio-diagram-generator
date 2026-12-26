@@ -1,0 +1,934 @@
+# Cisco front/rear panel masters for rack pages, from the cisco.com product stencils in My Shapes\Cisco (generated 2026-12-25). Add the Stencil path to spec.stencils[].
+# RU = drawn height / 1.75 in, rounded - antennas or modules can inflate it (C8300-1N1S-6G Front shows 4 but is a 1RU router), so set 'ru' in the spec when in doubt.
+# Width: 19in masters fill the rack; 'narrow' ones are drawn at true width, centred - desktop chassis such as ISR 4221/4321 and ASA 5505, but also line cards (e.g. A9K-*), which belong in chassis slots, not in a rack U.
+Master	RU	Width	Stencil
+C8300-1N1S-4G2X Blank Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-1N1S-4G2X Blank Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-1N1S-4G2X Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-1N1S-4G2X Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-1N1S-4T2X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-1N1S-4T2X Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-1N1S-6G Blank Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-1N1S-6G Blank Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-1N1S-6G Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-1N1S-6G Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-1N1S-6T Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-1N1S-6T Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-2N2S-4T2X Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-2N2S-4T2X Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-2N2S-6T Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8300-2N2S-6T Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8300-v2\catalyst-8300_v2.vss
+C8200-UCPE-1N8 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8500\catalyst-8500.vss
+C8200-UCPE-1N8 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8500\catalyst-8500.vss
+C8500-12X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8500\catalyst-8500.vss
+C8500-12X Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8500\catalyst-8500.vss
+C8500-12X4QC Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8500\catalyst-8500.vss
+C8500-12X4QC Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\catalyst-8500\catalyst-8500.vss
+C8111-G2-MX Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8111-G2-MX Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8121-G2-MX Front	1	narrow 12.4in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8121-G2-MX Rear	1	narrow 12.4in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8130-G2 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8130-G2 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8130-VAI-G2 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8130-VAI-G2 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8130-VAP-G2 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8130-VAP-G2 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8130H-G2 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8130H-G2 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8131-G2 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8131-G2 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8140-G2 Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8140-G2 Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8151-CVAI-G2 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8151-CVAI-G2 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8151-CVAP-G2 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8151-CVAP-G2 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8151-G2 Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8151-G2 Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8151H-C-G2 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8151H-C-G2 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8161-G2 Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8161-G2 Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8211-G2 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8211-G2 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8221-G2 Front	1	narrow 13.15in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8221-G2 Rear	1	narrow 13.15in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8221L-G2 Front	1	narrow 13.15in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8221L-G2 Rear	1	narrow 13.15in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8225-G2 Front	1	narrow 13.15in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8225-G2 Rear	1	narrow 13.15in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8231-E-G2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8231-E-G2 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8231-G2 Front	1	narrow 12.23in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8231-G2 Rear	1	narrow 12.23in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8235-E-G2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8235-E-G2 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8235-G2 Front	1	narrow 12.23in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8235-G2 Rear	1	narrow 12.23in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8355-G2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8355-G2 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8355-G2-MX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8355-G2-MX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8375-E-G2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8375-E-G2 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8455-G2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8455-G2 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8455-G2-MX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8455-G2-MX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8475-G2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8475-G2 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8550-G2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8550-G2 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8570-G2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8570-G2 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8650-G2 Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+C8650-G2 Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000-series-secure-routers\Cisco 8000 Series Secure Routers.vssx
+CSF1210CE-TD-K9 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF1210CE-TD-K9 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF1210CP-TD-K9 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF1210CP-TD-K9 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF1220CX-TD-K9 Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF1220CX-TD-K9 Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF1230-TD-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF1230-TD-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF1240-TD-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF1240-TD-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF1250-TD-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF1250-TD-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-1200-series\Cisco Secure Firewall 1200 Series.vssx
+CSF220-TD-K9 Front	1	narrow 9.2in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-200-series\Cisco Secure Firewall 200 Series.vssx
+CSF220-TD-K9 Rear	1	narrow 9.2in	%USERPROFILE%\Documents\My Shapes\Cisco\cisco-secure-firewall-200-series\Cisco Secure Firewall 200 Series.vssx
+FPR3105-ASA-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3105-ASA-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3105-NGFW-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3105-NGFW-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3110-ASA-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3110-ASA-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3110-NGFW-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3110-NGFW-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3120-ASA-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3120-ASA-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3120-NGFW-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3120-NGFW-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3130-ASA-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3130-ASA-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3130-NGFW-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3130-NGFW-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3140-ASA-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3140-ASA-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3140-NGFW-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+FPR3140-NGFW-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-3100-series\Cisco Secure Firewall 3100 Series.vss
+CSF6160-A-TD-K9 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-6100-series\Cisco Secure Firewall 6100 Series.vssx
+CSF6160-A-TD-K9 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-6100-series\Cisco Secure Firewall 6100 Series.vssx
+CSF6170-A-TD-K9 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-6100-series\Cisco Secure Firewall 6100 Series.vssx
+CSF6170-A-TD-K9 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\secure-firewall-6100-series\Cisco Secure Firewall 6100 Series.vssx
+8101-32FH Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8101-32FH Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8111-32EH Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8111-32EH Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8201-24H8FH Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8201-24H8FH Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8202-32FH-M Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8202-32FH-M Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8212-48FH-M Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8212-48FH-M Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8608-SYS Bezel	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8608-SYS Front	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8608-SYS Rear	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8711-32FH-M Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8711-32FH-M Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8712-MOD-M Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8712-MOD-M Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8804 Chassis Rear	11	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8804 Chassis Rear With Blanks	11	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8804 Front Door	10	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8804-front	10	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8808 Chassis Rear	18	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8808 Chassis Rear With Blanks	18	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8808-front	16	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8812 Chassis Rear	23	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8812 Chassis Rear With Blanks	23	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8812-front	21	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8818 Chassis Rear	33	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8818 Chassis Rear With Blanks	33	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+8818-front	33	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco8000\Cisco8000-visio-stencils-03-09-2025.vssx
+NCS 2002 closed Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs2000\Optical Networking - NCS 2000.vss
+NCS 2002 open Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs2000\Optical Networking - NCS 2000.vss
+NCS 2006 closed Front	6	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs2000\Optical Networking - NCS 2000.vss
+NCS 2006 open Front	6	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs2000\Optical Networking - NCS 2000.vss
+NCS2015-SA-DC Front	14	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs2000\Optical Networking - NCS 2000.vss
+NCS2K-MF-6RU Front	6	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs2000\Optical Networking - NCS 2000.vss
+NCS2K-MF10-6RU Front	6	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs2000\Optical Networking - NCS 2000.vss
+NCS 4009 Front	15	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs_4000\Optical Networking - NCS 4000.vssx
+NCS 4009 Front closed	15	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs_4000\Optical Networking - NCS 4000.vssx
+NCS 4016-SA Front	23	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs_4000\Optical Networking - NCS 4000.vssx
+NCS 4016-SA Front closed	23	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs_4000\Optical Networking - NCS 4000.vssx
+NCS4KF-SA-DC Front	40	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical_networking_ncs_4000\Optical Networking - NCS 4000.vssx
+NCS 1002-K9 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS 1002-K9 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1001-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1004 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1004 Front empty	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1004 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1010-SYS (ILA) Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1010-SYS (OLT) Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1010-SYS Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1010-SYS with NCS1K-ILA-C= Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1010-SYS with NCS1K-ILA-R-C= Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1010-SYS with NCS1K-OLT-C= | NCS1010-DC-PSU= Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1010-SYS with NCS1K-OLT-R-C= Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS1K-BRK-SA= Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-1000\optical-networking--ncs-1000.vss
+NCS4201-SA Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+NCS4202-SA Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+NCS4206-SA Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+NCS4216-F2B-SA Front	14	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+NCS4216-SA Front	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+PANEL-48-1-AMP64 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+PANEL-48-1-AMP64 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+PANEL-48-1-DIN Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+PANEL-48-1-DIN Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+PANEL-48-1-RJ48 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+PANEL-48-1-RJ48 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+PANEL-48-3-DIN Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+PANEL-48-3-DIN Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+PANEL-48-3-HDBNC Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+PANEL-48-3-HDBNC Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\optical-networking-ncs-4200\optical-networking--ncs-4200.vss
+C8200-1N-4T Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-catalyst-8000\Routers - Catalyst 8000.vss
+C8200-1N-4T Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-catalyst-8000\Routers - Catalyst 8000.vss
+C8200-UCPE-1N8 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-catalyst-8000\Routers - Catalyst 8000.vss
+C8200-UCPE-1N8 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-catalyst-8000\Routers - Catalyst 8000.vss
+C8500-12X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-catalyst-8000\Routers - Catalyst 8000.vss
+C8500-12X Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-catalyst-8000\Routers - Catalyst 8000.vss
+C8500-12X4QC Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-catalyst-8000\Routers - Catalyst 8000.vss
+C8500-12X4QC Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-catalyst-8000\Routers - Catalyst 8000.vss
+C8500L-8S4X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-catalyst-8000\Routers - Catalyst 8000.vss
+C8500L-8S4X Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-catalyst-8000\Routers - Catalyst 8000.vss
+ASR-902 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+ASR-902 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+ASR-903 Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+ASR-903 Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+ASR-907 Front	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+ASR-907 Rear	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+PANEL-48-1-AMP64 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+PANEL-48-1-AMP64 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+PANEL-48-1-DIN Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+PANEL-48-1-DIN Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+PANEL-48-1-RJ48 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+PANEL-48-1-RJ48 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+PANEL-48-3-DIN Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+PANEL-48-3-DIN Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+PANEL-48-3-HDBNC Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+PANEL-48-3-HDBNC Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routeres-asr900\Routers - Cisco ASR 900.vss
+N540-12Z20G-SYS-A Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540-12Z20G-SYS-D Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540-24Q8L2DD-SYS Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540-24Q8L2DD-SYS Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540-24Z8Q2C Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540-24Z8Q2C Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540-28Z4C-SYS-A Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540-28Z4C-SYS–D Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540-FH-AGG-SYS Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540-FH-AGG-SYS Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540-FH-CSR-SYS Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540-FH-CSR-SYS Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540X-12Z16G-SYS-A Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540X-12Z16G-SYS-D Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540X-16Z4G8Q2C-A Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540X-16Z4G8Q2C–D Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540X-4Z14G2Q-A Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540X-4Z14G2Q-D Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540X-6Z18G-SYS-A Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540X-6Z18G-SYS-D Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540X-8Z16G-SYS-A Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N540X-8Z16G-SYS-D Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-cisco-ncs-540\Routers - Cisco NCS 540.vss
+N560-4 Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers--cisco-ncs-560\Routers - Cisco NCS 560.vss
+N560-4 Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers--cisco-ncs-560\Routers - Cisco NCS 560.vss
+IR1821-K9 Front	1	narrow 11.04in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ir-1800\Routers - IR 1800.vss
+IR1821-K9 Rear	1	narrow 11.04in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ir-1800\Routers - IR 1800.vss
+IR1831-K9 Front	1	narrow 11.04in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ir-1800\Routers - IR 1800.vss
+IR1831-K9 Rear	1	narrow 11.04in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ir-1800\Routers - IR 1800.vss
+IR1833-K9 Front	1	narrow 11.04in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ir-1800\Routers - IR 1800.vss
+IR1833-K9 Rear	1	narrow 11.04in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ir-1800\Routers - IR 1800.vss
+IR1835-K9 Front	1	narrow 11.04in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ir-1800\Routers - IR 1800.vss
+IR1835-K9 Rear	1	narrow 11.04in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ir-1800\Routers - IR 1800.vss
+C1111-8PLTEEA Front	5	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1111-8PLTEEA Rear	5	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1117-4P Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1117-4P Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1121X-8P Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1121X-8P Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1121X-8PLTEPW Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1121X-8PLTEPW Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1121X-8PLTEPWx Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1121X-8PLTEPWx Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1121X-8PLTEPx Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1121X-8PLTEPx Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1127X-8PLTEP Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1127X-8PLTEP Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1127X-8PLTEPx Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1127X-8PLTEPx Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1161-8PLTEP Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1161-8PLTEP Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1161X-8P Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1161X-8P Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1161X-8PLTEP Front	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+C1161X-8PLTEP Rear	1	narrow 10.8in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+Cisco ISR C1111-4P Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+Cisco ISR C1111-4P Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+Cisco ISR C1111-8P Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+Cisco ISR C1111-8P Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+ISR1100-4G Front	1	narrow 10.2in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+ISR1100-4G Rear	1	narrow 10.2in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+ISR1100-4GLTE Front	1	narrow 10.2in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+ISR1100-4GLTE Rear	1	narrow 10.2in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+ISR1100-6G Front	1	narrow 10.2in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+ISR1100-6G Rear	1	narrow 10.2in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-1100\Routers - ISR 1100.vss
+NC5-55A1-24H Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NC5-55A1-24H Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NC5-55A1-24Q6H-S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NC5-55A1-24Q6H-S Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NC5-55A1-36H-SE-S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NC5-55A1-36H-SE-S Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NC5-55A1-48Q6H Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NC5-55A1-48Q6H Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5501 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5501 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5501-SE Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5501-SE Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5502 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5502 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5502-SE Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5502-SE Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5504 Front	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5504 Rear	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5508 Front	13	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5508 Rear	13	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5516 Front	21	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-5516 Rear	21	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-55A1-36H-S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-55A1-36H-S Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-55A2-MOD-HD-S Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-55A2-MOD-HD-S Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-55A2-MOD-S Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-55A2-MOD-S Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57B1-5DSE-SYS Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57B1-5DSE-SYS Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57B1-6D24-SYS Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57B1-6D24-SYS Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57C1-48Q6D-S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57C1-48Q6D-S Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57C3-MOD-S Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57C3-MOD-S Front Empty	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57C3-MOD-S Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57C3-MOD-SE-S Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57C3-MOD-SE-S Front Empty	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57C3-MOD-SE-S Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57D2-18DD-S Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57D2-18DD-S Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57D2-18DD-SYS Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+NCS-57D2-18DD-SYS Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-ncs-5500\Routers - NCS 5500.vssx
+ISR 4221 Front	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4221 Rear	1	narrow 12.7in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4321 Front	1	narrow 14.55in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4321 Rear	1	narrow 14.55in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4331 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4331 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4351 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4351 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4431 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4431 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4451 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4451 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4461 Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+ISR 4461 Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\routers-isr-4000\routers_isr_4000.vss
+A9K-40GE-B Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+A9K-40GE-E Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+A9K-40GE-L Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+A9K-4T-B Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+A9K-4T-E Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+A9K-4T-L Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+A9K-8T_4-B Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+A9K-8T_4-E Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+A9K-8T_4-L Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+A9K-8T-B Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+A9K-8T-E Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+A9K-8T-L Front	1	narrow 14.75in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR 9001 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR 9001 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9001-S Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9006-AC Front	10	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9006-AC Rear	10	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9010-AC Front	21	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9010-AC Rear	21	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9901 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9901 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9902 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9902 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9903 Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9903 Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9904 AC Rear	6	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9904 Front	6	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9906 Front	14	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9906 Rear	14	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9910 Front	21	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9910 Rear	21	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9912-AC Front	30	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9912-AC Rear	30	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9922 Front	44	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+ASR-9922 Rear	44	19in	%USERPROFILE%\Documents\My Shapes\Cisco\Routers-Cisco_ASR_9000_11_15_13\Routers-Cisco ASR 9000.vss
+Firepower 1010 Front	1	narrow 7.85in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 1010 Rear	1	narrow 7.85in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 1120 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 1120 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 1140 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 1140 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 1150 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 1150 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 2110 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 2110 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 2120 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 2120 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 2130 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 2130 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 4100 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 4100 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 9300 Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+Firepower 9300 Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\Security - Cisco Firepower.vssx
+ASA 5505 Front	1	narrow 7.91in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5505 Rear	1	narrow 7.89in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5510 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5510 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5512-X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5512-X Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5515-X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5515-X Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5520 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5520 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5525-X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5525-X Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5540 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5540 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5545-X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5545-X Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5555-X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5555-X Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5580-40 Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5580-40 Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5585-X Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5585-X Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5585-X with SSP-10 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5585-X with SSP-20 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5585-X with SSP-40 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+ASA 5585-X with SSP-60 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\products_visio_icon0900aecd8050a7d7\Security-Cisco ASA 55xx.vssx
+Firepower 1010 Front	1	narrow 7.85in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 1010 Rear	1	narrow 7.85in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 1120 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 1120 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 1140 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 1140 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 1150 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 1150 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 2110 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 2110 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 2120 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 2120 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 2130 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 2130 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 4100 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 4100 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 9300 Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+Firepower 9300 Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-firepower\security-cisco-firepower.vss
+ESA-C195-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+ESA-C195-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+ESA-C395-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+ESA-C395-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+ESA-C695-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+ESA-C695-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+ESA-C695F-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+ESA-C695F-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+SMA-M195-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+SMA-M195-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+SMA-M395-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+SMA-M395-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+SMA-M695-K9 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+SMA-M695-K9 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+SMA-M695F-K9 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+SMA-M695F-K9 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+WSA-S195-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+WSA-S195-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+WSA-S395-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+WSA-S395-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+WSA-S695-K9 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+WSA-S695-K9 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+WSA-S695F-K9 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+WSA-S695F-K9 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\security-web-and-email\security-web-and-email.vss
+C1000-16P Front	1	narrow 10.56in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-1000\Switches - Catalyst 1000.vss
+C1000-16P Rear	1	narrow 10.56in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-1000\Switches - Catalyst 1000.vss
+C1000-24P Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-1000\Switches - Catalyst 1000.vss
+C1000-24P Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-1000\Switches - Catalyst 1000.vss
+C1000-48P Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-1000\Switches - Catalyst 1000.vss
+C1000-48P Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-1000\Switches - Catalyst 1000.vss
+C1000-8P Front	1	narrow 10.56in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-1000\Switches - Catalyst 1000.vss
+C1000-8P Rear	1	narrow 10.56in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-1000\Switches - Catalyst 1000.vss
+C9200-24P Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200-24T Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200-24x Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200-48P Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200-48T Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200-48x Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-12P-2X2G Front	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-12P-2X2G Rear	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-12P-2XGH Front	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-12P-2XGH Rear	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-12T-2X2G Front	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-12T-2X2G Rear	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-8P-2X2G Front	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-8P-2X2G Rear	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-8P-2XGH Front	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-8P-2XGH Rear	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-8UXG-2X Front	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-8UXG-2X Rear	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-8UXG-2XH Front	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200CX-8UXG-2XH Rear	1	narrow 10.6in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200L-24P-4G Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200L-24P-4X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200L-24T-4G Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200L-24T-4X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200L-48P-4G Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200L-48P-4X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200L-48T-4G Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9200L-48T-4X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-24P Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-24P Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-24S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-24S Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-24U Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-24U Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-48P Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-48P Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-48S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-48S Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-48U Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300-48U Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300L-24P-4G Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300L-24P-4X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300L-24T-4G Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300L-24T-4X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300L-48P-4G Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300L-48P-4X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300L-48T-4G Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300L-48T-4X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300L-xx Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300LM-24U-4Y Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300LM-24U-4Y Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300LM-48T-4Y Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300LM-48T-4Y Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300LM-48U-4Y Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300LM-48U-4Y Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300LM-48UX-4Y Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300LM-48UX-4Y Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300X-12Y Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300X-24HX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300X-24Y Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300X-48HX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300X-48HXN Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300X-48TX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9300X-xx Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-12Y Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-24HX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-24P Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-24S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-24T Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-24U Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-24Y Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48 HX/TX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48 HXG Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48/24 U/P/T/HX/HXN/HM Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48/24/12 S/Y Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48HM Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48HX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48HXG Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48HXN Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48P Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48T Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48TX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9350-48U Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9404R Front	6	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9404R Rear	6	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9407R Front	10	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9407R Rear	10	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9410R Front	13	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9410R Rear	13	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500-16X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500-16X Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500-24Y4C Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500-24Y4C Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500-32C Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500-32C Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500-32QC Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500-32QC Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500-48Y4C Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500-48Y4C Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500X-28C8D Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500X-28C8D Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500X-60L4D Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9500X-60L4D Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9550-24L4CD Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9550-24L4CD Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9550-32C Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9550-32C Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9550-48L4CD Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9550-48L4CD Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9550-64C-XL Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9550-64C-XL Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9550-96L4D Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9550-96L4D Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9606-FAN Front	1	narrow 10.32in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9606-FAN Rear	1	narrow 13.75in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9606R Front	8	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9606R Rear	8	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9610R Front	18	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+C9610R Rear	18	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches-catalyst-9000\switches-catalyst-9000\Switches - Catalyst 9000.vssx
+N9324C-SE1U Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9364E-SG2-Q Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-93108TC-EX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-93108TC-EX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-9316D-GX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-9316D-GX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-93600CD-GX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-93600CD-GX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C92160YC-X Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C92300YC Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C92304QC Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C92304QC Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C92348GC-FX3 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9236C Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9236C Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9272Q Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93108TC-FX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93108TC-FX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93120TX Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93120TX Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93128TX Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93128TX Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93180LC-EX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93180LC-EX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93180YC-EX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93180YC-EX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93180YC-FX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93180YC-FX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93216TC-FX2 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93216TC-FX2 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93240YC-FX2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93240YC-FX2 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9332C Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9332D-GX2B Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9332D-GX2B Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9332D-H2R Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9332PQ Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9332PQ Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93360YC-FX2 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93360YC-FX2 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9336C-FX2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9336PQ Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9336PQ Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C93400LD-H1 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9348GC-FX3 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9348GC-FX3PH Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9348GC-FXP Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9348GC-FXP Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9364C Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9364C Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9364C-GX Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9364C-GX Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9364C-H1 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9364D-GX2A Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9364D-GX2A Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9372PX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9372PX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9372TX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9372TX Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9396PX Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9396PX Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9396TX Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9396TX Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9504 Front	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9504 Rear	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9508 Front	13	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9508 Rear	13	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9516 Front	21	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9516 Rear	21	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9804 Front	10	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+N9K-C9808 Front	16	19in	%USERPROFILE%\Documents\My Shapes\Cisco\switches_cisco_nexus_9000\Switches - Cisco Nexus 9000.vssx
+6296UP Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+6296UP Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C220 M6 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C220 M6 HHHL Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C220 M6 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C220 M6 SAS/SATA Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C220 M7 Bezel	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C220 M7 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C225 M6 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C225 M6 HHHL Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C225 M6 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C225 M6 SAS/SATA Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C240 M6 LFF Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C240 M6 LFF Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C240 M6 NVMe (12) Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C240 M6 SAS/SATA (12) Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C240 M6 SAS/SATA (24) Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C240 M6 SFF Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C240 M6 SFF Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C240 M7 Bezel	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C240 M7 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C240 SD M5 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C240 SD M5 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C245 M6 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C245 M6 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C4200 Bezel	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C4200 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+C4200 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+Cisco UCS Fabric Interconnects 6652 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+Cisco UCS Fabric Interconnects 6652 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+Cisco UCS Fabric Interconnects 6664 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+Cisco UCS Fabric Interconnects 6664 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HX220c M5 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HX220c M5 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HX220C-BZL-M4 Bezel	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HX220C-BZL-M4 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HX240c M5 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HX240c M5 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HX240C-BZL-M4SX Bezel	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HX240C-BZL-M4SX Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HXAF220c M4 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HXAF220c M5 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HXAF220c M5 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HXAF220c-BZL- M4 Bezel	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HXAF240c M4 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HXAF240c M5 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HXAF240c M5 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HXAF240c-BZL-M4 Bezel	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HyperFlex Edge M4 Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HyperFlex Edge M4 Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HyperFlex Edge M5 Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+HyperFlex Edge M5 Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS 5108 Front	6	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS 5108 Rear	6	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS 6120XP Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS 6120XP Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS 6140XP Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS 6140XP Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS 6248 UP Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS 6248 UP Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS B230 M1/M2 Front	1	narrow 8.02in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS B440 M1/M2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C200 M1/M2 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C200 M1/M2 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C210 M1/M2 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C210 M1/M2 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C22 M3 (LFF) Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C22 M3 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C22 M3 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C220 M3 (LFF) Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C220 M3 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C220 M3 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C220 M7 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C225 M8 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C24 M3 (LFF) Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C24 M3 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C24 M3 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C240 M3 (LFF) Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C240 M3 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C240 M3 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C240 M7 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C245 M8 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C250 M1/M2 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C250 M1/M2 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C260 M2 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C260 M2 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C3124SA Bezel	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C3124SA Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C3124SA Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C3124SN Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C3124SN Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C3160 Bezel	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C3160 Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C3160 Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C420 M3 front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C420 M3 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C460 M1/M2 Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C460 M1/M2 Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C460 M4 Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C460 M4 Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C480 ML Bezel	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C480 ML Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C480 ML Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C710SR Bezel	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C710SR Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C710SR Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C845A M8 Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C845A M8 Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C880 M4 Front	10	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C885A M8 Front	8	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS C885A M8 Rear	8	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS M4308 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS M4308 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS X410c M7 Compute Node Front	2	narrow 11.38in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS XE9305 Front	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS XE9305 Rear	3	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS-FI-6332 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS-FI-6332 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS-FI-6332-16UP Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS-FI-6332-16UP Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS-FI-64108 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS-FI-64108 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS-FI-6454 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS-FI-6454 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS-FI-6664-U Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCS-FI-6664-U Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC C3260 Bezel	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC C3260 Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC C3260 Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC S3260 Bezel	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC S3260 Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC S3260 Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M4L Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M4L Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M4S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M4S Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M5 Bezel	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M5 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M5L Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M5SX Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M8E3S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M8E3S Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M8S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C220-M8S Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C225-M8N Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C225-M8N Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C225-M8S Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C225-M8S Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M4L Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M4L Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M4S Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M4S Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M4S2 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M4S2 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M4SX Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M4SX Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M5 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M5L Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M5S Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M5SX Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M8E3S Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M8E3S Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M8L Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M8L Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M8S Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C240-M8S Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C245-M8SX Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C245-M8SX Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C480-M5 Front	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSC-C480-M5 Rear	4	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSX-FI-6536 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+UCSX-FI-6536 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+X9508 Chassis Front	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+X9508 Chassis Rear	7	19in	%USERPROFILE%\Documents\My Shapes\Cisco\unified-computing-system-hyperflex-systems\unified-computing-system-ucs-servers.vssx
+5500 Series Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-AP1852I-K9 Front	5	narrow 8.3in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-AP1852I-K9 Rear	5	narrow 8.3in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-AP2802I-K9 Front	5	narrow 8.66in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-AP2802I-K9 Rear	5	narrow 8.66in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-AP3802I-K9 Front	5	narrow 8.66in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-AP3802I-K9 Rear	5	narrow 8.66in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-CAP3502-A-K9 Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-CAP3502-A-K9 Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-CAP3502E-A-K9 Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-CAP3502E-A-K9 Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-CT3504-K9 Front	1	narrow 9.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-CT3504-K9 Rear	1	narrow 9.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-CT5520-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-CT5520-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-CT8540-K9 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-CT8540-K9 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-MSE-3350-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-MSE-3355-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AIR-MSE-3355-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1040 Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1040 Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1130AG Front	4	narrow 7.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1130AG Rear	4	narrow 7.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1140 Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1140 Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1252 Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1252 Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1260 Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1260 Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1524 Front	6	narrow 12.49in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1532e Front	6	narrow 7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1532e Rear	6	narrow 7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1532i Front	5	narrow 7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1532i Rear	5	narrow 7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1552C Front	5	narrow 12.6in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1552C Rear	5	narrow 12.6in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1552CU Front	6	narrow 13in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1552E Front	11	narrow 12.11in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1552E Rear	11	narrow 12.6in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1552EU Front	6	narrow 13in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1552i Front	5	narrow 12.63in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1552i Rear	5	narrow 12.6in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1552S Front	17	narrow 12.14in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1552WU Front	6	narrow 13in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1600e Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1600e Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1600i Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 1600i Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 2600e Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 2600e Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 2600i Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 2600i Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 2700e Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 2700e Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 2700i Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 2700i Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 3600 Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 3600 Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 3700e Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 3700e Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 3700i Front	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 3700i Rear	5	narrow 8.7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 600OE Front	4	narrow 7.75in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 600OE Rear	4	narrow 7.75in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 700 Front	4	narrow 7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+AP 700 Rear	4	narrow 7in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9120AXE Front	5	narrow 8.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9120AXE Rear	5	narrow 8.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9120AXI Front	5	narrow 8.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9120AXI Rear	5	narrow 8.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9120AXP Front	5	narrow 8.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9120AXP Rear	5	narrow 8.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9800-40-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9800-40-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9800-80-K9 Front	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9800-80-K9 Rear	2	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9800-L-C-K9 Front	1	narrow 8.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9800-L-C-K9 Rear	1	narrow 8.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9800-L-F-K9 Front	1	narrow 8.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+C9800-L-F-K9 Rear	1	narrow 8.5in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 2100 Front	1	narrow 7.89in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 2100 Rear	1	narrow 7.89in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 2106 Front	1	narrow 7.89in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 2106 Rear	1	narrow 7.89in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 2500 Front	1	narrow 8in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 2500 Rear	1	narrow 8in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 5500 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 5500 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 5700 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 5700 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 8500 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Controller 8500 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Flex 7500 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+Flex 7500 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+PRIME-NCS-APL-K9 Front	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss
+PRIME-NCS-APL-K9 Rear	1	19in	%USERPROFILE%\Documents\My Shapes\Cisco\wireless\Wireless.vss

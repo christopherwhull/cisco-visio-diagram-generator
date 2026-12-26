@@ -10,6 +10,7 @@ A PowerShell script that generates multi-page Cisco network topology diagrams (`
 - **HA links** — `ha` link type (green dashed) for firewall/router failover pairs; its legend row appears only on pages that use it
 - **SD-WAN overlay** — `overlay` (IPsec tunnel) and `control` (DTLS/TLS) link types, underlay links coloured by TLOC transport, legend rows only for what the page uses
 - **HSRP / VRRP / GLBP pairs** — dashed ring and caption around each redundant gateway pair, role/priority in member labels, group numbers and names in the VLAN table
+- **Rack elevations** — `"type": "rack"` pages draw front/rear rack views with real Cisco faceplates, patch panels, PDUs and UPS blocks, U usage, and overlap/range warnings
 - **Structured VLAN & SSID tables** — defined as JSON arrays, rendered automatically
 - **PoE budget totals** — calculates and displays cumulative PoE watts as a line in each switch's name label
 - **Branch info box** — dynamic top-right panel rendered from JSON fields
@@ -178,6 +179,34 @@ its members with a caption ("HSRP groups 10, 20, 30 +4"), adds a role line to ea
 Optional: `label` (caption text), `captionPos` (`bottom`/`top`), `color`, `padding`, `fontSize`.
 Full field reference: [references/spec-schema.md](references/spec-schema.md).
 
+### Rack elevations (`"type": "rack"`)
+
+A rack page has `racks[]` instead of nodes and connectors. Each item sits on its lowest rack unit
+(`u`, U1 at the bottom) and is either a Cisco front-panel master or a generic block
+(`patch-panel`, `fiber-panel`, `cable-manager`, `blank`, `shelf`, `pdu`, `ups`, `generic`):
+
+```json
+{ "type": "rack",
+  "diagram": { "title": "MDF Racks", "pageName": "Racks Front", "pageWidthIn": 17, "pageHeightIn": 11 },
+  "racks": [ { "id": "a", "name": "MDF Rack A", "uHeight": 42, "items": [
+      { "u": 42, "type": "patch-panel", "text": "24-port Cat6", "label": "PP-A1" },
+      { "u": 40, "master": "C9300-48P Front", "label": "CORE-SW1", "detail": "C9300-48P  10.0.2.1" },
+      { "u": 1,  "ru": 2, "type": "ups", "text": "UPS 3 kVA" } ] } ] }
+```
+
+Faceplates come from Cisco's product stencils ([cisco.com Visio stencil listing](https://www.cisco.com/c/en/us/products/visio-stencil-listing.html));
+unzip each into its own folder under `%USERPROFILE%\Documents\My Shapes\Cisco\` and list the ones a
+spec uses in `stencils[]`. [`references/rack-masters.tsv`](references/rack-masters.tsv) lists 930
+front/rear panel masters with their RU, width and stencil path. `"face": "rear"` swaps each
+`… Front` master for its `… Rear` view (`masterRear` when the name differs), and
+`"racksFrom": "<pageName>"` reuses another page's racks for a rear page. 19-inch chassis fill the
+rack; narrower desktop chassis (ISR 4221/4321, ASA 5505) are drawn at true width, centred. Line cards and
+modules for chassis slots are not placed. Faceplates keep their own aspect ratio. F5 hardware
+(BIG-IP, i-Series, rSeries, VIPRION, VELOS) works too, from the F5 Hardware Stencils v2.2: see
+[`references/f5-rack-masters.tsv`](references/f5-rack-masters.tsv). Racks are scaled to fit the page
+between the title and the footer; the run warns about overlapping or out-of-range units, missing
+masters and masters drawn taller than their `ru`.
+
 ## Layout, Style & Show Overrides
 
 All box placements and styles have hardcoded defaults. Add any of these to `diagram` to override — omit any field to keep the default.
@@ -241,6 +270,8 @@ The included `samples/Company-Network-Branch-Offices.json` builds a 4-tab diagra
 
 `samples/SD-WAN-Overlay.json` builds one SDWAN-01 page: vManage / vBond / vSmart control plane, MPLS / Internet / LTE underlay coloured by TLOC, and three cEdges in a full mesh of IPsec overlay tunnels.
 
+`samples/Rack-Elevation.json` builds two rack pages: the front of three racks (MDF network, MDF servers, 24U IDF) with C9300, C9800-40, Secure Firewall 3110, C8300, Nexus 93180YC-FX, UCS C220/C240 and C9200 faceplates, then the rear view of the same racks.
+
 ## Stencils & shape names
 
 The script loads the built-in Cisco stencil (`CISCONETWORKSHAPES_M.VSSX`) automatically. Add extra stencil files via `spec.stencils[]` — any `.vssx` or `.vss` file Visio can open.
@@ -297,6 +328,8 @@ Master names are matched case-insensitively. The built-in stencil is searched fi
 
 - `references/spec-schema.md` — full JSON spec field reference
 - `references/master-index.json` — all 440 master names catalogued by stencil
+- `references/rack-masters.tsv` — 930 Cisco front/rear panel masters with RU, width and stencil path
+- `references/f5-rack-masters.tsv` — 24 F5 hardware masters with RU, rear-view support and stencil path
 - `references/stencil-map.md` — common master name quick-reference
 - `references/color-guide.md` — color conventions
 - `references/diagram-types.md` — layout patterns by diagram type
@@ -309,7 +342,7 @@ Tracked on [GitHub Issues](https://github.com/christopherwhull/cisco-visio-diagr
 |---|------|------|
 | [#1](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/1) | HSRP/VRRP annotations for redundant gateway pairs | enhancement — done |
 | [#2](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/2) | SD-WAN overlay diagram type | enhancement — done |
-| [#3](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/3) | Rack elevation diagram type | enhancement |
+| [#3](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/3) | Rack elevation diagram type | enhancement — done |
 | [#4](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/4) | Node notes / callout shapes | enhancement |
 | [#5](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/5) | Auto-layout Y position from tier | enhancement |
 | [#6](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/6) | Branch pages: access-port labels overlap endpoint icons | bug — fixed |

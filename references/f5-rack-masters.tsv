@@ -1,0 +1,28 @@
+# F5 hardware masters for rack pages, from F5_Hardware_Stencils_v2.2.vssx (WindJammer Consulting for F5, (c)2012; generated 2026-12-25). Add the Stencil path to spec.stencils[].
+# Use the Master name (the local name). The OldName column (the master's NameU) also works. Shapes keep their own aspect ratio; RU is the drawn height at 19 in.
+# Rear=yes: the shape has its own rear view, used automatically on face:rear pages. The stencil draws the r10000 as 1U (real unit is 2U): set "ru": 2.
+Master	OldName	RU	Rear	Stencil
+rSeries r5000	BIG-IP r5000	1	yes	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+rSeries r10000	BIG-IP r10000	1	yes	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+i2000 Series		1	yes	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+i4000 Series		1	yes	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+i5000 Series		1	yes	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+i7000 Series		1	yes	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+i10000 Series		1	yes	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+BIG-IP 1600		1	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+BIG-IP 2x00		1	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+BIG-IP 3600		1	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+BIG-IP 3900		1	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+BIG-IP 4x00	BIG-IP 4200	1	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+BIG-IP 5x00		1	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+EM 4000		1	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+BIG-IP 6900		2	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+BIG-IP 89x0		2	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+BIG-IP 7x00		2	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+BIG-IP 10x000		2	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+BIG-IP 110x0		3	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+VIPRION 2400		4	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+VIPRION 4400		7	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+VIPRION 4800		16	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+VELOS 4U	VELOCITY 4U	4	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
+VELOS 16U	CHIRON	16	no	%USERPROFILE%\Documents\My Shapes\F5\F5_Hardware_Stencils_v2.2\F5_Hardware_Stencils_v2.2.vssx
