@@ -128,6 +128,7 @@ explicitly ask for it.
 | `x`, `y` | Position in inches from top-left of page. Optional with `tier`: the node is placed in its tier's band |
 | `width`, `height` | Shape size in inches |
 | `tier` | Fallback rectangle color (see tiers below), and the band for a node without `y`: one band per tier used, top to bottom wan > dmz > core > distribution > access > datacenter > management (`diagram.tierOrder` overrides). See `samples/Tier-Auto-Layout.json` |
+| `notes` | Optional note in a callout box beside the node (string or array of lines), with a dashed leader. `notesSide` (below / above / left / right), `notesOffset`, `notesWidth`, `notesFontSize` |
 | `fontSize` | Label font size in pt (default 7) |
 | `poeW` | PoE watts drawn — summed and shown in the upstream switch's name label |
 | `labelSide` | `outer` (default — left or right of the icon, away from the page centre), `left`, `right`, `above`, `below`, or `inside` (white text centred on the shape; use `labelColor: black` on clouds) |

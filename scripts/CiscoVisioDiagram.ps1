@@ -1375,6 +1375,84 @@ try {
             }
         }
 
+        # Node notes: "notes" (string or array of lines) becomes a callout box with a dashed leader
+        # glued to the node. notesSide below (default) | above | left | right places it outside the
+        # icon and its label; notesOffset [dx, dy] nudges it; notesWidth (1.8 in), notesFontSize (6 pt).
+        $noteNodes = @($ps.nodes | Where-Object { $_.PSObject.Properties['notes'] -and $_.notes -and $shapeMap.ContainsKey($_.id) })
+        if ($noteNodes.Count -gt 0) {
+            $noteFont = $null
+            try { $noteFont = $doc.Fonts.Item('Consolas').ID } catch { Write-Warning "Font 'Consolas' not available - notes keep the default font" }
+            foreach ($n in $noteNodes) {
+                $text = if ($n.notes -is [array]) { (@($n.notes) | ForEach-Object { "$_" }) -join "`n" } else { "$($n.notes)" }
+                $nFs  = if ($n.PSObject.Properties['notesFontSize']) { [double]$n.notesFontSize } else { 6 }
+                $nW   = if ($n.PSObject.Properties['notesWidth'])    { [double]$n.notesWidth }    else { 1.8 }
+                $nH   = [math]::Round(($text -split "`n").Count * $nFs * 1.25 / 72 + 0.08, 3)
+                $side = if ($n.PSObject.Properties['notesSide']) { "$($n.notesSide)".ToLower() } else { 'below' }
+                $gap  = 0.2
+                $L = [double]::MaxValue; $R = [double]::MinValue; $B = [double]::MaxValue; $T = [double]::MinValue
+                $shps = @($shapeMap[$n.id])
+                try { $shps += $page.Shapes.ItemU("label_$($n.id -replace '-','_')") } catch {}
+                foreach ($s in $shps) {
+                    $px = $s.CellsU('PinX').Result('in'); $py = $s.CellsU('PinY').Result('in')
+                    $hw = $s.CellsU('Width').Result('in') / 2; $hh = $s.CellsU('Height').Result('in') / 2
+                    $L = [math]::Min($L, $px - $hw); $R = [math]::Max($R, $px + $hw)
+                    $B = [math]::Min($B, $py - $hh); $T = [math]::Max($T, $py + $hh)
+                }
+                $ncx = ($L + $R) / 2
+                switch ($side) {
+                    'above' { $nL = $ncx - $nW / 2; $nT = $T + $gap + $nH }
+                    'left'  { $nL = $L - $gap - $nW; $nT = $T }
+                    'right' { $nL = $R + $gap; $nT = $T }
+                    default { $nL = $ncx - $nW / 2; $nT = $B - $gap }
+                }
+                if ($n.PSObject.Properties['notesOffset'] -and @($n.notesOffset).Count -eq 2) {
+                    $nL += [double]$n.notesOffset[0]; $nT -= [double]$n.notesOffset[1]   # dy is downward, like y
+                }
+                if ($nL -lt 0 -or $nL + $nW -gt $pgW -or $nT - $nH -lt 0 -or $nT -gt $pgH) {
+                    Write-Warning "  [$pgName] notes for '$($n.id)' run off the page - set notesSide or notesOffset"
+                }
+                $sid = $n.id -replace '-','_'
+                $box = $page.DrawRectangle($nL, $nT, ($nL + $nW), ($nT - $nH))
+                $box.Name = "note_$sid"
+                $box.Text = $text
+                $box.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr '#FFF9DB'))"
+                $box.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr '#BF9000'))"
+                $box.CellsU('LineWeight').FormulaU     = '0.5 pt'
+                $box.CellsU('Char.Size').FormulaU      = "$nFs pt"
+                $box.CellsU('Para.HorzAlign').FormulaU = '0'
+                $box.CellsU('VerticalAlign').FormulaU  = '1'
+                $box.CellsU('LeftMargin').FormulaU     = '3 pt'
+                $box.CellsU('RightMargin').FormulaU    = '3 pt'
+                $box.CellsU('TopMargin').FormulaU      = '2 pt'
+                $box.CellsU('BottomMargin').FormulaU   = '2 pt'
+                $box.CellsU('ObjType').FormulaU        = '4'
+                if ($null -ne $noteFont) { $box.CellsU('Char.Font').FormulaU = "$noteFont" }
+
+                $lead = $page.Drop($connectorTool, 0, 0)
+                $lead.Name = "note_${sid}_leader"
+                # Box end by formula: Visio won't glue to an ObjType 4 shape, and the formula still follows the box
+                $lead.CellsU('BeginX').FormulaU = "$($box.Name)!PinX"
+                $lead.CellsU('BeginY').FormulaU = "$($box.Name)!PinY"
+                $lead.CellsU('EndX').GlueTo($shapeMap[$n.id].CellsU('PinX'))
+                $lead.CellsU('EndY').GlueTo($shapeMap[$n.id].CellsU('PinY'))
+                $lead.CellsU('ShapeRouteStyle').FormulaU = '2'
+                $lead.CellsU('LineColor').FormulaU       = "THEMEGUARD($(To-VisBgr '#BF9000'))"
+                $lead.CellsU('LineWeight').FormulaU      = '0.5 pt'
+                $lead.CellsU('LinePattern').FormulaU     = '2'
+                $lead.SendToBack()
+
+                $nd = $shapeMap[$n.id]; $nv = """$(($text -replace "`n", ' | ') -replace '"',"'")"""
+                try {
+                    $nd.AddNamedRow(243, 'Notes', 0) 2>$null | Out-Null
+                    $nd.CellsU('Prop.Notes').FormulaU = $nv
+                    $nd.CellsU('Prop.Notes.Label').FormulaU = '"Notes"'
+                } catch [System.Runtime.InteropServices.COMException] {
+                    try { $nd.CellsU('Prop.Notes').FormulaU = $nv } catch {}
+                } catch {}
+                Write-Host "    Note: $($n.id) ($side)"
+            }
+        }
+
         # Render textBoxes from spec
         if ($ps.PSObject.Properties['textBoxes']) {
             Write-Host "  [$pgName] Rendering $($ps.textBoxes.Count) text boxes..."

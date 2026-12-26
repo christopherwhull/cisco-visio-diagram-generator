@@ -93,6 +93,11 @@ Override any auto-placed box. All measurements in inches. Omit any field to use 
 | `width` | Yes | Shape width in inches. Typical Cisco icon: `1.0` |
 | `height` | Yes | Shape height in inches. Typical Cisco icon: `0.75` |
 | `tier` | No | Zone: sets the rectangle fallback fill color, and the band a node without `y` is placed in. Values: `wan`, `dmz`, `core`, `distribution`, `access`, `datacenter`, `management` (other values work for layout and fall back to the default fill) |
+| `notes` | No | Note shown in a callout box beside the node: a string, or an array of lines (config snippets, reminders). Drawn in Consolas on a light-yellow box with a dashed leader to the node, and stored in the node's `Notes` shape data |
+| `notesSide` | No | Where the note goes, outside the icon and its label: `below` (default), `above`, `left`, `right` |
+| `notesOffset` | No | `[dx, dy]` inches to nudge the note (dy is downward, like `y`) |
+| `notesWidth` | No | Note box width in inches (default `1.8`); the height fits the lines |
+| `notesFontSize` | No | Note font size in points (default `6`) |
 
 \* A node needs `x` (or `row`, or `tier`) and `y` (or `tier`).
 

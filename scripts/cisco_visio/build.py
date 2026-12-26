@@ -9,6 +9,7 @@ from .pages import (PageContext, setup_page, add_title_box, add_text_boxes, add_
                     add_footer, final_z_order)
 from .connectors import draw_connectors
 from .legend import add_legend
+from .notes import add_node_notes
 from .nodes import place_nodes, add_poe_budgets, add_fhrp_rings
 from .rack_csv import import_all
 from .racks import add_rack_page, page_racks
@@ -82,6 +83,7 @@ def main(argv=None):
             draw_connectors(page, ctx, session.app, shape_map)
             add_poe_budgets(page, ctx, shape_map)
             add_fhrp_rings(page, ctx, shape_map)
+            add_node_notes(page, ctx, session.app, shape_map)
 
             add_text_boxes(page, ctx, doc)
             add_info_box(page, ctx, spec.site)
