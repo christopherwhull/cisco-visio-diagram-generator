@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Generates a Cisco network diagram (.vsdx) using Visio COM automation and Cisco stencils.
@@ -1766,8 +1766,8 @@ try {
                     }
                 }
             }
-            # Keep table boxes and tier bands at the back after grouping
-            foreach ($gn in @('group_Tables', 'group_Zones')) {
+            # Keep rack frames behind equipment, and table boxes / tier bands at the back after grouping
+            foreach ($gn in @('group_Racks', 'group_Tables', 'group_Zones')) {
                 try { $page.Shapes.ItemU($gn).SendToBack() } catch {}
             }
         } finally {

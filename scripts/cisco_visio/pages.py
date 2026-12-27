@@ -296,8 +296,8 @@ def group_by_class(page, app):
                 print(f"  [{page.Name}] Grouped {len(ids)} {cls} shape(s)")
             except Exception as exc:
                 print(f"WARNING: [{page.Name}] Could not group {cls}: {exc}")
-        # Table boxes and tier bands stay at the back after grouping
-        for gn in ("group_Tables", "group_Zones"):
+        # Keep rack frames behind equipment, and table boxes / tier bands at the back after grouping
+        for gn in ("group_Racks", "group_Tables", "group_Zones"):
             try:
                 page.Shapes.ItemU(gn).SendToBack()
             except Exception:
