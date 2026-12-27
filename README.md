@@ -1,6 +1,6 @@
 # Cisco Visio Diagram Generator
 
-A PowerShell script that generates multi-page Cisco network topology diagrams (`.vsdx`) from a structured JSON specification, using Visio COM automation and official Cisco stencils.
+A PowerShell script (with a feature-matched Python `pywin32` port) that generates multi-page Cisco and F5 network topology and rack-elevation diagrams (`.vsdx`) from a structured JSON specification, using native Visio COM automation and official vendor stencils.
 
 ## Features
 
@@ -10,11 +10,13 @@ A PowerShell script that generates multi-page Cisco network topology diagrams (`
 - **HA links** — `ha` link type (green dashed) for firewall/router failover pairs; its legend row appears only on pages that use it
 - **SD-WAN overlay** — `overlay` (IPsec tunnel) and `control` (DTLS/TLS) link types, underlay links coloured by TLOC transport, legend rows only for what the page uses
 - **HSRP / VRRP / GLBP pairs** — dashed ring and caption around each redundant gateway pair, role/priority in member labels, group numbers and names in the VLAN table
-- **Rack elevations** — `"type": "rack"` pages draw front/rear rack views with real Cisco faceplates, patch panels, PDUs and UPS blocks, U usage, and overlap/range warnings
+- **Rack elevations (Cisco & F5)** — `"type": "rack"` pages draw front/rear rack views with real Cisco & F5 faceplates, CSV asset import into Visio Shape Data, patch panels, PDUs and UPS blocks, U usage, and overlap/range warnings
+- **Tier-based auto-layout** — omit `x`/`y` on nodes with a `tier` to place and space devices automatically across horizontal tier bands
+- **Node notes / callouts** — attach config snippets or reminders (`notes`) as Consolas callout boxes with dashed leaders and Shape Data
 - **Structured VLAN & SSID tables** — defined as JSON arrays, rendered automatically
 - **PoE budget totals** — calculates and displays cumulative PoE watts as a line in each switch's name label
 - **Branch info box** — dynamic top-right panel rendered from JSON fields
-- **Document footer** — file path, creation date, script run time, project metadata
+- **Document footer** — file path (maskable via `-PublicPaths`), creation date, script run time, project metadata
 - **Connection legend** — colored line swatches matching actual connector styles; custom entries supported
 - **Fully JSON-driven layout** — every auto-placed element (title, info box, legend, footer) has pixel-exact overrides with hardcoded defaults
 - **Style overrides** — colors and font sizes per element via `diagram.style`
@@ -58,13 +60,15 @@ Test-Path "$env:USERPROFILE\Documents\My Shapes\Cisco\CISCONETWORKSHAPES_M.VSSX"
 ```
 cisco-visio-diagram-generator\
 ├── scripts\
-│   └── CiscoVisioDiagram.ps1   ← generator script
-├── samples\
-│   └── Company-Network-Branch-Offices.json  ← sample spec
-└── output\                          ← writable folder for .vsdx and .png output
+│   ├── CiscoVisioDiagram.ps1       ← default PowerShell generator
+│   ├── cisco_visio\                ← Python (pywin32) port
+│   └── compare_vsdx.py             ← PowerShell ↔ Python parity checker
+├── references\                     ← schema, color guide, stencil & rack master indexes
+├── samples\                        ← sample topology, SD-WAN, rack, and auto-layout specs
+└── docs\                           ← GitHub Pages site, preview PNGs, and demo videos
 ```
 
-The `output\` folder must exist before running. It can be anywhere — the path is passed on the command line.
+Missing output directories for `-OutputPath` / `--output` are created automatically. *(Legacy pre-COM prototype scripts `build_branch_diagram.py`, `build_diagram.py`, and `circle_test.py` in `scripts\` are deprecated.)*
 
 ## Usage
 
@@ -78,10 +82,12 @@ The output filename is auto-timestamped. If the spec has a `site.name`, that bec
 
 **Python port (cv-12).** `scripts/cisco_visio/` is a Python version driving the same Visio COM
 API through pywin32 (`pip install pywin32`). It covers every page type: topology pages (nodes,
-connectors, PoE, FHRP rings, legend), rack pages (Cisco and F5 masters, rear views, shape data) and
-rack CSV import, and matches the PowerShell output on all five samples. Run it from `scripts\`:
+connectors, PoE, FHRP rings, tier auto-layout, node notes, legend), rack pages (Cisco and F5 masters,
+rear views, shape data) and rack CSV import, and matches the PowerShell output across all six verified
+samples (`Company-Network-Branch-Offices`, `SD-WAN-Overlay`, `branch-office-spec`, `Rack-Elevation`,
+`Rack-From-CSV`, and `Tier-Auto-Layout`). Run it from `scripts\`:
 `python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.vsdx --public-paths`.
-`scripts/compare_vsdx.py ref.vsdx cand.vsdx` checks the two versions shape by shape (geometry, style, text and shape data).
+`scripts/compare_vsdx.py ref.vsdx cand.vsdx` checks the two versions shape by shape (geometry, style, text, alt text, and shape data).
 
 Building images to publish? Add `-PublicPaths`: the footer's Path line then shows
 `C:\Users\johnsmith\...` instead of your real profile folder (`-PublicUser <name>` changes the name).
@@ -129,7 +135,8 @@ explicitly ask for it.
 | `width`, `height` | Shape size in inches |
 | `tier` | Fallback rectangle color (see tiers below), and the band for a node without `y`: one band per tier used, top to bottom wan > dmz > core > distribution > access > datacenter > management (`diagram.tierOrder` overrides). See `samples/Tier-Auto-Layout.json` |
 | `notes` | Optional note in a callout box beside the node (string or array of lines), with a dashed leader. `notesSide` (below / above / left / right), `notesOffset`, `notesWidth`, `notesFontSize` |
-| `fontSize` | Label font size in pt (default 7) |
+| `data` | *(PowerShell)* Arbitrary key/value object written as Visio Shape Data rows on the node (e.g. `Room`, `Rack`, `Asset Tag`, `Serial Number`) |
+| `fontSize` | Label font size in pt (default `9`) |
 | `poeW` | PoE watts drawn — summed and shown in the upstream switch's name label |
 | `labelSide` | `outer` (default — left or right of the icon, away from the page centre), `left`, `right`, `above`, `below`, or `inside` (white text centred on the shape; use `labelColor: black` on clouds) |
 | `labelInside` | Legacy — `true` equals `"labelSide": "inside"` |
@@ -279,22 +286,22 @@ All box placements and styles have hardcoded defaults. Add any of these to `diag
 ]
 ```
 
-## Sample
+## Samples
 
-The included `samples/Company-Network-Branch-Offices.json` builds a 4-tab diagram:
+The included `samples/Company-Network-Branch-Offices.json` defines a 4-tab diagram (`AUS-01`, `DAL-01`, and `HOU-01` keep `skip: true` in the repo sample; build from a temp copy with `skip: false` to render all 4 tabs):
 
 | Tab | Description |
 |-----|-------------|
 | AUS-01 | Austin branch — dual WAN HA (ISR4331 pair), SDN-FW, C9300, access switch, WLC, 3 APs |
 | DAL-01 | Dallas branch — single WAN, same downstream topology |
 | HOU-01 | Houston branch — single WAN, same downstream topology |
-| ACCESS-01 | Campus access layer — Tabloid 17×11", dual internet → ASA HA firewall pair → dual router → dual distro → 10 access switches → 30 APs (3 per switch), PoE totals, port labels on every link |
+| ACCESS-01 | Campus access layer — Tabloid 17×11", dual internet → ASA HA firewall pair → dual router → HSRP distro pair → 2 access switches → 4 APs (2 per switch), PoE totals, port labels on every link |
 
-`samples/SD-WAN-Overlay.json` builds one SDWAN-01 page: vManage / vBond / vSmart control plane, MPLS / Internet / LTE underlay coloured by TLOC, and three cEdges in a full mesh of IPsec overlay tunnels.
-
-`samples/Rack-Elevation.json` builds two rack pages: the front of four racks (MDF network, MDF servers, MDF load balancers, 24U IDF) with C9300, C9800-40, Secure Firewall 3110, C8300, Nexus 93180YC-FX, UCS C220/C240, C9200 and F5 BIG-IP r5000 / i5000 faceplates, then the rear view of the same racks. The F5 rack needs the F5 Hardware Stencils v2.2 (`My Shapes\F5\`, not from cisco.com); without it the script warns and draws placeholders. Its front page also reads `samples/Rack-Elevation-Assets.csv` (invented asset data) into each device's shape data.
-
-`samples/Rack-From-CSV.json` builds a 24U IDF rack entirely from `samples/Rack-From-CSV.csv`: placement, models and asset fields.
+- `samples/SD-WAN-Overlay.json` — one `SDWAN-01` page: vManage / vBond / vSmart control plane, MPLS / Internet / LTE underlay coloured by TLOC, and three cEdges in a full mesh of IPsec overlay tunnels.
+- `samples/Rack-Elevation.json` — two rack pages: the front of four racks (MDF network, MDF servers, MDF load balancers, 24U IDF) with C9300, C9800-40, Secure Firewall 3110, C8300, Nexus 93180YC-FX, UCS C220/C240, C9200 and F5 BIG-IP r5000 / i5000 faceplates, then the rear view of the same racks. The F5 rack needs the F5 Hardware Stencils v2.2 (`My Shapes\F5\`, not from cisco.com); without it the script warns and draws placeholders. Its front page also reads `samples/Rack-Elevation-Assets.csv` (invented asset data) into each device's shape data.
+- `samples/Rack-From-CSV.json` — builds a 24U IDF rack entirely from `samples/Rack-From-CSV.csv`: placement, models and asset fields.
+- `samples/Tier-Auto-Layout.json` — demonstrates coordinate-free tier-band auto-layout (`wan` → `dmz` → `core` → `distribution` → `access`) plus node `notes` callout boxes.
+- `samples/Campus-Network-Sample.json` — 3-ISP campus topology demonstrating custom per-node `data` Shape Data fields and monospace site/location tables.
 
 ## Stencils & shape names
 
@@ -366,11 +373,14 @@ Tracked on [GitHub Issues](https://github.com/christopherwhull/cisco-visio-diagr
 |---|------|------|
 | [#1](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/1) | HSRP/VRRP annotations for redundant gateway pairs | enhancement — done |
 | [#2](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/2) | SD-WAN overlay diagram type | enhancement — done |
-| [#3](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/3) | Rack elevation diagram type | enhancement — done |
-| [#4](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/4) | Node notes / callout shapes | enhancement |
-| [#5](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/5) | Auto-layout Y position from tier | enhancement |
+| [#3](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/3) | Rack elevation diagram type (Cisco + F5 + CSV import) | enhancement — done |
+| [#4](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/4) | Node notes / callout shapes | enhancement — done |
+| [#5](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/5) | Auto-layout Y position from tier | enhancement — done |
 | [#6](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/6) | Branch pages: access-port labels overlap endpoint icons | bug — fixed |
+| [#7](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/7) | Python (`pywin32`) port with full sample parity | enhancement — done |
 
-## Claude Code Skill
+Planned / under evaluation: line cards in rack chassis slots, post-render bounding-box defect validation, opt-in `-Strict` missing-master mode, and SVG/PDF export.
 
-This repo includes a `SKILL.md` for use as a [Claude Code](https://claude.ai/code) skill. When installed, Claude can generate or update Cisco network diagrams directly from a conversation.
+## AI Agent Skill (Claude Code & Antigravity)
+
+This repo includes a `SKILL.md` usable as a [Claude Code](https://claude.ai/code) skill or discovered by Google Antigravity via `.agents/skills.json`, letting AI coding agents generate or update Cisco network diagrams directly from a conversation.

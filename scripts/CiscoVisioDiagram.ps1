@@ -1118,15 +1118,21 @@ try {
                 'Width'     = "$($node.width) in"
                 'Height'    = "$($node.height) in"
             }
+            # Optional per-node "data" object: any field name/value becomes shape data (e.g. Room, Floor, Rack, U Position)
+            if ($node.PSObject.Properties['data']) {
+                foreach ($dp in $node.data.PSObject.Properties) { $nodeMeta[$dp.Name] = "$($dp.Value)" }
+            }
             foreach ($kv in $nodeMeta.GetEnumerator()) {
                 if ($kv.Value -ne '') {
+                    # Visio Prop row names cannot contain spaces: the row name drops them, the Label keeps the field name
+                    $pn = $kv.Key -replace ' ', ''
                     try {
-                        $shape.AddNamedRow(243, $kv.Key, 0) 2>$null | Out-Null
-                        $shape.CellsU("Prop.$($kv.Key)").FormulaU       = """$($kv.Value -replace '"',"'")"""
-                        $shape.CellsU("Prop.$($kv.Key).Label").FormulaU = """$($kv.Key)"""
+                        $shape.AddNamedRow(243, $pn, 0) 2>$null | Out-Null
+                        $shape.CellsU("Prop.$pn").FormulaU       = """$($kv.Value -replace '"',"'")"""
+                        $shape.CellsU("Prop.$pn.Label").FormulaU = """$($kv.Key)"""
                     } catch [System.Runtime.InteropServices.COMException] {
                         # Row may already exist — try updating in place
-                        try { $shape.CellsU("Prop.$($kv.Key)").FormulaU = """$($kv.Value -replace '"',"'")""" } catch {}
+                        try { $shape.CellsU("Prop.$pn").FormulaU = """$($kv.Value -replace '"',"'")""" } catch {}
                     } catch {}
                 }
             }
@@ -1726,6 +1732,48 @@ try {
         foreach ($n in $tableBoxes) { $page.Shapes.ItemU($n).SendToBack() }
         foreach ($n in $tierBands)  { $page.Shapes.ItemU($n).SendToBack() }
 
+        # Group non-connector shapes by class: each class (zones, tables, devices, labels, ...) becomes one
+        # group, so a bordered box and the text inside it move together. Connectors stay ungrouped so
+        # they keep their glue and routing. Zones are grouped first so their names are not caught by the
+        # Tables pattern. Alerts are suppressed while grouping so Visio cannot stop the build on a dialog.
+        Set-VisioAppProp $visio 'AlertResponse' 2
+        try {
+            foreach ($cg in @(
+                @{ Name = 'Zones';   Pattern = '^textbox_tier_' },
+                @{ Name = 'Tables';  Pattern = '^(textbox_|branch_info$)' },
+                # Devices are NOT grouped: device labels are positioned from their device's page
+                # coordinates, and grouping a device moves its label to the group origin.
+                @{ Name = 'Notes';   Pattern = '^note_' },
+                @{ Name = 'FHRP';    Pattern = '^fhrp_' },
+                @{ Name = 'Racks';   Pattern = '^rack_' },
+                @{ Name = 'Legend';  Pattern = '^legend_' },
+                @{ Name = 'Footer';  Pattern = '^footer_' }
+            )) {
+                $ids = @()
+                foreach ($sh in @($page.Shapes)) { if ($sh.Name -match $cg.Pattern) { $ids += $sh.ID } }
+                if ($ids.Count -ge 2) {
+                    try {
+                        # Group() lives on the window selection, not on the Shapes.Range result
+                        $win = $visio.ActiveWindow
+                        $win.DeselectAll()
+                        foreach ($id in $ids) { [void]$win.Select($page.Shapes.ItemFromID($id), 2) }
+                        $grp = $win.Selection.Group()
+                        $win.DeselectAll()
+                        $grp.Name = "group_$($cg.Name)"
+                        Write-Host "  [$pgName] Grouped $($ids.Count) $($cg.Name) shape(s)"
+                    } catch {
+                        Write-Warning "  [$pgName] Could not group $($cg.Name): $($_.Exception.Message)"
+                    }
+                }
+            }
+            # Keep table boxes and tier bands at the back after grouping
+            foreach ($gn in @('group_Tables', 'group_Zones')) {
+                try { $page.Shapes.ItemU($gn).SendToBack() } catch {}
+            }
+        } finally {
+            Set-VisioAppProp $visio 'AlertResponse' 0
+        }
+
         # Export PNG for every page — first page uses PreviewPath, others get -PageName suffix
         $pagePng = if (-not $previewExported) {
             $PreviewPath
@@ -1752,7 +1800,16 @@ try {
     # Verify first page node count
     $verDoc   = $visioDocs.Open($OutputPath)
     $verPage  = $verDoc.Pages.Item(1)
-    $placed   = @($verPage.Shapes | Where-Object { $_.Name -match '^node_' }).Count
+    # Count recursively: shapes may sit inside the class groups (group_Devices etc.)
+    function Count-ShapesDeep($shapes, [string]$pattern) {
+        $n = 0
+        foreach ($sh in @($shapes)) {
+            if ($sh.Name -match $pattern) { $n++ }
+            if ($sh.Shapes.Count -gt 0) { $n += (Count-ShapesDeep $sh.Shapes $pattern) }
+        }
+        return $n
+    }
+    $placed   = Count-ShapesDeep $verPage.Shapes '^node_'
     $expected = if ($firstPageSpec) { $firstPageSpec.nodes.Count } else { 0 }
     if ($placed -lt $expected) {
         Write-Warning "Verification: expected $expected nodes on page 1, found $placed"
@@ -1761,7 +1818,7 @@ try {
     }
     if ($rackItemsPlaced -gt 0) {
         $rackFound = 0
-        foreach ($vp in $verDoc.Pages) { $rackFound += @($vp.Shapes | Where-Object { $_.Name -match '^rackitem_' }).Count }
+        foreach ($vp in $verDoc.Pages) { $rackFound += (Count-ShapesDeep $vp.Shapes '^rackitem_') }
         if ($rackFound -lt $rackItemsPlaced) {
             Write-Warning "Verification: placed $rackItemsPlaced rack items, found $rackFound after reopening"
         } else {

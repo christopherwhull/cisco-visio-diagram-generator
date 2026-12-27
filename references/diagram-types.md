@@ -1,86 +1,78 @@
 # Diagram Type Layouts and Conventions
 
-## Network Topology (L2/L3)
+Layout patterns aligned with `scripts/CiscoVisioDiagram.ps1` and `scripts/cisco_visio/`.
 
-**Page**: Letter landscape (11" × 8.5")
+## Network Topology (L2/L3 & Campus)
+
+**Page**: Tabloid landscape (`17" x 11"`, `paperKind: 5`) for campus/large sites, or `9" x 6.5"` for compact branch tabs.
 
 **Layout pattern** (top to bottom):
 ```
-[ WAN / Internet cloud ]
-        |
-[ Edge routers / ASA / FTD ]
-        |
-[ Core switches (9500/Nexus) ]
-      /   \
-[ Dist ]  [ Dist ]
-  / \       / \
-[Acc] [Acc] [Acc] [Acc]
+[ WAN / Internet clouds ]       (labelSide: "inside", labelColor: "black", fromSide: "middle")
+           |
+[ Edge routers / ASA HA ]       (ha link type between failover pairs)
+           |
+[ Core / Distro switches ]      (fhrp[] ring for HSRP/VRRP/GLBP pairs)
+       /       \
+[ Access switches ]             (PoE totals auto-appended from downstream poeW)
+   /    \     /    \
+[ APs / Workstations / Phones ] (labelSide: "below" on bottom row)
 ```
 
 **Conventions**:
-- One row per tier, evenly spaced
-- Label every link: near-end interface, far-end interface, IP subnet
-- Show VLANs on trunk links as `Trunk: VL10,20,30`
-- Show routing protocol on L3 links: `OSPF Area 0` or `BGP AS 65001`
-- Group devices in a zone by drawing a light-fill rounded rectangle behind them
-- Include a legend box (bottom right): link colors, shape key
+- Use manual `x`/`y` coordinates or omit `x`/`y` with `tier` for automatic tier-band layout (`samples/Tier-Auto-Layout.json`).
+- Use `aPort`/`zPort` and `aIp`/`zIp` on connectors; `routed` and `wan` links combine `Interface IP(CIDR)` on one line per end.
+- Use `labelPos: 0.33` / `0.67` on crossing link pairs and `labelStack: true` on short horizontal links.
+- Draw tier background zones using `textBoxes[]` with `id` starting with `tier-` (sent behind all shapes during z-order).
+- Generate VLAN/SSID tables automatically with `vlans[]`, `ssids[]`, and a text box using `"generateFrom": "vlans-ssids"`.
 
-## Data Center / Rack Diagram
+## Rack Elevation (`"type": "rack"`)
 
-**Page**: A3 portrait (11.69" × 16.54") or Letter portrait per rack
+**Page**: Tabloid landscape (`17" x 11"`) with multiple racks standing side by side on a common floor line (auto-scaled to fit height and width). Sample: `samples/Rack-Elevation.json`.
 
-**Layout pattern**:
-- One column per rack, left to right
-- U positions top-down (1U at top = top of rack)
-- Include: patch panels, PDUs, blank panels (gray fills)
-- Label each device: hostname, model, U position range
-
-**Rack order (typical)**:
+**Layout pattern** (EIA-310 standard — **U1 at the bottom**, U42/U24 at the top):
 ```
-1U  - Patch panel
-2U  - Top-of-rack switch (Nexus/Cat 9300)
-4U  - Servers / UCS blades
+U42 - Patch panels / Fiber panels
+U40 - Core / Access switches (real Cisco faceplates)
+U36 - Firewalls / Routers / WLC / F5 BIG-IP
 ...
-42U - PDU / UPS
+U1  - UPS / bottom PDU
 ```
 
 **Conventions**:
-- Color-code by function: network = blue, compute = green, storage = orange
-- Draw cable paths as curved connectors between racks
-- Note power draw (W) in device label if known
+- Specify `"u"` as the **lowest** rack unit occupied (`u: 1, ru: 2` occupies U1–U2).
+- Use real front/rear product faceplates from `references/rack-masters.tsv` (Cisco) and `references/f5-rack-masters.tsv` (F5), adding required stencil paths to `stencils[]`.
+- Keep native aspect ratio on all faceplates; set `"ru"` explicitly for masters with tall antennas (e.g. `C8300-1N1S-6G Front`) or F5 `r10000` (`"ru": 2`).
+- Reuse front racks on a rear page via `"face": "rear"` and `"racksFrom": "<frontPageName>"`.
+- Use `"racksCsv"` to place devices or enrich Visio Shape Data (asset tags, serial numbers, install/decom dates).
 
-## WAN / SD-WAN
+## WAN / SD-WAN Overlay
 
-**Page**: Letter landscape
+**Page**: Tabloid landscape (`17" x 11"`). Sample: `samples/SD-WAN-Overlay.json`.
 
-**Layout pattern**:
+**Layout pattern** (3 horizontal bands):
 ```
-[ Site A ]              [ Site B ]
-  router  ---MPLS---   router
-    |          |           |
-    +--Internet+--Zscaler--+
+[ vManage ]       [ vBond (offset Y) ]       [ vSmart ]    (control plane: dotted gray)
+         \                 |                 /
+  [ MPLS Cloud ]   [ Biz-Internet ]   [ LTE Cloud ]        (underlay: TLOC-colored wan links)
+         /                 |                 \
+  [ cEdge-HQ ] ==== [ cEdge-Branch1 ] ==== [ cEdge-Branch2 ] (overlay: dashed teal IPsec)
 ```
 
 **Conventions**:
-- Use MPLS Cloud shape for MPLS core
-- Use Internet/Cloud shape for internet paths
-- Label circuits: carrier, circuit ID, bandwidth (e.g., `AT&T MPLS — 100Mbps`)
-- Show primary path solid, backup path dashed
-- Include QoS policy notes on WAN links if relevant
-- For SD-WAN (Silver Peak): show hub and spoke with orchestrator
+- Use `linkType: "control"` (DTLS/TLS) to controllers, `linkType: "wan"` + `tloc` for color-coded underlays, and `linkType: "overlay"` for edge-to-edge IPsec tunnels.
+- Set `bandwidth` on every data circuit and overlay tunnel, and `diagonal: true` so crossing links stay distinct.
+- Set `diagram.legendUsedOnly: true` so the legend displays only the transports and link types used on the page.
+- Offset `vBond` vertically so the `vManage`–`vSmart` control line does not pass through it.
 
 ## Wireless
 
-**Page**: Letter landscape or matching floor plan scale
+**Page**: Branch (`9" x 6.5"`) or Tabloid landscape (`17" x 11"`).
 
 **Layout pattern**:
-- If floor plan available: overlay APs on floor plan image
-- If no floor plan: logical diagram showing WLC → AP groups → APs
+- Logical hierarchy: `Core/Distro` -> `WLAN controller` (Catalyst 9800 HA pair using `ha` link) + `Access PoE switches` -> `AccessPoint` nodes (`poeW` set on each AP so upstream switches display cumulative PoE watts).
 
 **Conventions**:
-- Group APs by AP group / RF profile
-- Show WLC with redundancy pair (primary + secondary 9800)
-- Label each AP: AP name, channel, model
-- For anchor/foreign: show tunnel with dashed line between WLCs
-- Show SSID-to-VLAN mappings in a table on the diagram
-- Include HA/SSO relationship between WLC pair
+- Put AP labels `labelSide: "below"` on the bottom row.
+- Include `ssids[]` + `vlans[]` with `"generateFrom": "vlans-ssids"` to render the SSID-to-VLAN table automatically.
+- Use `linkType: "wireless"` (teal) for CAPWAP / wireless links.

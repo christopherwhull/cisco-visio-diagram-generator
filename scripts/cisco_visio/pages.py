@@ -256,3 +256,51 @@ def final_z_order(page):
         page.Shapes.ItemU(n).SendToBack()
     for n in tiers:
         page.Shapes.ItemU(n).SendToBack()
+
+
+# Non-connector classes that become one group each, in the same order as the PowerShell script.
+# Devices stay ungrouped: device labels are placed from the device's page coordinates, and Visio
+# moves a label to the group origin when its device is grouped.
+GROUP_CLASSES = [
+    ("Zones",   r"^textbox_tier_"),
+    ("Tables",  r"^(textbox_|branch_info$)"),
+    ("Notes",   r"^note_"),
+    ("FHRP",    r"^fhrp_"),
+    ("Racks",   r"^rack_"),
+    ("Legend",  r"^legend_"),
+    ("Footer",  r"^footer_"),
+]
+
+
+def group_by_class(page, app):
+    """Group non-connector shapes by class so each class moves as one object.
+
+    Connectors stay ungrouped so their glue and routing survive. Alerts are suppressed while
+    grouping so a Visio dialog cannot stop the build. Each group that fails is skipped with a warning.
+    """
+    app.AlertResponse = 2
+    try:
+        for cls, pattern in GROUP_CLASSES:
+            ids = [page.Shapes.Item(i).ID for i in range(1, page.Shapes.Count + 1)
+                   if re.search(pattern, page.Shapes.Item(i).Name)]
+            if len(ids) < 2:
+                continue
+            try:
+                win = app.ActiveWindow
+                win.DeselectAll()
+                for sid in ids:
+                    win.Select(page.Shapes.ItemFromID(sid), 2)  # visSelect = add
+                grp = win.Selection.Group()
+                win.DeselectAll()
+                grp.Name = f"group_{cls}"
+                print(f"  [{page.Name}] Grouped {len(ids)} {cls} shape(s)")
+            except Exception as exc:
+                print(f"WARNING: [{page.Name}] Could not group {cls}: {exc}")
+        # Table boxes and tier bands stay at the back after grouping
+        for gn in ("group_Tables", "group_Zones"):
+            try:
+                page.Shapes.ItemU(gn).SendToBack()
+            except Exception:
+                pass
+    finally:
+        app.AlertResponse = 0

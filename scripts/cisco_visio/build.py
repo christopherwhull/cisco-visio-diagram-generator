@@ -6,7 +6,7 @@ from datetime import datetime
 
 from . import __version__
 from .pages import (PageContext, setup_page, add_title_box, add_text_boxes, add_info_box,
-                    add_footer, final_z_order)
+                    add_footer, final_z_order, group_by_class)
 from .connectors import draw_connectors
 from .legend import add_legend
 from .notes import add_node_notes
@@ -91,6 +91,7 @@ def main(argv=None):
                        args.public_user if args.public_paths else None)
             add_legend(page, ctx)
             final_z_order(page)
+            group_by_class(page, session.app)
 
             png = out_png if not preview_done else page_png_path(out_png, ctx.name)
             print(f"Exporting preview: {png}")
@@ -123,7 +124,8 @@ def verify(session, path, first_spec, rack_items=0):
     d = session.docs.Open(path)
     try:
         pg = d.Pages.Item(1)
-        placed = sum(1 for i in range(1, pg.Shapes.Count + 1) if pg.Shapes.Item(i).Name.startswith("node_"))
+        # Count recursively: devices sit inside class groups once grouping is on
+        placed = sum(1 for s in _shapes(pg) if s.Name.startswith("node_"))
         expected = len(first_spec.get("nodes") or []) if first_spec else 0
         if placed < expected:
             print(f"WARNING: Verification: expected {expected} nodes on page 1, found {placed}")
@@ -142,4 +144,13 @@ def verify(session, path, first_spec, rack_items=0):
 
 
 def _shapes(page):
-    return [page.Shapes.Item(i) for i in range(1, page.Shapes.Count + 1)]
+    """Every shape on the page, including shapes nested inside groups."""
+    return list(_walk(page.Shapes))
+
+
+def _walk(shapes):
+    for i in range(1, shapes.Count + 1):
+        s = shapes.Item(i)
+        yield s
+        if s.Shapes.Count > 0:
+            yield from _walk(s.Shapes)

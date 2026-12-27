@@ -28,14 +28,16 @@ def set_shape_data(shape, fields):
     for key, val in fields.items():
         if val == "":
             continue
+        # Visio Prop row names cannot contain spaces: the row name drops them, the Label keeps the field name
+        pn = str(key).replace(" ", "")
         formula = '"' + str(val).replace('"', "'") + '"'
         try:
-            shape.AddNamedRow(VIS_SECTION_PROP, key, 0)
-            shape.CellsU(f"Prop.{key}").FormulaU = formula
-            shape.CellsU(f"Prop.{key}.Label").FormulaU = f'"{key}"'
+            shape.AddNamedRow(VIS_SECTION_PROP, pn, 0)
+            shape.CellsU(f"Prop.{pn}").FormulaU = formula
+            shape.CellsU(f"Prop.{pn}.Label").FormulaU = f'"{key}"'
         except Exception:  # noqa: BLE001 - row may already exist
             try:
-                shape.CellsU(f"Prop.{key}").FormulaU = formula
+                shape.CellsU(f"Prop.{pn}").FormulaU = formula
             except Exception:  # noqa: BLE001
                 pass
 
@@ -215,6 +217,9 @@ def place_nodes(page, ctx, session):
             "Width": f"{ps_str(nw)} in",
             "Height": f"{ps_str(nh)} in",
         })
+        # Optional per-node "data" object: any field name/value becomes shape data (Room, Rack, U Position, ...)
+        extra = get(node, "data") or {}
+        set_shape_data(shape, {str(k): ps_str(v) for k, v in extra.items()})
 
         alt = [f"Hostname: {hostname}"]
         if ip:

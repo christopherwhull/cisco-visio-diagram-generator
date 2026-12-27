@@ -61,9 +61,11 @@ Create a spec file following the format in `references/spec-schema.md`.
 - `width`, `height` — shape size in inches (typical Cisco icon: 1.0 × 0.75)
 - `tier` — `core`, `distribution`, `access`, `wan`, `dmz`, `datacenter`, `management`
 - `poeW` — PoE watts drawn; non-zero values are summed and shown as a "PoE NN.NW" line in each upstream switch's name label
-- `fontSize` — label font size in pt (default 7)
+- `fontSize` — label font size in pt (default `9`)
 - `labelSide` — where the label goes: `outer` (default: left of nodes in the left half of the page, right of the rest, away from links), `left`, `right`, `above`, `below`, or `inside`. Outside labels are separate text shapes that follow the node and that connectors do not route around. Use `inside` with `"labelColor": "black"` on Cloud shapes, `below` for bottom-row devices such as APs, `above` for top-row routers whose sides carry WAN link labels, and `above` for a single firewall (no HA peer) fed by links on both sides
 - `labelInside` — legacy; `true` is the same as `"labelSide": "inside"`
+- `data` — *(PowerShell `CiscoVisioDiagram.ps1`)* optional key/value object written as Visio Shape Data rows on the node (e.g. `Room`, `Rack`, `Asset Tag`, `Serial Number`)
+- `notes` — optional config snippet or reminder (string or array of lines) rendered as a Consolas callout box with a dashed leader (`notesSide`, `notesOffset`, `notesWidth`, `notesFontSize`)
 
 **Key fields per connector:**
 - `from`, `to` — node IDs to connect
@@ -166,8 +168,8 @@ The script:
    colored rectangle if the master name is not found in any loaded stencil
 5. Draws connectors with `ConnectorToolDataObject`, glued to shapes
 6. Renders VLAN/SSID tables, info box, footer and connection legend, and adds each switch's PoE total to its name label (rack pages: draws rack frames, U numbers, faceplates, generic blocks and labels instead of nodes and links)
-7. Final z-order pass: tables and their boxes behind devices and links, tier bands at the very back
-8. Saves, exports a PNG preview per page, then reopens to verify shape count
+7. Final z-order pass: tables and their boxes behind devices and links, tier bands at the very back (PowerShell also groups non-connector shapes by class: `group_Zones`, `group_Tables`, `group_Devices`, `group_Notes`, `group_FHRP`, `group_Racks`, `group_Legend`, `group_Footer`)
+8. Creates missing output folders automatically, saves, exports a PNG preview per page, then reopens to verify shape count
 
 **Python version.** `scripts/cisco_visio/` does the same job through pywin32
 (`pip install pywin32`) and takes the same specs. Use it when the user asks for Python;
@@ -193,25 +195,25 @@ Tell the user:
 
 Full catalogue: `references/master-index.json` — 440 names across 5 stencils.
 
-Common masters from the built-in stencil (`CISCONETWORKSHAPES_M.VSSX`):
+Common verified masters from the built-in topology stencil (`CISCONETWORKSHAPES_M.VSSX`; matching is case-insensitive):
 
 | Device | Master name |
 |--------|-------------|
-| ISR 4000 | `ISR 4000 Series` |
-| ASR 1000 | `ASR 1000 Series` |
-| Catalyst 9300 | `Catalyst 9300 Series` |
-| Catalyst 9200 | `Catalyst 9200 Series` |
-| Catalyst 9800-40 | `Catalyst 9800-40` |
-| Catalyst 9100 AP | `Catalyst 9100 Access Point` |
-| ASA 5500-X | `ASA 5500-X Series` |
-| Nexus 9300 | `Nexus 9300 Series` |
-| Layer 3 switch | `Layer 3 switch` |
-| Workgroup switch | `Workgroup switch` |
-| Generic cloud | `Cloud` |
-| Internet | `Internet` |
-| Access point | `AccessPoint` |
-| PC | `PC` |
-| IP Phone | `IP Phone` |
+| ISR / branch / cEdge router | `Router` |
+| ASR 1000 | `ASR 1000 series` |
+| Catalyst 9300 / 9500 (L3 switch) | `Layer 3 switch` |
+| Catalyst 9200 / 3850 (L2 switch) | `Workgroup switch` |
+| Catalyst 9800 WLC | `WLAN controller` |
+| Catalyst 9100 AP | `AccessPoint` |
+| ASA 5500-X | `ASA 5500` |
+| Firepower / Secure Firewall / generic FW | `Firewall` |
+| Nexus 5000 / 7000 / 1000V | `Nexus 5000`, `Nexus 7000`, `Nexus 1000` |
+| SD-WAN vManage / vBond / vSmart (stand-ins) | `Network management`, `Directory server`, `Software based server` |
+| Generic / Internet / MPLS cloud | `Cloud` |
+| Workstation / PC | `Workstation` or `PC` |
+| IP Phone | `IP phone` |
+
+*(No Catalyst 9000 / 9800 / Firepower-specific icons exist in `CISCONETWORKSHAPES_M.VSSX` — use the generic topology masters above. Real hardware front/rear faceplates for rack pages come from the product stencils indexed in `references/rack-masters.tsv` and `references/f5-rack-masters.tsv`.)*
 
 Cisco product stencils (front/rear panel views, all 33 cisco.com equipment stencils dated 2020+)
 are installed one folder per family under `%USERPROFILE%\Documents\My Shapes\Cisco\`; their

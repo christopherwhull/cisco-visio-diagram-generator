@@ -124,7 +124,7 @@
 
 <div class="hero">
   <h1>Generate Cisco <span>Visio Diagrams</span><br>from JSON</h1>
-  <p>A PowerShell script that builds professional multi-page network topology diagrams using Visio COM automation and official Cisco stencils — driven entirely by a structured JSON spec.</p>
+  <p>PowerShell and Python (<code>pywin32</code>) generators that build professional multi-page Cisco &amp; F5 network topologies and rack elevations using native Visio COM automation — driven entirely by a structured JSON spec.</p>
   <div class="hero-btns">
     <a class="btn btn-primary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator">View on GitHub</a>
     <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/raw/main/samples/Company-Network-Branch-Offices.json">Download Sample JSON</a>
@@ -230,8 +230,18 @@ function showTab(id, btn) {
     </div>
     <div class="feat new">
       <div class="icon">&#128451;</div>
-      <h3>Rack elevations</h3>
-      <p>A page with <code>"type": "rack"</code> draws front or rear rack views with the real Cisco faceplates from the cisco.com product stencils. Place each item by its lowest <code>u</code>; patch panels, fiber panels, cable managers, PDUs and UPSs are labelled blocks. The run warns about overlapping or out-of-range units and missing masters, and every rack gets a U used / free line.</p>
+      <h3>Rack elevations &amp; CSV import</h3>
+      <p>A page with <code>"type": "rack"</code> draws front or rear rack views with real Cisco and F5 faceplates (native aspect ratio kept). Place items by lowest <code>u</code> or import directly from <code>racksCsv</code> into Visio Shape Data, with overlap/range warnings and U used/free totals.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#128208;</div>
+      <h3>Tier-based auto-layout</h3>
+      <p>Give nodes a <code>tier</code> and omit <code>x</code>/<code>y</code> to arrange devices automatically into horizontal tier bands (<code>wan</code> &rarr; <code>dmz</code> &rarr; <code>core</code> &rarr; <code>distribution</code> &rarr; <code>access</code>), evenly spaced across the page.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#128221;</div>
+      <h3>Node notes &amp; callouts</h3>
+      <p>Add <code>notes</code> (string or array) to any node to draw a Consolas callout box with a dashed leader outside the icon and label, plus a matching <code>Notes</code> Shape Data row.</p>
     </div>
     <div class="feat new">
       <div class="icon">&#9729;</div>
@@ -240,8 +250,8 @@ function showTab(id, btn) {
     </div>
     <div class="feat">
       <div class="icon">&#127775;</div>
-      <h3>Claude Code skill</h3>
-      <p>Includes a <code>SKILL.md</code> so Claude can generate or update diagrams conversationally — just describe the change.</p>
+      <h3>AI Agent skill</h3>
+      <p>Includes a <code>SKILL.md</code> usable with Claude Code and Antigravity so AI coding agents can generate or update diagrams conversationally.</p>
     </div>
   </div>
 </section>
@@ -278,11 +288,12 @@ function showTab(id, btn) {
   <h3>Directory layout</h3>
   <pre><code>cisco-visio-diagram-generator\
 ├── scripts\
-│   └── CiscoVisioDiagram.ps1       &lt;-- generator script
-├── samples\
-│   └── Company-Network-Branch-Offices.json  &lt;-- sample spec
-└── output\                               &lt;-- writable folder for .vsdx and .png output</code></pre>
-  <p>The <code>output\</code> folder must exist before running. It can be anywhere — the path is passed as the <code>-OutputPath</code> argument.</p>
+│   ├── CiscoVisioDiagram.ps1       &lt;-- default PowerShell generator
+│   ├── cisco_visio\                &lt;-- Python (pywin32) port
+│   └── compare_vsdx.py             &lt;-- PowerShell &harr; Python parity checker
+├── references\                     &lt;-- spec schema, color guide, master indexes
+└── samples\                        &lt;-- branch, campus, SD-WAN, rack &amp; auto-layout specs</code></pre>
+  <p>Missing output folders for <code>-OutputPath</code> / <code>--output</code> are created automatically.</p>
 
   <h3>Quick install check</h3>
   <pre><code># PowerShell version (must be 5.1+)
@@ -310,7 +321,7 @@ cd cisco-visio-diagram-generator</code></pre>
       <pre><code>.\scripts\CiscoVisioDiagram.ps1 `
     -SpecPath  "samples\Company-Network-Branch-Offices.json" `
     -OutputPath "output\diagram.vsdx"</code></pre>
-      Visio opens (or attaches to a running instance), builds every page, exports a PNG preview per tab, and saves the timestamped <code>.vsdx</code>.
+      Visio opens (or attaches to a running instance), builds every page, exports a PNG preview per tab, and saves the timestamped <code>.vsdx</code>. Add <code>-PublicPaths</code> when generating images to publish (masks the footer path to <code>C:\Users\johnsmith\...</code>). Keep <code>-KillExistingVisio</code> opt-in only &mdash; it force-closes open Visio sessions and clears recovery files.
     </li>
     <li>
       <strong>Edit the JSON spec</strong>
@@ -321,7 +332,7 @@ cd cisco-visio-diagram-generator</code></pre>
 
 <section id="python">
   <h2>Python version</h2>
-  <p><code>scripts/cisco_visio/</code> is a Python port of the generator. It drives the same Visio COM API through pywin32, reads the same JSON specs, and draws the same diagrams: topology pages (nodes, connectors, PoE, HSRP/VRRP rings, legend), rack pages (Cisco and F5 masters, rear views, shape data) and rack CSV import.</p>
+  <p><code>scripts/cisco_visio/</code> is a Python port of the generator. It drives the same Visio COM API through pywin32, reads the same JSON specs, and draws the same diagrams: topology pages (nodes, connectors, PoE, HSRP/VRRP rings, tier auto-layout, node notes, legend), rack pages (Cisco and F5 masters, rear views, shape data) and rack CSV import.</p>
   <h3>Install and run</h3>
   <pre><code>pip install pywin32
 cd scripts
@@ -330,7 +341,7 @@ python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.v
   <h3>Checked against the PowerShell output</h3>
   <p><code>scripts/compare_vsdx.py</code> opens two <code>.vsdx</code> files and compares every shape by name: position, size, style cells, text, shape data and alt text. It prints <code>PARITY OK</code> or lists each difference.</p>
   <pre><code>python scripts\compare_vsdx.py powershell.vsdx python.vsdx</code></pre>
-  <p id="python-parity">All five samples match the PowerShell output shape for shape: Company-Network-Branch-Offices, SD-WAN-Overlay, branch-office-spec, Rack-Elevation (with its asset CSV) and Rack-From-CSV.</p>
+  <p id="python-parity">All six verified samples match the PowerShell output shape for shape: <code>Company-Network-Branch-Offices</code>, <code>SD-WAN-Overlay</code>, <code>branch-office-spec</code>, <code>Rack-Elevation</code> (with its asset CSV), <code>Rack-From-CSV</code>, and <code>Tier-Auto-Layout</code>.</p>
 </section>
 
 <section id="schema">
@@ -368,6 +379,7 @@ python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.v
     <tr><td><code>width</code> / <code>height</code></td><td>number</td><td>Shape size in inches (typical icon: 1.0 &times; 0.75)</td></tr>
     <tr><td><code>tier</code></td><td>string</td><td>Zone: <code>wan</code> · <code>dmz</code> · <code>core</code> · <code>distribution</code> · <code>access</code> · <code>datacenter</code> · <code>management</code>. Sets the fallback rectangle tint and, for a node without <code>y</code>, its band. Bands run top to bottom in that order (override with <code>diagram.tierOrder</code>) between <code>diagram.contentStartY</code> (0.8 in) and <code>contentEndY</code> (just above the footer). See <code>samples/Tier-Auto-Layout.json</code></td></tr>
     <tr><td><code>notes</code></td><td>string / array</td><td>Note in a light-yellow callout box beside the node, for config snippets or reminders, joined to it by a dashed leader and stored in the node's <code>Notes</code> shape data. Place it with <code>notesSide</code> (<code>below</code> · <code>above</code> · <code>left</code> · <code>right</code>) and <code>notesOffset</code> <code>[dx, dy]</code>; size with <code>notesWidth</code> (1.8 in) and <code>notesFontSize</code> (6 pt)</td></tr>
+    <tr><td><code>data</code></td><td>object</td><td><em>(PowerShell)</em> Arbitrary key/value map written as Visio Shape Data rows on the node (e.g. <code>Room</code>, <code>Rack</code>, <code>Asset Tag</code>, <code>Serial Number</code>)</td></tr>
     <tr><td><code>fontSize</code></td><td>number</td><td>Label font size in pt (default <strong>9</strong>)</td></tr>
     <tr><td><code>labelColor</code></td><td>string</td><td>Label text color — hex <code>#RRGGBB</code> or <code>black</code> / <code>auto</code>. Default: black, or <code>#FFFFFF</code> (white) for <code>inside</code> labels</td></tr>
     <tr><td><code>poeW</code></td><td>number</td><td>PoE draw in watts. Non-zero value appended to label; summed into the upstream switch's name label</td></tr>
@@ -384,8 +396,13 @@ python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.v
     <tr><td><code>aPort</code> / <code>zPort</code></td><td>Interface name on the A (from) and Z (to) end</td></tr>
     <tr><td><code>aIp</code> / <code>zIp</code></td><td>IP address or mode string (<code>Trunk</code>, <code>VLAN 10</code>) for each end</td></tr>
     <tr><td><code>aGw</code> / <code>zGw</code></td><td>Gateway IP for routed links</td></tr>
+    <tr><td><code>label</code></td><td>Freeform connector text when <code>aPort</code>/<code>zPort</code>/<code>aIp</code>/<code>zIp</code> are not used</td></tr>
+    <tr><td><code>bandwidth</code></td><td>Circuit or tunnel speed (e.g. <code>"500 Mbps"</code>) &mdash; drawn between A and Z labels and stored as <code>Bandwidth</code> Shape Data</td></tr>
+    <tr><td><code>tloc</code></td><td>SD-WAN underlay transport color (<code>mpls</code>, <code>biz-internet</code>, <code>public-internet</code>, <code>lte</code>, <code>metro-ethernet</code>, <code>private1</code>, <code>private2</code>, <code>gold</code>, <code>silver</code>) &mdash; overrides line color and adds a legend row</td></tr>
+    <tr><td><code>color</code></td><td>Hex <code>#RRGGBB</code> line color override (wins over <code>linkType</code> and <code>tloc</code>)</td></tr>
     <tr><td><code>diagonal</code></td><td><code>true</code> — straight diagonal line instead of right-angle routing</td></tr>
     <tr><td><code>labelStack</code></td><td><code>true</code> — stack A over Z on a horizontal link when the gap is short</td></tr>
+    <tr><td><code>labelPos</code></td><td><code>0</code>&ndash;<code>1</code> fraction along the connector (left-to-right); use e.g. <code>0.33</code> / <code>0.67</code> on crossing pairs to avoid label collisions</td></tr>
     <tr><td><code>fromSide</code></td><td><code>"left"</code> or <code>"right"</code> — offset A-end attachment point for trunk separation; <code>"center"</code> — bottom-centre; <code>"middle"</code> — shape centre (use on clouds)</td></tr>
   </table>
 
@@ -403,6 +420,34 @@ python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.v
   "generateFrom": "vlans-ssids"
 }</code></pre>
   <p>When <code>generateFrom</code> is <code>"vlans-ssids"</code>, the content is built from the page's <code>vlans</code> and <code>ssids</code> arrays automatically.</p>
+
+  <h3>HSRP / VRRP / GLBP pair (<code>fhrp[]</code>)</h3>
+  <pre><code>"fhrp": [{
+  "protocol": "HSRP",
+  "members": [
+    { "node": "dist1", "role": "active",  "priority": 110 },
+    { "node": "dist2", "role": "standby", "priority": 100 }
+  ],
+  "groups": [
+    { "id": 10, "vlan": 10, "name": "USERS-GW", "vip": "10.10.10.1" }
+  ]
+}]</code></pre>
+
+  <h3>Rack elevation page (<code>"type": "rack"</code>) &amp; CSV import</h3>
+  <pre><code>{
+  "type": "rack",
+  "diagram": { "title": "MDF Racks", "pageName": "Racks Front", "pageWidthIn": 17, "pageHeightIn": 11 },
+  "racksCsv": "Rack-Elevation-Assets.csv",
+  "racks": [{
+    "id": "a", "name": "MDF Rack A", "uHeight": 42,
+    "items": [
+      { "u": 42, "type": "patch-panel", "text": "24-port Cat6", "label": "PP-A1" },
+      { "u": 40, "master": "C9300-48P Front", "label": "CORE-SW1", "detail": "C9300-48P  10.0.2.1" },
+      { "u": 1,  "ru": 2, "type": "ups", "text": "UPS 3 kVA" }
+    ]
+  }]
+}</code></pre>
+  <p>Reuse the same racks for a rear view with <code>"face": "rear"</code> and <code>"racksFrom": "Racks Front"</code>. Full rack, F5, and CSV field reference: <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/references/spec-schema.md" target="_blank" rel="noopener"><code>references/spec-schema.md</code></a>.</p>
 </section>
 
 <section id="layout">
@@ -538,7 +583,7 @@ python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.v
 
 <section>
   <h2>Roadmap &amp; known issues</h2>
-  <p>Planned features and open bugs are tracked on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a>: node callouts, tier-based auto-layout, line cards in rack chassis slots.</p>
+  <p>Issues #1&ndash;#7 (HSRP/VRRP, SD-WAN overlay, rack elevations + F5/CSV, node notes, tier auto-layout, branch label fixes, and the Python port) are shipped. Open ideas tracked on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a> include line cards in rack chassis slots, post-render bounding-box defect validation, an opt-in <code>-Strict</code> missing-master mode, and SVG/PDF export.</p>
 </section>
 
 <footer>
