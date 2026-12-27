@@ -128,6 +128,7 @@
   <div class="hero-btns">
     <a class="btn btn-primary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator">View on GitHub</a>
     <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/raw/main/samples/Company-Network-Branch-Offices.json">Download Topology Sample</a>
+    <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/raw/main/samples/Enterprise-12-Sites.json">Download 12-Site Sample</a>
     <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/raw/main/samples/Rack-Elevation.json">Download Rack Sample</a>
   </div>
 </div>
@@ -139,6 +140,8 @@
     <button class="tab-btn" onclick="showTab('hou',this)">HOU-01 &mdash; Houston</button>
     <!-- TODO: add a preview for samples/Campus-Network-Sample.json (4 routers, 3 core, 6 distribution, 9 access, 15 AP) -->
     <button class="tab-btn" onclick="showTab('campus',this)">ACCESS-01 &mdash; Campus</button>
+    <button class="tab-btn" onclick="showTab('ent-campus',this)">ENT-12 &mdash; Campus (3 ISP)</button>
+    <button class="tab-btn" onclick="showTab('ent-branch',this)">ENT-12 &mdash; Branch (2 ISP)</button>
     <button class="tab-btn" onclick="showTab('sdwan',this)">SDWAN-01 &mdash; SD-WAN overlay</button>
     <button class="tab-btn" onclick="showTab('rack-front',this)">RACKS &mdash; Elevation (Front)</button>
     <button class="tab-btn" onclick="showTab('rack-rear',this)">RACKS &mdash; Elevation (Rear)</button>
@@ -160,6 +163,14 @@
   <div id="tab-campus" class="tab-panel">
     <img src="preview-campus.png" alt="Campus Access Layer Topology">
     <div class="preview-caption">Campus Access Layer &mdash; ACCESS-01 &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; Dual Internet &rarr; ASA HA Firewall Pair &rarr; Dual Router &rarr; HSRP Distro Pair &rarr; 2 Access Switches &rarr; 4 APs &nbsp;|&nbsp; Port labels on every link &nbsp;|&nbsp; PoE totals per switch &nbsp;|&nbsp; HSRP groups in the VLAN table</div>
+  </div>
+  <div id="tab-ent-campus" class="tab-panel">
+    <img src="preview-enterprise-campus.png" alt="Enterprise 12-Site Workbook — Campus Site Topology (3 ISP, 4 Core, 4 Distro, 10 Access)">
+    <div class="preview-caption">Enterprise 12-Site Workbook &mdash; <code>CAMPUS-01</code> (1 of 2 Campus tabs) &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; 3 ISPs &rarr; 4 Routers &rarr; 4 Cores &rarr; 4 Distro &rarr; 10 Access Switches (no APs) &nbsp;|&nbsp; Built in ~0.5s with COM-less <code>cisco_visio.build_ooxml</code> &nbsp;|&nbsp; Sample: <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/samples/Enterprise-12-Sites.json" target="_blank" rel="noopener"><code>samples/Enterprise-12-Sites.json</code></a></div>
+  </div>
+  <div id="tab-ent-branch" class="tab-panel">
+    <img src="preview-enterprise-branch.png" alt="Enterprise 12-Site Workbook — Branch Site Topology (2 ISP, 2 Router, 2 Core, 2 Distro, 4 Access, 10 WAPs)">
+    <div class="preview-caption">Enterprise 12-Site Workbook &mdash; <code>BR-01</code> (1 of 10 Branch tabs) &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; 2 ISPs &rarr; 2 Routers &rarr; 2 Cores &rarr; 2 Distro &rarr; 4 Access Switches &rarr; 10 WAPs (24W PoE each, auto-summed per switch) &nbsp;|&nbsp; Built in ~0.5s with COM-less <code>cisco_visio.build_ooxml</code> &nbsp;|&nbsp; Sample: <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/samples/Enterprise-12-Sites.json" target="_blank" rel="noopener"><code>samples/Enterprise-12-Sites.json</code></a></div>
   </div>
   <div id="tab-sdwan" class="tab-panel">
 <img src="preview-sdwan.png" alt="SD-WAN Overlay Topology">
