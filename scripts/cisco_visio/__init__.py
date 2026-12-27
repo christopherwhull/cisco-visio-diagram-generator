@@ -6,4 +6,4 @@ Not yet ported: nodes, connectors, PoE, FHRP, legend (stage 2), rack pages (stag
 rack CSV import and shape data (stage 4). Until then use the PowerShell script for those.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
