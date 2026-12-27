@@ -124,7 +124,7 @@
 
 <div class="hero">
   <h1>Generate Cisco <span>Visio Diagrams</span><br>from JSON</h1>
-  <p>PowerShell and Python (<code>pywin32</code>) generators that build professional multi-page Cisco &amp; F5 network topologies and rack elevations using native Visio COM automation — driven entirely by a structured JSON spec.</p>
+  <p>PowerShell and Python (<code>pywin32</code>) generators that build professional multi-page Cisco &amp; F5 network topologies and rack elevations using native Visio COM automation — driven entirely by a structured JSON spec. Current release: 1.0.0.</p>
   <div class="hero-btns">
     <a class="btn btn-primary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator">View on GitHub</a>
     <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/raw/main/samples/Company-Network-Branch-Offices.json">Download Sample JSON</a>
@@ -136,6 +136,7 @@
     <button class="tab-btn active" onclick="showTab('aus',this)">AUS-01 &mdash; Austin</button>
     <button class="tab-btn" onclick="showTab('dal',this)">DAL-01 &mdash; Dallas</button>
     <button class="tab-btn" onclick="showTab('hou',this)">HOU-01 &mdash; Houston</button>
+    <!-- TODO: add a preview for samples/Campus-Network-Sample.json (4 routers, 3 core, 6 distribution, 9 access, 15 AP) -->
     <button class="tab-btn" onclick="showTab('campus',this)">ACCESS-01 &mdash; Campus</button>
     <button class="tab-btn" onclick="showTab('sdwan',this)">SDWAN-01 &mdash; SD-WAN overlay</button>
 <button class="tab-btn" onclick="showTab('demo',this)">&#9654; Build demo</button>
@@ -244,6 +245,11 @@ function showTab(id, btn) {
       <p>Add <code>notes</code> (string or array) to any node to draw a Consolas callout box with a dashed leader outside the icon and label, plus a matching <code>Notes</code> Shape Data row.</p>
     </div>
     <div class="feat new">
+      <div class="icon">&#128230;</div>
+      <h3>Class grouping</h3>
+      <p>Non-connector shapes are grouped by class: zones, tables, notes, FHRP rings, racks, legend and footer each become one group, so a bordered box and the text inside it move together. Devices and connectors stay ungrouped, because device labels and link routing depend on their individual positions. Works in both the PowerShell script and the Python port.</p>
+    </div>
+    <div class="feat new">
       <div class="icon">&#9729;</div>
       <h3>Clean device labels</h3>
       <p>Device labels sit <strong>beside</strong> the shape by default (black, 9 pt, on the side away from the page centre) so they never cover the icon or bend links. Set <code>"labelSide"</code> to <code>left</code>, <code>right</code>, <code>above</code>, <code>below</code> or <code>inside</code> to override. Override color with <code>"labelColor": "#RRGGBB"</code> and size with <code>"fontSize": N</code>.</p>
@@ -332,7 +338,7 @@ cd cisco-visio-diagram-generator</code></pre>
 
 <section id="python">
   <h2>Python version</h2>
-  <p><code>scripts/cisco_visio/</code> is a Python port of the generator. It drives the same Visio COM API through pywin32, reads the same JSON specs, and draws the same diagrams: topology pages (nodes, connectors, PoE, HSRP/VRRP rings, tier auto-layout, node notes, legend), rack pages (Cisco and F5 masters, rear views, shape data) and rack CSV import.</p>
+  <p><code>scripts/cisco_visio/</code> is a Python port of the generator. It drives the same Visio COM API through pywin32, reads the same JSON specs, and draws the same diagrams: topology pages (nodes, connectors, PoE, HSRP/VRRP rings, tier auto-layout, node notes, legend), rack pages (Cisco and F5 masters, rear views, shape data) and rack CSV import. It also writes each node's <code>data</code> object as shape data, and groups non-connector shapes by class in the same way as the PowerShell script.</p>
   <h3>Install and run</h3>
   <pre><code>pip install pywin32
 cd scripts
@@ -379,7 +385,7 @@ python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.v
     <tr><td><code>width</code> / <code>height</code></td><td>number</td><td>Shape size in inches (typical icon: 1.0 &times; 0.75)</td></tr>
     <tr><td><code>tier</code></td><td>string</td><td>Zone: <code>wan</code> · <code>dmz</code> · <code>core</code> · <code>distribution</code> · <code>access</code> · <code>datacenter</code> · <code>management</code>. Sets the fallback rectangle tint and, for a node without <code>y</code>, its band. Bands run top to bottom in that order (override with <code>diagram.tierOrder</code>) between <code>diagram.contentStartY</code> (0.8 in) and <code>contentEndY</code> (just above the footer). See <code>samples/Tier-Auto-Layout.json</code></td></tr>
     <tr><td><code>notes</code></td><td>string / array</td><td>Note in a light-yellow callout box beside the node, for config snippets or reminders, joined to it by a dashed leader and stored in the node's <code>Notes</code> shape data. Place it with <code>notesSide</code> (<code>below</code> · <code>above</code> · <code>left</code> · <code>right</code>) and <code>notesOffset</code> <code>[dx, dy]</code>; size with <code>notesWidth</code> (1.8 in) and <code>notesFontSize</code> (6 pt)</td></tr>
-    <tr><td><code>data</code></td><td>object</td><td><em>(PowerShell)</em> Arbitrary key/value map written as Visio Shape Data rows on the node (e.g. <code>Room</code>, <code>Rack</code>, <code>Asset Tag</code>, <code>Serial Number</code>)</td></tr>
+    <tr><td><code>data</code></td><td>object</td><td>Arbitrary key/value map written as Visio Shape Data rows on the node (PowerShell and Python) (e.g. <code>Room</code>, <code>Rack</code>, <code>Asset Tag</code>, <code>Serial Number</code>)</td></tr>
     <tr><td><code>fontSize</code></td><td>number</td><td>Label font size in pt (default <strong>9</strong>)</td></tr>
     <tr><td><code>labelColor</code></td><td>string</td><td>Label text color — hex <code>#RRGGBB</code> or <code>black</code> / <code>auto</code>. Default: black, or <code>#FFFFFF</code> (white) for <code>inside</code> labels</td></tr>
     <tr><td><code>poeW</code></td><td>number</td><td>PoE draw in watts. Non-zero value appended to label; summed into the upstream switch's name label</td></tr>
@@ -583,7 +589,7 @@ python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.v
 
 <section>
   <h2>Roadmap &amp; known issues</h2>
-  <p>Issues #1&ndash;#7 (HSRP/VRRP, SD-WAN overlay, rack elevations + F5/CSV, node notes, tier auto-layout, branch label fixes, and the Python port) are shipped. Open ideas tracked on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a> include line cards in rack chassis slots, post-render bounding-box defect validation, an opt-in <code>-Strict</code> missing-master mode, and SVG/PDF export.</p>
+  <p>Issues #1&ndash;#7 (HSRP/VRRP, SD-WAN overlay, rack elevations + F5/CSV, node notes, tier auto-layout, branch label fixes, and the Python port) are shipped. Version 1.0.0 adds class grouping and per-device shape data to both versions. Open ideas tracked on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a> include line cards in rack chassis slots, post-render bounding-box defect validation, an opt-in <code>-Strict</code> missing-master mode, and SVG/PDF export.</p>
 </section>
 
 <footer>
