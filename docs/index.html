@@ -127,7 +127,8 @@
   <p>PowerShell COM, Python (<code>pywin32</code>), and pure non-COM OOXML / <code>vsdx</code> tools that build multi-page Cisco &amp; F5 topologies, rack elevations, cloned site workbooks, and grouped &amp; locked rack resource stencils — driven by JSON and CSV. Current release: 1.0.0.</p>
   <div class="hero-btns">
     <a class="btn btn-primary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator">View on GitHub</a>
-    <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/raw/main/samples/Company-Network-Branch-Offices.json">Download Sample JSON</a>
+    <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/raw/main/samples/Company-Network-Branch-Offices.json">Download Topology Sample</a>
+    <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/raw/main/samples/Rack-Elevation.json">Download Rack Sample</a>
   </div>
 </div>
 
@@ -139,8 +140,10 @@
     <!-- TODO: add a preview for samples/Campus-Network-Sample.json (4 routers, 3 core, 6 distribution, 9 access, 15 AP) -->
     <button class="tab-btn" onclick="showTab('campus',this)">ACCESS-01 &mdash; Campus</button>
     <button class="tab-btn" onclick="showTab('sdwan',this)">SDWAN-01 &mdash; SD-WAN overlay</button>
-<button class="tab-btn" onclick="showTab('demo',this)">&#9654; Build demo</button>
-    <button class="tab-btn" onclick="showTab('rack',this)">&#9654; Rack elevations</button>
+    <button class="tab-btn" onclick="showTab('rack-front',this)">RACKS &mdash; Elevation (Front)</button>
+    <button class="tab-btn" onclick="showTab('rack-rear',this)">RACKS &mdash; Elevation (Rear)</button>
+    <button class="tab-btn" onclick="showTab('demo',this)">&#9654; Build demo</button>
+    <button class="tab-btn" onclick="showTab('rack',this)">&#9654; Rack demo</button>
   </div>
   <div id="tab-aus" class="tab-panel active">
     <img src="preview-aus.png" alt="Austin Branch L3 Topology">
@@ -162,15 +165,21 @@
 <img src="preview-sdwan.png" alt="SD-WAN Overlay Topology">
 <div class="preview-caption">SD-WAN Overlay &mdash; SDWAN-01 &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; vManage / vBond / vSmart control plane &rarr; MPLS, Internet and LTE underlay coloured by TLOC &rarr; 3 cEdges in a full mesh of IPsec overlay tunnels &nbsp;|&nbsp; Bandwidth on every circuit and tunnel &nbsp;|&nbsp; Legend lists only the link types used &nbsp;|&nbsp; Sample: <code>samples/SD-WAN-Overlay.json</code></div>
 </div>
-<div id="tab-demo" class="tab-panel">
+  <div id="tab-rack-front" class="tab-panel">
+    <img src="preview-rack-elevation.png" alt="HQ Rack Elevations Front View: MDF Rack A Network, MDF Rack B Servers, MDF Rack C F5 Load Balancers, and IDF-1">
+    <div class="preview-caption">Rack Elevations (Front) &mdash; HQ MDF &amp; IDF-1 &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; Real Cisco (C9300, C9200, C9800-40, FPR3110, C8300, Nexus 93180YC-FX, UCS C220/C240) &amp; F5 BIG-IP (r5000, i5000) faceplates &nbsp;|&nbsp; Asset data from <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/samples/Rack-Elevation-Assets.csv" target="_blank" rel="noopener"><code>Rack-Elevation-Assets.csv</code></a> &nbsp;|&nbsp; Sample: <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/samples/Rack-Elevation.json" target="_blank" rel="noopener"><code>samples/Rack-Elevation.json</code></a></div>
+  </div>
+  <div id="tab-rack-rear" class="tab-panel">
+    <img src="preview-rack-rear.png" alt="HQ Rack Elevations Rear View: automatic rear faceplates for Cisco and F5 BIG-IP hardware">
+    <div class="preview-caption">Rack Elevations (Rear) &mdash; Generated automatically from the same spec via <code>"face": "rear"</code> and <code>"racksFrom": "Racks Front"</code> &nbsp;|&nbsp; Cisco rear faceplates (incl. <code>masterRear</code> for C9200) &amp; F5 <code>User.ShowBack</code> dual-PSU rear views &nbsp;|&nbsp; Sample: <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/samples/Rack-Elevation.json" target="_blank" rel="noopener"><code>samples/Rack-Elevation.json</code></a></div>
+  </div>
+  <div id="tab-demo" class="tab-panel">
     <video src="build-demo.mp4" poster="preview-campus.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
     <div class="preview-caption">Live build of ACCESS-01 &mdash; the script drives Visio over COM: drops Cisco stencil shapes, glues connectors, adds labels, the HSRP ring, VLAN table, legend and footer, then saves and exports the PNG (about 1 minute, recorded in the Visio window)</div>
   </div>
   <div id="tab-rack" class="tab-panel">
-    <img src="preview-rack-elevation.png" alt="Rack elevation front view: MDF Rack A, MDF Rack B, MDF Rack C and IDF-1 with devices, patch panels, PDUs and UPS">
-    <div class="preview-caption">Rack elevation picture &mdash; front view of the HQ racks, built from <code>samples/Rack-Elevation.json</code> with <code>-PublicPaths</code></div>
-    <video src="rack-demo.mp4" poster="preview-rack.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
-    <div class="preview-caption">Rack elevations &mdash; HQ MDF / IDF &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; Live build of two pages from one spec: front view of four racks, then the rear view of the same racks (<code>"face": "rear"</code>, <code>racksFrom</code>) &nbsp;|&nbsp; Real Cisco faceplates from the cisco.com product stencils (C9300, C9200, C9800-40, Secure Firewall 3110, C8300, Nexus 93180YC-FX, UCS C220/C240) plus F5 BIG-IP r5000 / i5000 &nbsp;|&nbsp; Asset data from <code>Rack-Elevation-Assets.csv</code> as Visio shape data &nbsp;|&nbsp; Patch panels, cable managers, PDUs and UPS as labelled blocks &nbsp;|&nbsp; U used / free per rack &nbsp;|&nbsp; Sample: <code>samples/Rack-Elevation.json</code></div>
+    <video src="rack-demo.mp4" poster="preview-rack-elevation.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
+    <div class="preview-caption">Live build demo of Rack Elevations (Front + Rear) &mdash; HQ MDF / IDF &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; Drops Cisco &amp; F5 faceplates, patch panels, cable managers, PDUs, UPS, CSV asset Shape Data, and U used/free summaries &nbsp;|&nbsp; Sample: <code>samples/Rack-Elevation.json</code></div>
   </div>
 </div>
 <script>
