@@ -184,6 +184,44 @@ To check that the two versions agree after a change to either one, build the sam
 both and run `python scripts\compare_vsdx.py ps.vsdx py.vsdx`. It prints `PARITY OK`, or else
 each difference.
 
+**Fast non-COM from-scratch builder (`cisco_visio.build_ooxml`).** Builds topology **and**
+`"type": "rack"` diagrams (`.vsdx`) directly from the same JSON specs in pure OOXML (~0.05–0.70s,
+no Visio COM launch needed), extracting real Cisco & F5 masters from `.vssx` stencils
+(`CISCONETWORKSHAPES_M.VSSX` + `spec.stencils[]`) and sharing the exact same layout engine
+(tier/row auto-layout, PoE, HSRP/VRRP rings, node notes, SD-WAN TLOC/overlay/control, VLAN/SSID
+tables, rack elevations with front/rear Cisco & F5 `User.ShowBack` faceplates, `racksFrom`,
+`racksCsv` with real Visio Date/Number Shape Data, info box, legend, footer, and `node.data`).
+*(Legacy binary `.vss` stencils still require the COM builder unless converted to `.vssx`.)*
+
+```powershell
+python -m cisco_visio.build_ooxml --spec samples\Campus-Network-Sample.json --output out\campus.vsdx --public-paths
+```
+
+**Fast non-COM template cloner (`cisco_visio.clone`).** Once a golden archetype `.vsdx` template
+is built (with COM or `build_ooxml`), duplicate tabs and update nodes/labels, connectors, VLAN/SSID
+tables, info boxes, footers, and Shape Data (`Prop.*`) without launching Visio (uses `python-vsdx`,
+~1s for multi-tab workbooks; supports JSON `--spec`, CSV `--csv`, or both):
+
+```powershell
+python -m cisco_visio.clone --template template.vsdx --spec samples\Clone-Sites-Sample.json --csv samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths
+```
+
+**Grouped & locked rack resource stencils (`cisco_visio.build_stencils`).** Reusable Visio
+`.vssx` stencils live in `resources/` (and are installed under
+`%USERPROFILE%\Documents\My Shapes\Cisco\Rack-Resources\`):
+- `resources/Rack-Frames.vssx` — 12U, 24U, 42U, 45U, 48U EIA-310 rack cabinets (1:10 scale)
+- `resources/Rack-Components.vssx` — 13 generic 19" rack hardware masters (patch/fiber panels, cable managers, blanks, shelf, PDU, UPS, generic 1U/2U)
+- `resources/Sample-Racks.vssx` — 8 complete populated racks (MDF A/B/C + IDF-1 Front & Rear)
+
+Every master is grouped (`SelectMode=0`, `LockGroup=1`, `LockWidth=1`, `LockHeight=1`,
+`LockAspect=1`, `LockRotate=1`, `LockTextEdit=1`) with all sub-shapes locked. Rebuild or turn
+any rack JSON spec into a stencil:
+
+```powershell
+python -m cisco_visio.build_stencils --out-dir resources --install-my-shapes
+python -m cisco_visio.build_stencils --from-spec samples\Rack-Elevation.json --output resources\Sample-Racks.vssx --install-my-shapes
+```
+
 ### Step 4 — Deliver
 
 Tell the user:

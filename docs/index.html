@@ -124,7 +124,7 @@
 
 <div class="hero">
   <h1>Generate Cisco <span>Visio Diagrams</span><br>from JSON</h1>
-  <p>PowerShell and Python (<code>pywin32</code>) generators that build professional multi-page Cisco &amp; F5 network topologies and rack elevations using native Visio COM automation — driven entirely by a structured JSON spec. Current release: 1.0.0.</p>
+  <p>PowerShell COM, Python (<code>pywin32</code>), and pure non-COM OOXML / <code>vsdx</code> tools that build multi-page Cisco &amp; F5 topologies, rack elevations, cloned site workbooks, and grouped &amp; locked rack resource stencils — driven by JSON and CSV. Current release: 1.0.0.</p>
   <div class="hero-btns">
     <a class="btn btn-primary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator">View on GitHub</a>
     <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/raw/main/samples/Company-Network-Branch-Offices.json">Download Sample JSON</a>
@@ -256,6 +256,21 @@ function showTab(id, btn) {
       <h3>Clean device labels</h3>
       <p>Device labels sit <strong>beside</strong> the shape by default (black, 9 pt, on the side away from the page centre) so they never cover the icon or bend links. Set <code>"labelSide"</code> to <code>left</code>, <code>right</code>, <code>above</code>, <code>below</code> or <code>inside</code> to override. Override color with <code>"labelColor": "#RRGGBB"</code> and size with <code>"fontSize": N</code>.</p>
     </div>
+    <div class="feat new">
+      <div class="icon">&#9889;</div>
+      <h3>Non-COM OOXML builder</h3>
+      <p><code>cisco_visio.build_ooxml</code> builds native topology and rack <code>.vsdx</code> diagrams from scratch in <strong>0.05&ndash;0.70 s</strong> without launching Visio, extracting real Cisco &amp; F5 <code>.vssx</code> masters, glued dynamic connectors, and Visio Shape Data.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#128203;</div>
+      <h3>Fast template cloner (JSON &amp; CSV)</h3>
+      <p><code>cisco_visio.clone</code> uses <code>python-vsdx</code> to duplicate golden template tabs and patch labels, connectors, VLAN tables, footers, and Shape Data across dozens of sites in ~1 second from JSON, CSV, or both.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#128274;</div>
+      <h3>Grouped &amp; locked rack stencils</h3>
+      <p><code>cisco_visio.build_stencils</code> packages 12U&ndash;48U EIA-310 rack frames, 13 generic 19&Prime; components, and populated racks into native <code>.vssx</code> resource stencils with full Visio Protection locks.</p>
+    </div>
     <div class="feat">
       <div class="icon">&#127775;</div>
       <h3>AI Agent skill</h3>
@@ -296,11 +311,12 @@ function showTab(id, btn) {
   <h3>Directory layout</h3>
   <pre><code>cisco-visio-diagram-generator\
 ├── scripts\
-│   ├── CiscoVisioDiagram.ps1       &lt;-- default PowerShell generator
-│   ├── cisco_visio\                &lt;-- Python (pywin32) port
+│   ├── CiscoVisioDiagram.ps1       &lt;-- default PowerShell COM generator
+│   ├── cisco_visio\                &lt;-- Python COM port + non-COM OOXML (build_ooxml), cloner (clone), stencil builder (build_stencils)
 │   └── compare_vsdx.py             &lt;-- PowerShell &harr; Python parity checker
+├── resources\                      &lt;-- grouped &amp; locked rack .vssx stencils (Rack-Frames, Rack-Components, Sample-Racks)
 ├── references\                     &lt;-- spec schema, color guide, master indexes
-└── samples\                        &lt;-- branch, campus, SD-WAN, rack &amp; auto-layout specs</code></pre>
+└── samples\                        &lt;-- branch, campus, SD-WAN, rack, auto-layout &amp; clone manifests</code></pre>
   <p>Missing output folders for <code>-OutputPath</code> / <code>--output</code> are created automatically.</p>
 
   <h3>Quick install check</h3>
@@ -350,6 +366,17 @@ python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.v
   <p><code>scripts/compare_vsdx.py</code> opens two <code>.vsdx</code> files and compares every shape by name: position, size, style cells, text, shape data and alt text. It prints <code>PARITY OK</code> or lists each difference.</p>
   <pre><code>python scripts\compare_vsdx.py powershell.vsdx python.vsdx</code></pre>
   <p id="python-parity">All six verified samples match the PowerShell output shape for shape: <code>Company-Network-Branch-Offices</code>, <code>SD-WAN-Overlay</code>, <code>branch-office-spec</code>, <code>Rack-Elevation</code> (with its asset CSV), <code>Rack-From-CSV</code>, and <code>Tier-Auto-Layout</code>.</p>
+  <h3>Fast non-COM OOXML builder (no Visio launch)</h3>
+  <p><code>python -m cisco_visio.build_ooxml</code> generates native topology and rack <code>.vsdx</code> files directly from the same JSON specs in <strong>0.05&ndash;0.70 s</strong> using <code>.vssx</code> Cisco &amp; F5 stencils, glued dynamic connectors, F5 <code>User.ShowBack</code> rear views, and <code>racksCsv</code> asset data (legacy binary <code>.vss</code> stencils remain COM-only unless converted to <code>.vssx</code>).</p>
+  <pre><code>python -m cisco_visio.build_ooxml --spec ..\samples\Campus-Network-Sample.json --output out\campus.vsdx --public-paths
+python -m cisco_visio.build_ooxml --spec ..\samples\Rack-Elevation.json --output out\racks.vsdx --public-paths</code></pre>
+  <h3>Fast non-COM template cloner (JSON &amp; CSV)</h3>
+  <p><code>python -m cisco_visio.clone</code> uses <code>python-vsdx</code> (<code>pip install vsdx</code>) to duplicate archetype tabs from a template <code>.vsdx</code> and patch labels, connectors, VLAN/SSID tables, info boxes, footers, and Shape Data across multiple sites in ~1 second.</p>
+  <pre><code>python -m cisco_visio.clone --template template.vsdx --spec ..\samples\Clone-Sites-Sample.json --csv ..\samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths</code></pre>
+  <h3>Grouped &amp; locked rack resource stencils (<code>.vssx</code>)</h3>
+  <p><code>python -m cisco_visio.build_stencils</code> builds reusable Visio <code>.vssx</code> stencils with outer group Protection locks and recursively locked sub-shapes (saved to <code>resources\</code> and optionally installed to <code>My Shapes\Cisco\Rack-Resources\</code>).</p>
+  <pre><code>python -m cisco_visio.build_stencils --out-dir ..\resources --install-my-shapes
+python -m cisco_visio.build_stencils --from-spec ..\samples\Rack-Elevation.json --output ..\resources\Sample-Racks.vssx --install-my-shapes</code></pre>
 </section>
 
 <section id="schema">
@@ -539,6 +566,14 @@ python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.v
     <tr><td><code>3015.vss</code></td><td>11</td><td>PMS colour set — mostly duplicates the built-in</td></tr>
   </table>
   <p>Extract downloaded ZIPs into <code>%USERPROFILE%\Documents\My Shapes\Cisco\</code>. All 440 unique master names are catalogued in <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/references/master-index.json" target="_blank" rel="noopener"><code>references/master-index.json</code></a>.</p>
+
+  <h3>Included rack resource stencils (grouped &amp; locked)</h3>
+  <table>
+    <tr><th>File (<code>resources\</code>)</th><th>Masters</th><th>Description</th></tr>
+    <tr><td><code>Rack-Frames.vssx</code></td><td>5</td><td>12U, 24U, 42U, 45U, 48U EIA-310 rack cabinets (1:10 scale, matching Cisco stencils)</td></tr>
+    <tr><td><code>Rack-Components.vssx</code></td><td>13</td><td>19&Prime; patch/fiber panels, cable managers, blanks, shelf, PDU, UPS, generic 1U/2U blocks</td></tr>
+    <tr><td><code>Sample-Racks.vssx</code></td><td>8</td><td>Populated MDF/IDF Front &amp; Rear sample racks packaged as single drag-and-drop masters</td></tr>
+  </table>
 
   <h3>Using extra stencils</h3>
   <pre><code>{

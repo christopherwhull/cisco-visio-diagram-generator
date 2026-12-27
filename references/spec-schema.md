@@ -1,6 +1,8 @@
 # Cisco Visio Diagram JSON Spec Schema
 
-Authoritative field reference for JSON specs read by `scripts/CiscoVisioDiagram.ps1` and the Python port (`scripts/cisco_visio/`). All coordinates are in inches, with origin `(0, 0)` at the **top-left** of the page (the generator converts to Visio's bottom-left Y axis internally).
+Authoritative field reference for JSON specs read by `scripts/CiscoVisioDiagram.ps1`, the Python COM port (`scripts/cisco_visio/`), and the pure non-COM OOXML builder (`scripts/cisco_visio/build_ooxml.py`). All coordinates are in inches, with origin `(0, 0)` at the **top-left** of the page (the generator converts to Visio's bottom-left Y axis internally).
+
+> **Non-COM OOXML (`build_ooxml.py`):** Reads the exact same topology and `"type": "rack"` spec format below (including `racksFrom`, `racksCsv`, F5 `User.ShowBack` rear views, FHRP rings, node notes, and Visio Date/Number Shape Data) using `.vssx` stencils only; legacy binary `.vss` stencils require the COM builders unless converted to `.vssx`.
 
 ---
 
@@ -393,3 +395,30 @@ Every rack item receives Visio Shape Data (`Rack`, `U Position`, `Rack Units`, `
   ]
 }
 ```
+
+---
+
+## Template cloner manifest schema (`cisco_visio.clone`)
+
+`python -m cisco_visio.clone` duplicates archetype tabs from a template `.vsdx` in pure OOXML (`python-vsdx`) using a JSON manifest (`--spec`), a multi-site CSV (`--csv`), or both combined. Samples: `samples/Clone-Sites-Sample.json`, `samples/Clone-Sites-Sample.csv`.
+
+### JSON manifest keys
+
+| Key | Required | Description |
+|-----|----------|-------------|
+| `template` | No | Path to template `.vsdx` (optional if passed via `--template`) |
+| `keepTemplates` | No | `true` keeps original template tabs in output (default `false`) |
+| `publicPaths` / `publicUser` | No | Mask footer paths as `C:\Users\<publicUser>\...` |
+| `project` | No | Project metadata written to `footer_project` |
+| `sites` (or `pages`) | Yes | Array of site tab overrides (below) |
+
+**Per-site object (`sites[]`):** `pageName` (new tab name), `templatePage` (source tab name or 0-based index, default `0`), `title` (`diagram_title`), `replace` (page-wide `{ "old": "new" }` string replacement across text/Shape Data/comments), `branchInfo`, `nodes` (dict by node `id` or list of `{ id, label, hostname, ip, model, poeW, data }`), `connectors` (`{ shape | from + to, linkType, aPort, aIp, zPort, zIp, bandwidth, label, labelStack, data }`), `vlans`/`ssids`/`fhrp` (regenerates `textbox_vlan_ssid_table`/`textbox_vlan_table`), `textBoxes` (dict or list), and `shapes` (direct overrides by exact Visio shape `Name`).
+
+### CSV inventory columns (`--csv`)
+
+Headers are matched case- and space-insensitively:
+- **Page routing:** `Page` (`Site`/`Tab`), `Template` (`Template Page`), `Title`
+- **Target object:** `Target` (`ID`/`Node`/`Shape`) — node ID (`rtr1`), connector (`isp1->rtr1` or `connector_001`), exact shape name (`textbox_*`, `rackitem_*`, `branch_info`), or `PAGE`/blank for page-level fields
+- **Content & links:** `Label`/`Text` (`\n` for line breaks), `Hostname`, `IP`, `Model`, `PoE`, `From`, `To`, `LinkType`, `APort`, `AIp`, `ZPort`, `ZIp`, `Bandwidth`, `ReplaceFrom`/`ReplaceTo`
+- **Any other column:** Written directly as Visio Shape Data (`Prop.*`) on the target shape (e.g., `Room`, `Rack`, `Asset Tag`, `Serial Number`, `Owner`)
+

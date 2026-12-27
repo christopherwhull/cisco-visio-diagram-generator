@@ -1,0 +1,7 @@
+Page,Template,Title,Target,Label,Hostname,IP,From,To,ZPort,AIp,ZIp,Bandwidth,Room,Rack,Asset Tag,Serial Number,Owner
+SEA-01,Campus,Seattle Campus - 3 ISP (SEA-01),rtr1,SEA-RTR-01\n10.50.255.1\nAS 65050,SEA-RTR-01,10.50.255.1,,,,,,,MDF-210,R1,SEA-0001,FDO2605S001,West NetOps
+SEA-01,Campus,,rtr2,SEA-RTR-02\n10.50.255.2\nAS 65050,SEA-RTR-02,10.50.255.2,,,,,,,MDF-210,R1,SEA-0002,FDO2605S002,West NetOps
+SEA-01,Campus,,isp1->rtr1,,,,isp1,rtr1,Gi0/0/0,198.51.100.17/30,198.51.100.18/30,5 Gbps,,,,,
+BOS-01,Campus,Boston Campus - 3 ISP (BOS-01),rtr1,BOS-RTR-01\n10.60.255.1\nAS 65060,BOS-RTR-01,10.60.255.1,,,,,,,MDF-402,R1,BOS-0001,FDO2606B001,East NetOps
+BOS-01,Campus,,rtr2,BOS-RTR-02\n10.60.255.2\nAS 65060,BOS-RTR-02,10.60.255.2,,,,,,,MDF-402,R1,BOS-0002,FDO2606B002,East NetOps
+BOS-01,Campus,,isp1->rtr1,,,,isp1,rtr1,Gi0/0/0,198.51.100.21/30,198.51.100.22/30,10 Gbps,,,,,
