@@ -317,7 +317,7 @@ Underlay links with `tloc` take the transport colour instead: mpls #7030A0, biz-
   `above`/`below`. Clouds: `inside` + `labelColor: black`.
 - Cloud → device links: centre the cloud over the device and use `fromSide: "middle"`.
 - Short horizontal links: give ~1.0 in between shapes and set `labelStack: true`.
-- Crossing diagonals: `labelPos` 0.33 / 0.67 on the pair.
+- **Cross-Connected Redundant Pairs** (2 upper ↔ 2 lower devices with vertical + crossing `X` links, e.g., Router ↔ Core or Core ↔ Distro): align the pairs vertically, set `diagonal: true` with staggered `labelPos` (`0.30` / `0.70` or `0.33` / `0.67`) on the crossing pair so labels never collide, add horizontal `portchannel`/`ha` peer links between pairs, and keep device labels on the open outer sides.
 - Quick layouts: give nodes a `tier` and leave out `x`/`y`; each tier gets its own band, top to bottom (wan, dmz, core, distribution, access, datacenter, management), with its nodes spread across it. Add `x`/`y` only to nodes that need a fixed spot. Mark links between bands `diagonal: true` so they don't route along a row.
 - Device notes: put config snippets or reminders in a node's `notes` (an array for several lines). The callout goes `below` by default; point it at open space with `notesSide`, and widen it with `notesWidth` for long config lines. Check the preview, since notes are not moved out of the way of links.
 - FHRP rings: the caption sits below the ring by default; use `captionPos: "top"` if links or labels crowd the space below. Rings don't add a legend row.

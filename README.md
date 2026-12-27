@@ -360,7 +360,7 @@ The included `samples/Company-Network-Branch-Offices.json` defines a 4-tab diagr
 - `samples/Rack-From-CSV.json` — builds a 24U IDF rack entirely from `samples/Rack-From-CSV.csv`: placement, models and asset fields.
 - `samples/Tier-Auto-Layout.json` — demonstrates coordinate-free tier-band auto-layout (`wan` → `dmz` → `core` → `distribution` → `access`) plus node `notes` callout boxes.
 - `samples/Campus-Network-Sample.json` — 3-ISP campus topology demonstrating custom per-node `data` Shape Data fields and monospace site/location tables.
-- `samples/Enterprise-12-Sites.json` — 12-tab enterprise workbook built in ~0.5s with COM-less `build_ooxml.py`: 2 Campus tabs (3 ISPs, 4 routers, 4 cores, 4 distro, 10 access switches, no APs) and 10 Branch tabs (2 ISPs, 2 routers, 2 cores, 2 distro, 4 access switches, 10 WAPs with PoE totals).
+- `samples/Enterprise-12-Sites.json` — 12-tab enterprise workbook built in ~0.5s with COM-less `build_ooxml.py` using **Cross-Connected Redundant Pairs** between router/core/distribution tiers: 2 Campus tabs (3 ISPs, 4 routers, 4 cores, 4 distro, 10 access switches, no APs) and 10 Branch tabs (2 ISPs, 2 routers, 2 cores, 2 distro, 4 access switches, 10 WAPs with PoE totals).
 - `samples/Clone-Sites-Sample.json` & `samples/Clone-Sites-Sample.csv` — sample JSON and CSV manifests for fast non-COM tab cloning (`python -m cisco_visio.clone`).
 
 ## Stencils & shape names

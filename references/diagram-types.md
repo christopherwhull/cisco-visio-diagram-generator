@@ -21,6 +21,7 @@ Layout patterns aligned with `scripts/CiscoVisioDiagram.ps1` and `scripts/cisco_
 
 **Conventions**:
 - Use manual `x`/`y` coordinates or omit `x`/`y` with `tier` for automatic tier-band layout (`samples/Tier-Auto-Layout.json`).
+- **Cross-Connected Redundant Pairs:** When wiring two upper HA/redundant devices to two lower devices (e.g. Router pair ↔ Core pair, or Core pair ↔ Distribution pair), align the pairs vertically, draw vertical links (`labelPos: 0.50`) plus crossing `diagonal: true` links with staggered `labelPos` (`0.30` / `0.70` or `0.33` / `0.67`), and add horizontal `portchannel` or `ha` peer links between each pair. Place device labels on the open outer sides (or center corridor between two pods).
 - Use `aPort`/`zPort` and `aIp`/`zIp` on connectors; `routed` and `wan` links combine `Interface IP(CIDR)` on one line per end.
 - Use `labelPos: 0.33` / `0.67` on crossing link pairs and `labelStack: true` on short horizontal links.
 - Draw tier background zones using `textBoxes[]` with `id` starting with `tier-` (sent behind all shapes during z-order).
