@@ -27,6 +27,7 @@ from .connectors import build_conn_label
 from .nodes import ps_str, safe_id
 from .pages import build_vlan_ssid_content, public_path
 from .spec import camel_to_label, get, has, title_case
+from .validate import print_report, validate_vsdx
 
 VNS = "http://schemas.microsoft.com/office/visio/2012/main"
 V_TEXT = f"{{{VNS}}}Text"
@@ -818,6 +819,10 @@ def parse_args(argv=None):
     p.add_argument("--public-paths", "-PublicPaths", dest="public_paths", action="store_true",
                    help="Mask footer path as C:\\Users\\<public-user>\\...")
     p.add_argument("--public-user", "-PublicUser", dest="public_user", default="johnsmith")
+    p.add_argument("--no-validate", "-NoValidate", dest="no_validate", action="store_true",
+                   help="Skip post-render OOXML defect validation")
+    p.add_argument("--strict-validate", "-StrictValidate", dest="strict_validate", action="store_true",
+                   help="Exit non-zero if validation finds any error or warning")
     return p.parse_args(argv)
 
 
@@ -871,6 +876,11 @@ def main(argv=None):
     print(f"Output         : {stats['output']}")
     for w in stats["warnings"]:
         print(f"WARNING: {w}")
+    if not args.no_validate:
+        report = validate_vsdx(stats["output"])
+        print_report(report)
+        if args.strict_validate and not report["summary"]["ok"]:
+            return 1
     return 0
 
 

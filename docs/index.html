@@ -393,6 +393,11 @@ powershell -ExecutionPolicy Bypass -File .claude\skills\cisco-visio\scripts\Inst
       <h3>Grouped &amp; locked rack stencils</h3>
       <p><code>cisco_visio.build_stencils</code> packages 12U&ndash;48U EIA-310 rack frames, 13 generic 19&Prime; components, and populated racks into native <code>.vssx</code> resource stencils with full Visio Protection locks.</p>
     </div>
+    <div class="feat new">
+      <div class="icon">&#9989;</div>
+      <h3>Post-render defect validation</h3>
+      <p><code>cisco_visio.validate</code> inspects any <code>.vsdx</code> in pure Python stdlib after render for <code>OUT_OF_BOUNDS</code>, <code>UNGLUED_CONNECTOR</code>, <code>OVERLAP</code>, <code>CONNECTOR_LABEL_COLLISION</code>, <code>CONNECTOR_OCCLUSION</code>, <code>TEXT_OVERFLOW</code>, <code>LOW_CONTRAST_TEXT</code>, and <code>FALLBACK_SHAPE</code>.</p>
+    </div>
     <div class="feat">
       <div class="icon">&#127775;</div>
       <h3>AI Agent skill</h3>
@@ -503,6 +508,9 @@ python -m cisco_visio.build_ooxml --spec ..\samples\Rack-Elevation.json --output
   <h3>Fast non-COM template cloner (JSON &amp; CSV)</h3>
   <p><code>python -m cisco_visio.clone</code> uses <code>python-vsdx</code> (<code>pip install vsdx</code>) to duplicate archetype tabs from a template <code>.vsdx</code> and patch labels, connectors, VLAN/SSID tables, info boxes, footers, and Shape Data across multiple sites in ~1 second.</p>
   <pre><code>python -m cisco_visio.clone --template template.vsdx --spec ..\samples\Clone-Sites-Sample.json --csv ..\samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths</code></pre>
+  <h3>Post-render OOXML defect validator</h3>
+  <p><code>python -m cisco_visio.validate</code> runs automatically after every build or clone (pass <code>--no-validate</code> / <code>-NoValidate</code> to skip, or <code>--strict-validate</code> for CI) to catch overlaps, label collisions, connector occlusion, unglued ends, text overflow, low contrast, and out-of-bounds shapes.</p>
+  <pre><code>python -m cisco_visio.validate output\Enterprise-12-Sites.vsdx --strict --json</code></pre>
   <h3>Grouped &amp; locked rack resource stencils (<code>.vssx</code>)</h3>
   <p><code>python -m cisco_visio.build_stencils</code> builds reusable Visio <code>.vssx</code> stencils with outer group Protection locks and recursively locked sub-shapes (saved to <code>resources\</code> and optionally installed to <code>My Shapes\Cisco\Rack-Resources\</code>).</p>
   <pre><code>python -m cisco_visio.build_stencils --out-dir ..\resources --install-my-shapes
@@ -756,7 +764,7 @@ python -m cisco_visio.build_stencils --from-spec ..\samples\Rack-Elevation.json 
 
 <section>
   <h2>Roadmap &amp; known issues</h2>
-  <p>Issues #1&ndash;#7 (HSRP/VRRP, SD-WAN overlay, rack elevations + F5/CSV, node notes, tier auto-layout, branch label fixes, and the Python port) are shipped. Version 1.0.0 adds class grouping and per-device shape data to both versions. Open ideas tracked on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a> include line cards in rack chassis slots, post-render bounding-box defect validation, an opt-in <code>-Strict</code> missing-master mode, and SVG/PDF export.</p>
+  <p>Issues #1&ndash;#7 (HSRP/VRRP, SD-WAN overlay, rack elevations + F5/CSV, node notes, tier auto-layout, branch label fixes, and the Python port), COM-less OOXML building/cloning, grouped &amp; locked rack stencils, and post-render OOXML defect validation (<code>validate.py</code>) are shipped. Open ideas tracked on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a> include line cards in rack chassis slots, an opt-in <code>-Strict</code> missing-master mode, and SVG/PDF export.</p>
 </section>
 
 <footer>

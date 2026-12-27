@@ -15,6 +15,7 @@ from .rack_csv import import_all
 from .racks import add_rack_page, page_racks
 from .session import VisioSession, builtin_stencil_path, resolve_stencils
 from .spec import Spec, get, has, output_paths, page_png_path
+from .validate import print_report, validate_vsdx
 
 
 def parse_args(argv=None):
@@ -28,6 +29,10 @@ def parse_args(argv=None):
     p.add_argument("--list-masters", "-ListMasters", dest="list_masters", action="store_true")
     p.add_argument("--kill-existing-visio", "-KillExistingVisio", dest="kill_existing", action="store_true",
                    help="force-close running Visio and clear its recovery folder first (discards unsaved work)")
+    p.add_argument("--no-validate", "-NoValidate", dest="no_validate", action="store_true",
+                   help="skip post-render OOXML defect validation")
+    p.add_argument("--strict-validate", "-StrictValidate", dest="strict_validate", action="store_true",
+                   help="exit non-zero if validation finds any error or warning")
     p.add_argument("--version", action="version", version=f"cisco_visio {__version__}")
     return p.parse_args(argv)
 
@@ -109,6 +114,11 @@ def main(argv=None):
         print(f"  Diagram : {out_vsdx}")
         print(f"  Preview : {out_png}")
         verify(session, out_vsdx, first_spec, rack_items)
+        if not args.no_validate:
+            report = validate_vsdx(out_vsdx)
+            print_report(report)
+            if args.strict_validate and not report["summary"]["ok"]:
+                return 1
         return 0
     finally:
         if doc is not None:

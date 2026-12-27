@@ -36,7 +36,8 @@ param(
     [switch]$PublicPaths,  # for images published to GitHub: footer path shows C:\Users\<PublicUser> instead of the real profile folder
     [string]$PublicUser = 'johnsmith',
     [switch]$ListMasters,  # dump all master names from every loaded stencil then exit
-    [switch]$KillExistingVisio   # force-close any running Visio process and clear its recovery folder first (off by default — can discard unsaved work in other open Visio documents)
+    [switch]$KillExistingVisio,   # force-close any running Visio process and clear its recovery folder first (off by default — can discard unsaved work in other open Visio documents)
+    [switch]$NoValidate   # skip post-render OOXML defect validation
 )
 
 Set-StrictMode -Version 2.0
@@ -1829,6 +1830,30 @@ try {
     Write-Host "Total pages in document: $totalPages" -ForegroundColor Cyan
     $verDoc.Close()
     $verDoc = $null
+
+    # Post-render OOXML defect validation (cv-06) when Python is available
+    if (-not $NoValidate) {
+        $pyExe = $null
+        foreach ($cand in @(
+            (Join-Path $PSScriptRoot '..\.venv\Scripts\python.exe'),
+            (Join-Path $PSScriptRoot '..\..\..\..\.venv\Scripts\python.exe')
+        )) {
+            if (Test-Path $cand) { $pyExe = (Resolve-Path $cand).Path; break }
+        }
+        if (-not $pyExe) {
+            $cmd = Get-Command python -ErrorAction SilentlyContinue
+            if ($cmd) { $pyExe = $cmd.Source }
+        }
+        if ($pyExe) {
+            $oldPyPath = $env:PYTHONPATH
+            try {
+                $env:PYTHONPATH = $PSScriptRoot
+                & $pyExe -m cisco_visio.validate $OutputPath
+            } finally {
+                $env:PYTHONPATH = $oldPyPath
+            }
+        }
+    }
 
 } finally {
     if ($doc -ne $null)   { try { $doc.Close() } catch {} }

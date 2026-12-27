@@ -215,6 +215,17 @@ tables, info boxes, footers, and Shape Data (`Prop.*`) without launching Visio (
 python -m cisco_visio.clone --template template.vsdx --spec samples\Clone-Sites-Sample.json --csv samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths
 ```
 
+**Post-render OOXML defect validator (`cisco_visio.validate`).** Runs automatically after every
+build (`build_ooxml`, `clone`, Python COM `cisco_visio`, and PowerShell `CiscoVisioDiagram.ps1` when
+Python is available; opt out with `--no-validate` / `-NoValidate`, or fail CI on warnings with
+`--strict-validate`). Checks pure OOXML in milliseconds for `OUT_OF_BOUNDS`, `UNGLUED_CONNECTOR`,
+`OVERLAP`, `CONNECTOR_LABEL_COLLISION`, `CONNECTOR_OCCLUSION`, `TEXT_OVERFLOW`, `LOW_CONTRAST_TEXT`,
+and `FALLBACK_SHAPE`:
+
+```powershell
+python -m cisco_visio.validate output\diagram.vsdx [--strict] [--json]
+```
+
 **Grouped & locked rack resource stencils (`cisco_visio.build_stencils`).** Reusable Visio
 `.vssx` stencils live in `resources/` (and are installed under
 `%USERPROFILE%\Documents\My Shapes\Cisco\Rack-Resources\`):

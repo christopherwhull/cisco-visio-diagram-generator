@@ -4,6 +4,7 @@ A PowerShell script (with a feature-matched Python `pywin32` port) that generate
 
 ## Features
 
+- **Post-render defect validation (`validate.py`)** — pure OOXML checks after every build/clone for `OUT_OF_BOUNDS`, `UNGLUED_CONNECTOR`, `OVERLAP`, `CONNECTOR_LABEL_COLLISION`, `CONNECTOR_OCCLUSION`, `TEXT_OVERFLOW`, `LOW_CONTRAST_TEXT`, and `FALLBACK_SHAPE`
 - **Multi-page diagrams** — one tab per branch/site, all from a single JSON spec
 - **A/Z end connector labels** — each link shows port, IP, and gateway for both endpoints
 - **Clean device labels** — name/IP sit beside each icon (`labelSide`), never on it, and never bend links
@@ -118,6 +119,17 @@ opening Visio. Accepts JSON (`--spec`), CSV (`--csv`), or both:
 
 ```powershell
 python -m cisco_visio.clone --template ..\samples\Campus-Network-Sample.vsdx --spec ..\samples\Clone-Sites-Sample.json --csv ..\samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths
+```
+
+**Post-render defect validation (`scripts/cisco_visio/validate.py`, cv-06).** Pure Python stdlib
+OOXML validator that runs automatically after `build_ooxml`, `clone`, `cisco_visio`, and
+`CiscoVisioDiagram.ps1` (disable with `--no-validate` / `-NoValidate`, or enforce zero warnings with
+`--strict-validate`). Checks every page for `OUT_OF_BOUNDS`, `UNGLUED_CONNECTOR`, `OVERLAP`,
+`CONNECTOR_LABEL_COLLISION`, `CONNECTOR_OCCLUSION`, `TEXT_OVERFLOW`, `LOW_CONTRAST_TEXT`, and
+`FALLBACK_SHAPE`:
+
+```powershell
+python -m cisco_visio.validate output\Enterprise-12-Sites.vsdx --strict
 ```
 
 **Grouped & locked rack resource stencils (`scripts/cisco_visio/build_stencils.py`).** Reusable
@@ -428,7 +440,7 @@ Tracked on [GitHub Issues](https://github.com/christopherwhull/cisco-visio-diagr
 | [#6](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/6) | Branch pages: access-port labels overlap endpoint icons | bug — fixed |
 | [#7](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/7) | Python (`pywin32`) port with full sample parity | enhancement — done |
 
-Planned / under evaluation: line cards in rack chassis slots, post-render bounding-box defect validation, opt-in `-Strict` missing-master mode, and SVG/PDF export.
+Planned / under evaluation: line cards in rack chassis slots, edit mode for existing `.vsdx`, opt-in `-Strict` missing-master mode, and SVG/PDF export. *(Post-render OOXML defect validation `validate.py` shipped.)*
 
 ## AI Agent Skill (Claude Code & Antigravity)
 
