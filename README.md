@@ -44,22 +44,25 @@ The first path is populated automatically by a Click-to-Run / Microsoft 365 Visi
 If you have a standalone or older install, create the `Cisco\` subfolder under `My Shapes` and copy the file there.  
 The stencil is a free download from [cisco.com](https://www.cisco.com/c/en/us/products/visio-stencil-listing.html).
 
-### Quick install check
+### Quick install & setup
+
+Run the setup script on a fresh clone to install the bundled grouped & locked rack `.vssx` stencils into Visio's `My Shapes\Cisco\Rack-Resources\`, check prerequisites, and (optionally) create a local `.venv` from `requirements.txt`:
 
 ```powershell
-# PowerShell version (must be 5.1+)
-$PSVersionTable.PSVersion
+# Install bundled rack stencils + verify prerequisites
+powershell -ExecutionPolicy Bypass -File .\scripts\Install-CiscoVisio.ps1
 
-# Stencil present — one of these must return True
-Test-Path "C:\Program Files\Microsoft Office\root\Office16\Visio Content\1033\CISCONETWORKSHAPES_M.VSSX"
-Test-Path "$env:USERPROFILE\Documents\My Shapes\Cisco\CISCONETWORKSHAPES_M.VSSX"
+# Also create local .venv with vsdx + pywin32 (for Python COM / cloner / stencil builder)
+powershell -ExecutionPolicy Bypass -File .\scripts\Install-CiscoVisio.ps1 -SetupPython
 ```
 
 ### Directory layout
 
 ```
 cisco-visio-diagram-generator\
+├── requirements.txt                ← Python deps (vsdx + pywin32; build_ooxml uses stdlib only)
 ├── scripts\
+│   ├── Install-CiscoVisio.ps1      ← installs rack .vssx stencils + optional .venv setup
 │   ├── CiscoVisioDiagram.ps1       ← default PowerShell COM generator
 │   ├── cisco_visio\                ← Python COM port + non-COM OOXML (build_ooxml), cloner (clone), stencil builder (build_stencils)
 │   └── compare_vsdx.py             ← PowerShell ↔ Python parity checker

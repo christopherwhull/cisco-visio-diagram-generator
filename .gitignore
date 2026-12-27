@@ -18,6 +18,7 @@ desktop.ini
 samples/~$*.~vsdx
 samples/branch-office-spec.json
 
-# Python bytecode
+# Python bytecode & local virtualenvs
 __pycache__/
 *.pyc
+.venv/

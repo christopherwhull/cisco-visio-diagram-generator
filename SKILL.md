@@ -214,10 +214,15 @@ python -m cisco_visio.clone --template template.vsdx --spec samples\Clone-Sites-
 - `resources/Sample-Racks.vssx` — 8 complete populated racks (MDF A/B/C + IDF-1 Front & Rear)
 
 Every master is grouped (`SelectMode=0`, `LockGroup=1`, `LockWidth=1`, `LockHeight=1`,
-`LockAspect=1`, `LockRotate=1`, `LockTextEdit=1`) with all sub-shapes locked. Rebuild or turn
-any rack JSON spec into a stencil:
+`LockAspect=1`, `LockRotate=1`, `LockTextEdit=1`) with all sub-shapes locked. Install the
+pre-built stencils (and optional local `.venv` from `requirements.txt`) on any machine, or
+rebuild/package any rack JSON spec:
 
 ```powershell
+# Copy pre-built resources\*.vssx into My Shapes\Cisco\Rack-Resources\ (+ optional -SetupPython)
+powershell -ExecutionPolicy Bypass -File scripts\Install-CiscoVisio.ps1
+
+# Rebuild library stencils or package a custom rack spec
 python -m cisco_visio.build_stencils --out-dir resources --install-my-shapes
 python -m cisco_visio.build_stencils --from-spec samples\Rack-Elevation.json --output resources\Sample-Racks.vssx --install-my-shapes
 ```

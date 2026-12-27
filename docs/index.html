@@ -310,7 +310,9 @@ function showTab(id, btn) {
 
   <h3>Directory layout</h3>
   <pre><code>cisco-visio-diagram-generator\
+├── requirements.txt                &lt;-- Python deps (vsdx + pywin32; build_ooxml uses stdlib only)
 ├── scripts\
+│   ├── Install-CiscoVisio.ps1      &lt;-- installs rack .vssx stencils + optional local .venv setup
 │   ├── CiscoVisioDiagram.ps1       &lt;-- default PowerShell COM generator
 │   ├── cisco_visio\                &lt;-- Python COM port + non-COM OOXML (build_ooxml), cloner (clone), stencil builder (build_stencils)
 │   └── compare_vsdx.py             &lt;-- PowerShell &harr; Python parity checker
@@ -336,9 +338,10 @@ Test-Path "$env:USERPROFILE\Documents\My Shapes\Cisco\CISCONETWORKSHAPES_M.VSSX"
       Microsoft Visio (desktop) with the Cisco Network Shapes stencil (<code>CISCONETWORKSHAPES_M.VSSX</code>) installed. PowerShell 5.1+.
     </li>
     <li>
-      <strong>Clone the repo</strong>
+      <strong>Clone &amp; install</strong>
       <pre><code>git clone https://github.com/christopherwhull/cisco-visio-diagram-generator.git
-cd cisco-visio-diagram-generator</code></pre>
+cd cisco-visio-diagram-generator
+.\scripts\Install-CiscoVisio.ps1 -SetupPython   # copies rack .vssx stencils to My Shapes + creates .venv</code></pre>
     </li>
     <li>
       <strong>Run the generator</strong>

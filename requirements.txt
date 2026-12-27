@@ -1,0 +1,6 @@
+# Python dependencies for cisco-visio-diagram-generator
+# - build_ooxml.py uses the Python standard library only (no extra packages required)
+# - clone.py (fast non-COM tab cloner) requires vsdx
+# - cisco_visio (COM port), build_stencils.py, and compare_vsdx.py require pywin32 (Windows only)
+vsdx>=0.6.0
+pywin32>=306; sys_platform == "win32"
