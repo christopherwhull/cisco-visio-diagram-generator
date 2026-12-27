@@ -293,19 +293,24 @@ function showTab(id, btn) {
 
   <div class="req-grid">
     <div class="req-card">
-      <div class="req-label">PowerShell</div>
+      <div class="req-label">Python COM-less (Fastest)</div>
+      <div class="req-val">Python 3.10+</div>
+      <div class="req-note"><code>build_ooxml</code> uses Python stdlib only; <code>clone</code> uses <code>vsdx</code>. Builds &amp; clones <code>.vsdx</code> with <code>.vssx</code> stencils in &lt;1s — <strong>no Desktop Visio required</strong> (Windows, macOS, or Linux).</div>
+    </div>
+    <div class="req-card">
+      <div class="req-label">PowerShell (COM mode)</div>
       <div class="req-val">5.1 minimum</div>
       <div class="req-note">Ships with Windows 10 &amp; 11. PowerShell 7 also works. Declared via <code>#Requires -Version 5.1</code>.</div>
     </div>
     <div class="req-card">
-      <div class="req-label">Microsoft Visio</div>
+      <div class="req-label">Microsoft Visio (COM mode)</div>
       <div class="req-val">2016 (16.0) minimum</div>
-      <div class="req-note">Desktop app required — Standard or Professional. Click-to-Run (Microsoft 365) and MSI installs both work. Visio web-only does <strong>not</strong> expose COM automation.</div>
+      <div class="req-note">Desktop app (Standard or Professional) required only for COM builds, legacy binary <code>.vss</code> stencils, PNG export, and <code>build_stencils</code>.</div>
     </div>
     <div class="req-card">
-      <div class="req-label">Windows</div>
-      <div class="req-val">10 / Server 2016+</div>
-      <div class="req-note">COM automation is Windows-only. macOS and Linux are not supported.</div>
+      <div class="req-label">OS Support</div>
+      <div class="req-val">Cross-platform / Win10+</div>
+      <div class="req-note">COM-less OOXML/<code>vsdx</code> runs anywhere with Python 3.10+; COM automation is Windows 10 / Server 2016+ only.</div>
     </div>
   </div>
 

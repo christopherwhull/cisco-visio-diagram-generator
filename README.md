@@ -25,11 +25,13 @@ A PowerShell script (with a feature-matched Python `pywin32` port) that generate
 
 ## Requirements
 
-| Component | Minimum | Notes |
-|-----------|---------|-------|
-| **PowerShell** | 5.1 | Declared via `#Requires -Version 5.1`. Ships with Windows 10/11. PowerShell 7 also works. |
-| **Microsoft Visio** | 2016 (16.0) | Desktop app required — Standard or Professional. Visio web-only does not expose COM automation. Click-to-Run (Microsoft 365) and MSI installs both work. |
-| **Windows** | 10 / Server 2016 | COM automation is Windows-only. |
+| Mode | Component | Minimum | Notes |
+|------|-----------|---------|-------|
+| **COM-less (`build_ooxml.py`)** | **Python** | 3.10+ | Python standard library only — builds topology & rack `.vsdx` files from `.vssx` stencils in ~0.05–0.70s with **no Desktop Visio required** (Windows, macOS, or Linux). |
+| **COM-less (`clone.py`)** | **Python + `vsdx`** | 3.10+ / `vsdx>=0.6.0` | Duplicates archetype tabs and patches objects/Shape Data from JSON and/or CSV without Desktop Visio. |
+| **COM (`CiscoVisioDiagram.ps1` / `cisco_visio`)** | **PowerShell** | 5.1 | Declared via `#Requires -Version 5.1`. Ships with Windows 10/11. PowerShell 7 also works. |
+| **COM mode** | **Microsoft Visio** | 2016 (16.0) | Desktop app (Standard or Professional) required only for COM builds, legacy binary `.vss` stencils, per-page PNG export, and `build_stencils.py`. |
+| **COM mode** | **Windows** | 10 / Server 2016 | COM automation is Windows-only. |
 
 ### Cisco stencil — `CISCONETWORKSHAPES_M.VSSX`
 

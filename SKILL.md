@@ -1,30 +1,39 @@
 ---
 name: cisco-visio
 description: >
-  Generates Cisco-centric Visio diagrams (.vsdx) using Visio COM automation and the user's
-  installed Cisco stencils. Use this skill whenever the user wants to create or modify a
-  network diagram, topology map, rack diagram, WAN diagram, or wireless layout in Visio
-  format. Triggers on: "draw a diagram", "create a visio", "make a topology", "rack diagram",
-  "network map", "visio diagram", "cisco diagram", "draw the network", "diagram this", or any
-  request involving network layout, device placement, or connectivity visualization.
+  Generates Cisco and F5 Visio diagrams (.vsdx) using either native Visio COM automation
+  (PowerShell or Python pywin32) or fast COM-less Python OOXML / python-vsdx builders
+  (build_ooxml.py and clone.py) with installed Cisco/F5 stencils. Use this skill whenever the
+  user wants to create or update a network diagram, topology map, rack elevation, SD-WAN
+  overlay, wireless layout, cloned multi-site workbook, or grouped & locked rack stencil
+  (.vssx). Triggers on: "draw a diagram", "create a visio", "make a topology", "rack diagram",
+  "network map", "visio diagram", "cisco diagram", "draw the network", "diagram this",
+  "clone visio tabs", or any request involving network layout, device placement, or
+  connectivity visualization.
 ---
 
 # Cisco Visio Diagram Skill
 
-Generates `.vsdx` Visio files using **Visio COM automation** (PowerShell driving Visio
-directly). Cisco stencil shapes are placed with `Page.Drop()` — no XML editing, no ZIP
-manipulation. The result is a fully native Visio file with real Cisco icons.
+Generates native `.vsdx` Visio diagrams (and grouped & locked `.vssx` rack stencils) from
+structured JSON specs and CSV inventories using two complementary engines:
+
+- **COM-less Python OOXML / `python-vsdx` (fastest, no Visio launch):**
+  - `scripts/cisco_visio/build_ooxml.py` — builds topology & rack `.vsdx` files from scratch in ~0.05–0.70s using Python stdlib + `.vssx` stencils (cross-platform; no Desktop Visio required).
+  - `scripts/cisco_visio/clone.py` — duplicates golden template tabs and patches labels, connectors, tables, and Shape Data from JSON and/or CSV via `python-vsdx`.
+- **Native Visio COM automation (Windows Desktop Visio):**
+  - `scripts/CiscoVisioDiagram.ps1` (default COM) & `scripts/cisco_visio/` (`pywin32` port) — drives Desktop Visio via `Page.Drop()` for legacy binary `.vss` stencils, per-page PNG export, and `build_stencils.py` (`.vssx` resource stencil authoring).
 
 ## Requirements
 
-| Component | Minimum |
-|-----------|---------|
-| PowerShell | 5.1 (ships with Windows 10/11; PS7 also works) |
-| Microsoft Visio | 2016 / 16.0 desktop app — Standard or Professional |
-| Windows | 10 / Server 2016 |
+| Mode | Component | Minimum |
+|------|-----------|---------|
+| **COM-less (`build_ooxml.py`)** | Python | 3.10+ (stdlib only; `.vssx` stencils, works without Visio on Windows/macOS/Linux) |
+| **COM-less (`clone.py`)** | Python + `vsdx` | 3.10+ & `vsdx>=0.6.0` (no Desktop Visio required) |
+| **COM (`CiscoVisioDiagram.ps1` / `cisco_visio`)** | PowerShell / Windows / Visio | PS 5.1+ (or PS7), Windows 10/Server 2016+, Desktop Visio 2016/16.0+ (Standard or Professional) |
 
 The built-in Cisco stencil (`CISCONETWORKSHAPES_M.VSSX`) is loaded automatically from the
-Visio install. Extra stencils (grey icons, TelePresence, etc.) can be added via `spec.stencils[]`.
+Visio install. Extra stencils (rack `.vssx`/`.vss`, grey icons, F5 hardware, etc.) can be
+added via `spec.stencils[]`.
 
 ## Diagram types supported
 
