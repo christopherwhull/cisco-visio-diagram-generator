@@ -443,6 +443,17 @@ Tracked on [GitHub Issues](https://github.com/christopherwhull/cisco-visio-diagr
 
 Planned / under evaluation: line cards in rack chassis slots, edit mode for existing `.vsdx`, opt-in `-Strict` missing-master mode, and SVG/PDF export. *(Post-render OOXML defect validation `validate.py` shipped.)*
 
+### Future: Microsoft Visio MCP server (on hold)
+
+The plan is to support Microsoft's [Visio Desktop MCP Server](https://microsoft.github.io/Visio-Desktop-MCP-Server/) as an optional backend for reading, exporting and making small edits to generated drawings. It is a preview and **not yet ready to generate these diagrams**. In a test of the sample page `ACCESS-01` with version `1.0.0-preview.60663490` (2026-12-29), it placed the Cisco icons correctly and glued every link, but:
+
+- Connectors are always right-angled, so crossing links between redundant pairs share segments ([reported upstream](https://github.com/microsoft/Visio-Desktop-MCP-Server/issues/14)).
+- Text cannot be rotated or left/right aligned, so the VLAN and SSID table columns do not line up.
+- Text of 5–9 pt is saved as 12 pt when a drawing is created, and needs a second update to correct.
+- Unsupported formatting settings are ignored but reported as successful.
+
+This will be retested when diagonal connectors and text alignment are supported. Until then, use the generators in this repo.
+
 ## AI Agent Skill (Claude Code & Antigravity)
 
 This repo includes a `SKILL.md` usable as a [Claude Code](https://claude.ai/code) skill or discovered by Google Antigravity via `.agents/skills.json`, letting AI coding agents generate or update Cisco network diagrams directly from a conversation.
