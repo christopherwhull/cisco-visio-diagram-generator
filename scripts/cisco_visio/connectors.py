@@ -36,6 +36,22 @@ def build_conn_label(c, horizontal=False) -> str:
     return bw
 
 
+def visible_label_pos(pos, begin, end, from_box, to_box) -> float:
+    """Map a 0-1 position on the part of a diagonal link between the two device frames to a fraction
+    of its full length (ends sit at the device centres). Boxes are (cx, cy, width, height)."""
+    def exit_at(p, q, box):
+        ts = [1.0]
+        for i in (0, 1):
+            d = q[i] - p[i]
+            if abs(d) > 1e-9:
+                edge = box[i] + (box[i + 2] / 2.0 if d > 0 else -box[i + 2] / 2.0)
+                ts.append(max(0.0, (edge - p[i]) / d))
+        return min(ts)
+
+    t0, t1 = exit_at(begin, end, from_box), 1.0 - exit_at(end, begin, to_box)
+    return round(t0 + pos * (t1 - t0), 4) if t1 > t0 else pos
+
+
 def draw_connectors(page, ctx, app, shape_map):
     conns = ctx.ps.get("connectors") or []
     print(f"  [{ctx.name}] Drawing {len(conns)} connectors...")
@@ -72,6 +88,15 @@ def draw_connectors(page, ctx, app, shape_map):
             con.CellsU("BeginY").FormulaU = f"{fn}!PinY - {fn}!Height*0.5"
 
         if get(c, "diagonal"):
+            # Aim at the device centres. The connector sits behind the icons, so the line meets each
+            # icon's visible outline (Visio's own glue stops at frame corners, short of round icons).
+            # An explicit fromSide keeps its A-end attachment.
+            tn = ts.Name
+            if not side:
+                con.CellsU("BeginX").FormulaU = f"{fn}!PinX"
+                con.CellsU("BeginY").FormulaU = f"{fn}!PinY"
+            con.CellsU("EndX").FormulaU = f"{tn}!PinX"
+            con.CellsU("EndY").FormulaU = f"{tn}!PinY"
             try:
                 con.CellsU("ShapeRouteStyle").FormulaU = "2"
             except Exception:  # noqa: BLE001
@@ -103,7 +128,20 @@ def draw_connectors(page, ctx, app, shape_map):
 
         # labelPos: 0-1 along the connector, via the TextPosition control (TxtPinX is bound to it);
         # normalised against Width's sign so it always counts from the left/top end
-        if has(c, "labelPos"):
+        if get(c, "diagonal"):
+            def res(s, *cells):
+                return [s.CellsU(x).Result("in") for x in cells]
+            bx, by, ex, ey = res(con, "BeginX", "BeginY", "EndX", "EndY")
+            pos = float(c["labelPos"]) if has(c, "labelPos") else 0.5
+            if ex < bx:
+                pos = 1 - pos
+            box = ("PinX", "PinY", "Width", "Height")
+            pos = visible_label_pos(pos, (bx, by), (ex, ey), res(fs, *box), res(ts, *box))
+            if abs(ex - bx) > 0.05:
+                con.CellsU("Controls.TextPosition.X").FormulaU = f"Width*{ps_str(pos)}"
+            if abs(ey - by) > 0.05:
+                con.CellsU("Controls.TextPosition.Y").FormulaU = f"Height*{ps_str(pos)}"
+        elif has(c, "labelPos"):
             pos = float(c["labelPos"])
             try:
                 if con.CellsU("Width").Result("in") < 0:

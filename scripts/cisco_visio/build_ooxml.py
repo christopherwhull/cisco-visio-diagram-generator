@@ -19,7 +19,7 @@ import zipfile
 from datetime import datetime
 from xml.etree import ElementTree as ET
 
-from .connectors import build_conn_label
+from .connectors import build_conn_label, visible_label_pos
 from .legend import legend_rows
 from .nodes import ps_str, row_layout, safe_id, tier_layout
 from .pages import PageContext, build_vlan_ssid_content, public_path
@@ -530,6 +530,11 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
     f_sid, f_cx, f_cy, f_w, f_h = from_info["sid"], from_info["cx"], from_info["cy"], from_info["w"], from_info["h"]
     t_sid, t_cx, t_cy = to_info["sid"], to_info["cx"], to_info["cy"]
 
+    # Diagonal links aim at the device centres. The connector sits behind the icons, so the line meets
+    # each icon's visible outline. An explicit fromSide keeps its A-end attachment.
+    if diagonal and not from_side:
+        from_side = "middle"
+
     # Initial endpoint coordinates (clipped to shape edge for _WALKGLUE links)
     if from_side == "left":
         bx, by = f_cx - 0.30, f_cy - f_h / 2.0
@@ -541,7 +546,7 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
         bx, by = f_cx, f_cy
     else:
         bx, by = _edge_anchor(from_info, t_cx, t_cy)
-    ex, ey = _edge_anchor(to_info, bx, by)
+    ex, ey = (t_cx, t_cy) if diagonal else _edge_anchor(to_info, bx, by)
     dx, dy = ex - bx, ey - by
 
     sh = ET.Element(V("Shape"), {
@@ -579,13 +584,17 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
             "ToSheet": str(f_sid), "ToCell": "PinY", "ToPart": "3",
         })
 
-    _cell(sh, "EndX", f"{ex:g}", formula="_WALKGLUE(EndTrigger,BegTrigger,WalkPreference)")
-    _cell(sh, "EndY", f"{ey:g}", formula="_WALKGLUE(EndTrigger,BegTrigger,WalkPreference)")
-    _cell(sh, "EndTrigger", "2", formula=f"_XFTRIGGER(Sheet.{t_sid}!EventXFMod)")
-    connects_list.append({
-        "FromSheet": str(sid), "FromCell": "EndX", "FromPart": "12",
-        "ToSheet": str(t_sid), "ToCell": "PinY", "ToPart": "3",
-    })
+    if diagonal:
+        _cell(sh, "EndX", f"{ex:g}", formula=f"Sheet.{t_sid}!PinX")
+        _cell(sh, "EndY", f"{ey:g}", formula=f"Sheet.{t_sid}!PinY")
+    else:
+        _cell(sh, "EndX", f"{ex:g}", formula="_WALKGLUE(EndTrigger,BegTrigger,WalkPreference)")
+        _cell(sh, "EndY", f"{ey:g}", formula="_WALKGLUE(EndTrigger,BegTrigger,WalkPreference)")
+        _cell(sh, "EndTrigger", "2", formula=f"_XFTRIGGER(Sheet.{t_sid}!EventXFMod)")
+        connects_list.append({
+            "FromSheet": str(sid), "FromCell": "EndX", "FromPart": "12",
+            "ToSheet": str(t_sid), "ToCell": "PinY", "ToPart": "3",
+        })
 
     _cell(sh, "LayerMember", "0")
     _cell(sh, "WalkPreference", "3")
@@ -598,10 +607,13 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
         _cell(sh, "Comment", comment)
 
     # Always override Dynamic connector master's default TextPosition (0, -1) -> midpoint or labelPos
-    if label_pos is not None:
-        pos = float(label_pos)
+    if label_pos is not None or diagonal:
+        pos = float(label_pos) if label_pos is not None else 0.5
         if dx < 0:
             pos = 1.0 - pos
+        if diagonal:
+            pos = visible_label_pos(pos, (bx, by), (ex, ey), (f_cx, f_cy, f_w, f_h),
+                                    (t_cx, t_cy, to_info["w"], to_info["h"]))
         tx_v, ty_v = dx * pos, dy * pos
         tx_f, ty_f = f"Width*{ps_str(pos)}", f"Height*{ps_str(pos)}"
     else:

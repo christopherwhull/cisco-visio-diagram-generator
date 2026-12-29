@@ -1,0 +1,25 @@
+{
+  "diagram": {
+    "title": "Three-Device Connector Test",
+    "pageName": "Three Devices",
+    "pageWidthIn": 11,
+    "pageHeightIn": 8.5,
+    "legendUsedOnly": true
+  },
+  "nodes": [
+    { "id": "rtr1", "master": "Router", "label": "RTR1\n10.0.0.1", "labelSide": "left",
+      "x": 1.75, "y": 1.25, "width": 1.0, "height": 0.75, "tier": "wan" },
+    { "id": "sw1", "master": "Layer 3 switch", "label": "SW1\n10.0.0.2", "labelSide": "below",
+      "x": 1.75, "y": 4.75, "width": 1.0, "height": 0.75, "tier": "core" },
+    { "id": "fw1", "master": "Firewall", "label": "FW1\n10.0.0.6", "labelSide": "below",
+      "x": 6.0, "y": 4.75, "width": 1.0, "height": 0.75, "tier": "dmz" }
+  ],
+  "connectors": [
+    { "from": "rtr1", "to": "sw1", "linkType": "routed",
+      "aPort": "Gi0/0/0", "aIp": "10.0.0.1/30", "zPort": "Gi1/0/1", "zIp": "10.0.0.2/30" },
+    { "from": "sw1", "to": "fw1", "linkType": "trunk",
+      "aPort": "Gi1/0/2", "aIp": "Trunk", "zPort": "Gi0/1", "zIp": "Trunk" },
+    { "from": "rtr1", "to": "fw1", "linkType": "routed", "diagonal": true,
+      "aPort": "Gi0/0/1", "aIp": "10.0.0.5/30", "zPort": "Gi0/0", "zIp": "10.0.0.6/30" }
+  ]
+}

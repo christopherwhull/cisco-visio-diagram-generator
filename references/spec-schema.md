@@ -201,10 +201,10 @@ A node with a `tier` and no `y` is placed automatically (see `samples/Tier-Auto-
 | `bandwidth` | No | — | Circuit or tunnel speed (e.g. `"500 Mbps"`). Placed between A and Z on stacked labels, or on the final line for horizontal / `label`-only links; written to Shape Data as `Bandwidth` |
 | `tloc` | No | — | SD-WAN transport color for underlay links: `mpls`, `biz-internet`, `public-internet`, `lte`, `metro-ethernet`, `private1`, `private2`, `gold`, `silver`. Overrides line color and adds an `"Underlay: ..."` legend row |
 | `color` | No | — | Hex `#RRGGBB` line color override (wins over `linkType` and `tloc`) |
-| `diagonal` | No | `false` | `true` forces straight diagonal routing (`ShapeRouteStyle = 2`) instead of right-angle |
+| `diagonal` | No | `false` | `true` forces straight diagonal routing (`ShapeRouteStyle = 2`) instead of right-angle. The line runs center to center behind the icons, so it meets each icon's visible outline; an explicit `fromSide` still sets the A end |
 | `fromSide` | No | center glue | Offsets the A-end attachment: `"left"` or `"right"` (bottom ±0.30 in), `"center"` (bottom-center), or `"middle"` (shape center, line emerges from behind — use on `Cloud` shapes) |
 | `labelStack` | No | `false` | `true` stacks A over Z vertically even on horizontal links (use for short horizontal gaps) |
-| `labelPos` | No | `0.5` | `0`–`1` fraction along the connector via `Controls.TextPosition.X`, normalized left-to-right; use e.g. `0.33` / `0.67` on crossing link pairs |
+| `labelPos` | No | `0.5` | `0`–`1` fraction along the connector (on `diagonal` links, along the part between the two device frames) via `Controls.TextPosition.X`, normalized left-to-right; use e.g. `0.33` / `0.67` on crossing link pairs |
 
 **Label formatting rules:**
 - `linkType: "routed"` and `"wan"` combine `Interface IP(CIDR)` on a single line per end; other link types put interface and IP/mode on separate lines.

@@ -211,6 +211,25 @@ if ($spec.PSObject.Properties['stencils']) {
     }
 }
 
+# Map a 0-1 position on the part of a diagonal link between the two device frames to a fraction of
+# its full length (ends sit at the device centres). Points are (x, y); boxes are (cx, cy, w, h).
+function Get-FrameExit($p, $q, $box) {
+    $t = 1.0
+    foreach ($i in 0, 1) {
+        $d = $q[$i] - $p[$i]
+        if ([math]::Abs($d) -gt 1e-9) {
+            $edge = if ($d -gt 0) { $box[$i] + $box[$i + 2] / 2.0 } else { $box[$i] - $box[$i + 2] / 2.0 }
+            $t = [math]::Min($t, [math]::Max(0.0, ($edge - $p[$i]) / $d))
+        }
+    }
+    $t
+}
+function Get-VisibleLabelPos([double]$pos, $begin, $end, $fromBox, $toBox) {
+    $t0 = Get-FrameExit $begin $end $fromBox
+    $t1 = 1.0 - (Get-FrameExit $end $begin $toBox)
+    if ($t1 -gt $t0) { [math]::Round($t0 + $pos * ($t1 - $t0), 4) } else { $pos }
+}
+
 function To-VisBgr([string]$hex) {
     $h = $hex.TrimStart('#')
     $r = [Convert]::ToInt32($h.Substring(0,2),16)
@@ -1194,6 +1213,15 @@ try {
 
             $isDiagonal = $conn.PSObject.Properties['diagonal'] -and $conn.diagonal
             if ($isDiagonal) {
+                # Aim at the device centres. The connector sits behind the icons, so the line meets each
+                # icon's visible outline (Visio's own glue stops at frame corners, short of round icons).
+                # An explicit fromSide keeps its A-end attachment.
+                if (-not $fromSideVal) {
+                    $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX"
+                    $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY"
+                }
+                $connector.CellsU('EndX').FormulaU = "$($toShape.Name)!PinX"
+                $connector.CellsU('EndY').FormulaU = "$($toShape.Name)!PinY"
                 try { $connector.CellsU('ShapeRouteStyle').FormulaU = '2' } catch {}
             }
 
@@ -1229,7 +1257,17 @@ try {
             # cross (e.g. an X formed by a diagonal mesh), override with "labelPos" (0-1 fraction
             # of the connector's length) by moving that control, so the two labels land on either
             # side of the crossing instead of stacking on top of each other — e.g. 0.33 / 0.67.
-            if ($conn.PSObject.Properties['labelPos']) {
+            if ($isDiagonal) {
+                $p0 = @('BeginX', 'BeginY' | ForEach-Object { $connector.CellsU($_).Result('in') })
+                $p1 = @('EndX', 'EndY'     | ForEach-Object { $connector.CellsU($_).Result('in') })
+                $fb = @('PinX', 'PinY', 'Width', 'Height' | ForEach-Object { $fromShape.CellsU($_).Result('in') })
+                $tb = @('PinX', 'PinY', 'Width', 'Height' | ForEach-Object { $toShape.CellsU($_).Result('in') })
+                $lp = if ($conn.PSObject.Properties['labelPos']) { [double]$conn.labelPos } else { 0.5 }
+                if ($p1[0] -lt $p0[0]) { $lp = 1 - $lp }
+                $lp = Get-VisibleLabelPos $lp $p0 $p1 $fb $tb
+                if ([math]::Abs($p1[0] - $p0[0]) -gt 0.05) { $connector.CellsU('Controls.TextPosition.X').FormulaU = "Width*$lp" }
+                if ([math]::Abs($p1[1] - $p0[1]) -gt 0.05) { $connector.CellsU('Controls.TextPosition.Y').FormulaU = "Height*$lp" }
+            } elseif ($conn.PSObject.Properties['labelPos']) {
                 $labelPos = [double]$conn.labelPos
                 try {
                     # Width is signed (EndX - BeginX in the connector's local frame), so the same

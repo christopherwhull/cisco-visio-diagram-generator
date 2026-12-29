@@ -211,7 +211,7 @@ explicitly ask for it.
 | `aPort` / `zPort` | Interface name on A (from) / Z (to) end |
 | `aIp` / `zIp` | IP address or mode (Trunk, VLAN N) |
 | `aGw` / `zGw` | Gateway IP (routed links) |
-| `diagonal` | `true` for straight diagonal routing |
+| `diagonal` | `true` for a straight center-to-center line behind the icons (an explicit `fromSide` still sets the A end) |
 | `fromSide` | `"left"` or `"right"` to offset the A-end attachment point; `"center"` for bottom-centre; `"middle"` to start at the shape centre (use on clouds) |
 | `labelStack` | `true` to stack the A and Z labels on two lines even on a horizontal link — for short horizontal gaps |
 | `bandwidth` | Circuit or tunnel speed, e.g. `"500 Mbps"` — shown on the middle line between the A and Z labels (or as an extra line), and stored in the connector's Shape Data |

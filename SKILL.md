@@ -78,7 +78,7 @@ Create a spec file following the format in `references/spec-schema.md`.
 - `from`, `to` — node IDs to connect
 - `linkType` — `routed`, `trunk`, `access`, `wan`, `management`, `wireless`, `portchannel`, `ha`, `overlay`, `control`
 - `aPort`/`zPort`, `aIp`/`zIp`, `aGw`/`zGw` — A/Z end labels for interface, IP, gateway
-- `diagonal: true` — straight diagonal routing instead of right-angle
+- `diagonal: true` — straight center-to-center line behind the icons instead of right-angle routing (an explicit `fromSide` still sets the A end)
 - `fromSide` — `"left"` or `"right"` to offset A-end attachment; `"center"` = bottom-centre; `"middle"` = shape centre (line emerges from behind the shape — use on clouds)
 - `bandwidth` — circuit/tunnel speed (`"500 Mbps"`), drawn between the A and Z labels
 - `labelStack` — `true` stacks A over Z on a horizontal link (use when the gap is too short for side-by-side labels)
