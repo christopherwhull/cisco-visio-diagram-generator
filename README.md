@@ -40,6 +40,8 @@ A PowerShell script (with a feature-matched Python `pywin32` port) that generate
 
 **Tested on:** Visio Professional 2024 (LTSC, 64-bit), version 16.0.20729, on Windows 11 Pro. Visio 2016, 2019, 2021 and the Microsoft 365 desktop app share the same 16.0 major version and are expected to work, but have not been tested.
 
+**Also tested with draw.io:** `.vsdx` files from the COM-less builder (`build_ooxml.py`) import into draw.io Desktop 33.0.9 on Windows, checked with all 10 sample specs. Expect small differences: runs of spaces collapse, so VLAN/SSID table columns do not line up, and links that are not glued in the `.vsdx` do not follow a device when you move it. Files built before commit `360c09a` import as an empty page; rebuild them first. Output from the COM generators has not been tested in draw.io.
+
 ### Cisco stencil — `CISCONETWORKSHAPES_M.VSSX`
 
 The script checks two paths in order:
