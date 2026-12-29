@@ -142,6 +142,10 @@ python -m cisco_visio.drawio --spec ..\samples\SD-WAN-Overlay.json --output out\
 python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio
 ```
 
+![SD-WAN overlay open in draw.io Desktop with router DC-CEDGE1 selected and its device data shown in the Data panel](docs/preview-drawio.png)
+
+Device data carries over too: select a device and choose **Data** from the dropdown at the top of the right panel.
+
 With `--spec`, the `.vsdx` is also saved next to the `.drawio`. An existing output file is overwritten. Space-padded
 table columns stay aligned when the text box uses a monospace `fontName`. Known difference from Visio: in files built by
 the COM generators a node note's leader line is attached only at the device end and crosses the note text (use `--spec` to avoid this).

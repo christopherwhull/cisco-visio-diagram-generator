@@ -185,6 +185,7 @@
     <!-- TODO: add a preview for samples/Campus-Network-Sample.json (4 routers, 3 core, 6 distribution, 9 access, 15 AP) -->
     <button class="tab-btn" onclick="showTab('campus',this)">ACCESS-01 &mdash; Campus</button>
     <button class="tab-btn" onclick="showTab('sdwan',this)">SDWAN-01 &mdash; SD-WAN overlay</button>
+    <button class="tab-btn" onclick="showTab('drawio',this)">SDWAN-01 &mdash; in draw.io</button>
     <button class="tab-btn" onclick="showTab('rack-front',this)">RACKS &mdash; Elevation (Front)</button>
     <button class="tab-btn" onclick="showTab('rack-rear',this)">RACKS &mdash; Elevation (Rear)</button>
     <button class="tab-btn" onclick="showTab('demo',this)">&#9654; Build demo</button>
@@ -218,6 +219,10 @@
 <img src="preview-sdwan.png" alt="SD-WAN Overlay Topology">
 <div class="preview-caption">SD-WAN Overlay &mdash; SDWAN-01 &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; vManage / vBond / vSmart control plane &rarr; MPLS, Internet and LTE underlay coloured by TLOC &rarr; 3 cEdges in a full mesh of IPsec overlay tunnels &nbsp;|&nbsp; Bandwidth on every circuit and tunnel &nbsp;|&nbsp; Legend lists only the link types used &nbsp;|&nbsp; Sample: <code>samples/SD-WAN-Overlay.json</code></div>
 </div>
+  <div id="tab-drawio" class="tab-panel">
+    <img src="preview-drawio.png" alt="SD-WAN overlay open in draw.io Desktop with router DC-CEDGE1 selected and its hostname, IP address, tier and model shown in the Data panel">
+    <div class="preview-caption">The same SD-WAN page exported to draw.io &mdash; <code>DC-CEDGE1</code> selected, with its device data in the Data panel &nbsp;|&nbsp; Links stay attached and labels move with their devices &nbsp;|&nbsp; Exported with <code>cisco_visio.drawio</code> from <code>samples/SD-WAN-Overlay.json</code> &nbsp;|&nbsp; <a href="#drawio">How to export</a></div>
+  </div>
   <div id="tab-rack-front" class="tab-panel">
     <img src="preview-rack-elevation.png" alt="HQ Rack Elevations Front View: MDF Rack A Network, MDF Rack B Servers, MDF Rack C F5 Load Balancers, and IDF-1">
     <div class="preview-caption">Rack Elevations (Front) &mdash; HQ MDF &amp; IDF-1 &nbsp;|&nbsp; Tabloid 17&times;11&Prime; &nbsp;|&nbsp; Real Cisco (C9300, C9200, C9800-40, FPR3110, C8300, Nexus 93180YC-FX, UCS C220/C240) &amp; F5 BIG-IP (r5000, i5000) faceplates &nbsp;|&nbsp; Asset data from <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/samples/Rack-Elevation-Assets.csv" target="_blank" rel="noopener"><code>Rack-Elevation-Assets.csv</code></a> &nbsp;|&nbsp; Sample: <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/samples/Rack-Elevation.json" target="_blank" rel="noopener"><code>samples/Rack-Elevation.json</code></a></div>
@@ -407,6 +412,11 @@ powershell -ExecutionPolicy Bypass -File .claude\skills\cisco-visio\scripts\Inst
       <h3>Post-render defect validation</h3>
       <p><code>cisco_visio.validate</code> inspects any <code>.vsdx</code> in pure Python stdlib after render for <code>OUT_OF_BOUNDS</code>, <code>UNGLUED_CONNECTOR</code>, <code>OVERLAP</code>, <code>CONNECTOR_LABEL_COLLISION</code>, <code>CONNECTOR_OCCLUSION</code>, <code>TEXT_OVERFLOW</code>, <code>LOW_CONTRAST_TEXT</code>, and <code>FALLBACK_SHAPE</code>.</p>
     </div>
+    <div class="feat new">
+      <div class="icon">&#128260;</div>
+      <h3>draw.io export</h3>
+      <p><code>cisco_visio.drawio</code> turns a spec or generated <code>.vsdx</code> into an editable <code>.drawio</code> file with links attached, labels that move with their devices, and device data in the draw.io Data panel.</p>
+    </div>
     <div class="feat">
       <div class="icon">&#127775;</div>
       <h3>AI Agent skill</h3>
@@ -517,6 +527,10 @@ python -m cisco_visio.build_ooxml --spec ..\samples\Rack-Elevation.json --output
   <h3>Fast non-COM template cloner (JSON &amp; CSV)</h3>
   <p><code>python -m cisco_visio.clone</code> uses <code>python-vsdx</code> (<code>pip install vsdx</code>) to duplicate archetype tabs from a template <code>.vsdx</code> and patch labels, connectors, VLAN/SSID tables, info boxes, footers, and Shape Data across multiple sites in ~1 second.</p>
   <pre><code>python -m cisco_visio.clone --template template.vsdx --spec ..\samples\Clone-Sites-Sample.json --csv ..\samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths</code></pre>
+  <h3 id="drawio">draw.io export</h3>
+  <p><code>python -m cisco_visio.drawio</code> writes an editable <code>.drawio</code> file from a JSON spec or a generated <code>.vsdx</code>, all pages included. It needs <a href="https://github.com/jgraph/drawio-desktop/releases" target="_blank" rel="noopener">draw.io Desktop</a> (tested with 33.0.9 on Windows); Visio is not used. To see a device's data in draw.io, select it and choose <strong>Data</strong> from the dropdown at the top of the right panel.</p>
+  <pre><code>python -m cisco_visio.drawio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.drawio --public-paths
+python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio</code></pre>
   <h3>Post-render OOXML defect validator</h3>
   <p><code>python -m cisco_visio.validate</code> runs automatically after every build or clone (pass <code>--no-validate</code> / <code>-NoValidate</code> to skip, or <code>--strict-validate</code> for CI) to catch overlaps, label collisions, connector occlusion, unglued ends, text overflow, low contrast, and out-of-bounds shapes.</p>
   <pre><code>python -m cisco_visio.validate output\Enterprise-12-Sites.vsdx --strict --json</code></pre>
