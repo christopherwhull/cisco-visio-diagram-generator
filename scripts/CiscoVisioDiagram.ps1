@@ -21,6 +21,11 @@
 .PARAMETER Force
     Accepted for compatibility; output is always a new timestamped file.
 
+.PARAMETER Fast
+    Turn off Visio's screen updates, events and undo while each page is drawn (about a quarter to a
+    half less time on the samples; pages with many links gain least).
+    The previous settings are put back before the page is exported, and after an error.
+
 .PARAMETER KillExistingVisio
     Off by default. When set, force-closes any running Visio process and clears its recovery
     folder before starting. This is destructive to unsaved work in any other open Visio
@@ -37,6 +42,7 @@ param(
     [string]$PublicUser = 'johnsmith',
     [switch]$ListMasters,  # dump all master names from every loaded stencil then exit
     [switch]$KillExistingVisio,   # force-close any running Visio process and clear its recovery folder first (off by default — can discard unsaved work in other open Visio documents)
+    [switch]$Fast,         # turn off Visio's screen updates, events and undo while drawing
     [switch]$NoValidate   # skip post-render OOXML defect validation
 )
 
@@ -503,6 +509,13 @@ function Invoke-VisioAppMethod($app, [string]$name) {
 $visio   = $null
 $doc     = $null
 $ownProc = $false
+$fastSaved = [System.Collections.Generic.Stack[object]]::new()   # -Fast: (setting, previous value)
+function Restore-FastSettings {
+    while ($fastSaved.Count) {
+        $kv = $fastSaved.Pop()
+        try { Set-VisioAppProp $visio $kv[0] $kv[1] } catch { Write-Warning "-Fast: could not restore $($kv[0]): $($_.Exception.Message)" }
+    }
+}
 
 Write-Host "Connecting to Visio..."
 # Only kill hung Visio processes / wipe the recovery folder when explicitly requested —
@@ -973,6 +986,16 @@ try {
         } else {
             $page = $doc.Pages.Add()
         }
+        if ($Fast) {
+            # Remember the current values: the Visio may be the user's own
+            foreach ($kv in @(@('ScreenUpdating', 0), @('EventsEnabled', 0), @('ShowChanges', $false), @('UndoEnabled', $false))) {
+                try {
+                    $old = Get-VisioAppProp $visio $kv[0]
+                    Set-VisioAppProp $visio $kv[0] $kv[1]
+                    $fastSaved.Push(@($kv[0], $old))
+                } catch { Write-Warning "-Fast: could not set $($kv[0]): $($_.Exception.Message)" }
+            }
+        }
         $page.Name = $pgName
 
         $page.PageSheet.CellsU('PageWidth').FormulaU  = "$pgW"
@@ -1250,6 +1273,7 @@ try {
         }
 
         # Draw connectors
+        if ($Fast) { Set-VisioAppProp $visio 'ShowChanges' $true }   # with this off, Visio misplaces link ends and link labels
         Write-Host "  [$pgName] Drawing $($ps.connectors.Count) connectors..."
         $connIdx = 1
         # Inline InvokeMember (not the Get-VisioAppProp wrapper) — same COM-object-reference-
@@ -1421,6 +1445,8 @@ try {
 
             Write-Host "    Connected: $($conn.from) -> $($conn.to)"
         }
+
+        if ($Fast) { Set-VisioAppProp $visio 'ShowChanges' $false }
 
         # PoE budget per switch (sum of downstream poeW), shown in the switch's name label
         $poeW_map = @{}
@@ -1712,7 +1738,7 @@ try {
             $fPath = [regex]::Replace($fPath, '^' + [regex]::Escape($env:USERPROFILE), "C:\Users\$PublicUser", 'IgnoreCase')
             $fPath = [regex]::Replace($fPath, [regex]::Escape($env:USERNAME), $PublicUser, 'IgnoreCase')
         }
-        $fDoc.Text = "Document: $pgTitle`nFile: $fFileName`nPath: $fPath`nCreated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  |  Run time: $([math]::Round($elapsed.TotalSeconds,1))s"
+        $fDoc.Text = "Document: $pgTitle`nFile: $fFileName`nPath: $fPath`nCreated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  |  Draw time: $([math]::Round($elapsed.TotalSeconds,1))s"
         $fDoc.CellsU('FillForegnd').FormulaU    = "THEMEGUARD($(To-VisBgr $fBgColor))"
         $fDoc.CellsU('LineColor').FormulaU      = "THEMEGUARD($(To-VisBgr $fBgColor))"
         $fDoc.CellsU('Char.Size').FormulaU      = "$fFontSize pt"
@@ -1873,6 +1899,8 @@ try {
         foreach ($n in $tableBoxes) { $page.Shapes.ItemU($n).SendToBack() }
         foreach ($n in $tierBands)  { $page.Shapes.ItemU($n).SendToBack() }
 
+        if ($Fast) { Set-VisioAppProp $visio 'ShowChanges' $true }   # Visio refuses to group shapes while this is off
+
         # Group each device icon with its name label and its note box and leader, as group_device_<id>.
         # Labels and leaders are placed by formula from the icon (or note box). Visio overwrites or misplaces
         # those while grouping, so labels are fixed in place first and the formulas are put back afterwards:
@@ -1916,6 +1944,52 @@ try {
             Set-VisioAppProp $visio 'AlertResponse' 0
         }
 
+        # diagram.groupRows: devices of one tier standing in one horizontal row (centres within 0.1 in of the
+        # next) also become one group, group_row_<tier>_<n>, numbered top to bottom per tier
+        if ($ps.diagram.PSObject.Properties['groupRows'] -and $ps.diagram.groupRows) {
+            Set-VisioAppProp $visio 'AlertResponse' 2
+            try {
+                $tierDevs = [ordered]@{}
+                foreach ($n in $ps.nodes) {
+                    $tk = if ($n.PSObject.Properties['tier'] -and $n.tier) { "$($n.tier)".ToLower() } else { 'default' }
+                    if (-not $tierDevs.Contains($tk)) { $tierDevs[$tk] = @() }
+                    $tierDevs[$tk] += [pscustomobject]@{ Y = [double]$n.y + [double]$n.height / 2; Sid = ($n.id -replace '-','_'); Ix = $tierDevs[$tk].Count }
+                }
+                foreach ($tk in @($tierDevs.Keys)) {
+                    $rowOf = @{}; $rowNo = 0; $last = $null
+                    foreach ($dv in @($tierDevs[$tk] | Sort-Object Y, Ix)) {
+                        if ($null -eq $last -or $dv.Y - $last -gt 0.1) { $rowNo++; $rowOf[$rowNo] = @() }
+                        $rowOf[$rowNo] += $dv.Sid
+                        $last = $dv.Y
+                    }
+                    for ($ri = 1; $ri -le $rowNo; $ri++) {
+                        $rowName = "group_row_$($tk -replace '-','_')_$ri"
+                        $idOf = @{}
+                        foreach ($sh in @($page.Shapes)) { $idOf[$sh.Name] = $sh.ID }
+                        $ids = @(foreach ($sid in $rowOf[$ri]) {
+                            if ($idOf.ContainsKey("group_device_$sid")) { $idOf["group_device_$sid"] }
+                            elseif ($idOf.ContainsKey("node_$sid")) { $idOf["node_$sid"] }
+                        })
+                        if ($ids.Count -lt 2) { continue }
+                        try {
+                            $win = $visio.ActiveWindow
+                            $win.DeselectAll()
+                            foreach ($id in $ids) { [void]$win.Select($page.Shapes.ItemFromID($id), 2) }
+                            $grp = $win.Selection.Group()
+                            $win.DeselectAll()
+                            $grp.Name = $rowName
+                            $grp.CellsU('ObjType').FormulaU = '12'   # as for group_device_<id>
+                            Write-Host "  [$pgName] Grouped row $rowName ($($ids.Count) devices)"
+                        } catch {
+                            Write-Warning "  [$pgName] Could not group row ${rowName}: $($_.Exception.Message)"
+                        }
+                    }
+                }
+            } finally {
+                Set-VisioAppProp $visio 'AlertResponse' 0
+            }
+        }
+
         # Group non-connector shapes by class: each class (zones, tables, ...) becomes one
         # group, so a bordered box and the text inside it move together. Connectors stay ungrouped so
         # they keep their glue and routing. Zones are grouped first so their names are not caught by the
@@ -1955,11 +2029,27 @@ try {
             Set-VisioAppProp $visio 'AlertResponse' 0
         }
 
-        # Export PNG for every page — first page uses PreviewPath, others get -PageName suffix
+        Restore-FastSettings   # before the export
+    }
+
+    # Every page is drawn: put the final draw time in each footer (it was first written mid-page).
+    # It runs from the start of the script and leaves out the export and save.
+    $createdLine = "Created: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  |  Draw time: $([math]::Round(((Get-Date) - $scriptStart).TotalSeconds,1))s"
+    foreach ($page in @($doc.Pages)) {
+        foreach ($sh in @($page.Shapes)) {
+            $box = $null
+            if ($sh.Name -eq 'footer_doc') { $box = $sh }
+            elseif ($sh.Name -eq 'group_Footer') { foreach ($c in @($sh.Shapes)) { if ($c.Name -eq 'footer_doc') { $box = $c } } }
+            if ($box) { $box.Text = $box.Text -replace 'Created: [^\r\n]*$', $createdLine }
+        }
+    }
+
+    # Export PNG for every page — first page uses PreviewPath, others get -PageName suffix
+    foreach ($page in @($doc.Pages)) {
         $pagePng = if (-not $previewExported) {
             $PreviewPath
         } else {
-            [System.IO.Path]::ChangeExtension($PreviewPath, $null).TrimEnd('.') + "-$pgName.png"
+            [System.IO.Path]::ChangeExtension($PreviewPath, $null).TrimEnd('.') + "-$($page.Name).png"
         }
         Write-Host "Exporting preview: $pagePng"
         $page.Export($pagePng)
@@ -1974,7 +2064,7 @@ try {
     $doc = $null
 
     Write-Host ""
-    Write-Host "Done." -ForegroundColor Green
+    Write-Host "Done in $([math]::Round(((Get-Date) - $scriptStart).TotalSeconds,1))s, including export and save." -ForegroundColor Green
     Write-Host "  Diagram : $OutputPath"
     Write-Host "  Preview : $PreviewPath"
 
@@ -2036,6 +2126,7 @@ try {
     }
 
 } finally {
+    Restore-FastSettings
     if ($doc -ne $null)   { try { $doc.Saved = $true; $doc.Close() } catch {} }   # no save prompt after a failed build
     if ($allStencils)     { foreach ($st in $allStencils) { try { $st.Close() } catch {} } }
     if ($ownProc -and $visio -ne $null) { try { Invoke-VisioAppMethod $visio 'Quit' } catch {} }

@@ -4,6 +4,7 @@ import os
 import re
 from datetime import datetime
 
+from .nodes import device_rows, safe_id
 from .spec import get, has, title_case, camel_to_label
 from .styles import themeguard
 
@@ -210,7 +211,6 @@ def public_path(path: str, public_user: str) -> str:
 def add_footer(page, ctx: PageContext, project, output_path, started, public_user=None):
     if not ctx.shown("footer"):
         return
-    elapsed = (datetime.now() - started).total_seconds()
     fh = ctx.ly("footer", "height", 1.10)
     bot = ctx.ly("footer", "bottomMargin", 0.20)
     side = ctx.ly("footer", "sideMargin", 0.15)
@@ -232,7 +232,7 @@ def add_footer(page, ctx: PageContext, project, output_path, started, public_use
     d.Name = "footer_doc"
     shown_path = public_path(output_path, public_user) if public_user else output_path
     d.Text = (f"Document: {ctx.title}\nFile: {os.path.basename(output_path)}\nPath: {shown_path}\n"
-              f"Created: {datetime.now():%Y-%m-%d %H:%M:%S}  |  Run time: {round(elapsed, 1)}s")
+              + created_line(started))
     for cell, val in (("FillForegnd", themeguard(bg)), ("LineColor", themeguard(bg)), ("Char.Size", f"{fs} pt"),
                       ("Para.HorzAlign", "0"), ("VerticalAlign", "0")):
         d.CellsU(cell).FormulaU = val
@@ -245,6 +245,31 @@ def add_footer(page, ctx: PageContext, project, output_path, started, public_use
                           ("Para.HorzAlign", "0"), ("VerticalAlign", "0")):
             p.CellsU(cell).FormulaU = val
     print(f"  [{ctx.name}] Added doc footer.")
+
+
+def created_line(started) -> str:
+    """Last footer line. Draw time runs from the start of the script; it leaves out the export and save."""
+    now = datetime.now()
+    return f"Created: {now:%Y-%m-%d %H:%M:%S}  |  Draw time: {round((now - started).total_seconds(), 1)}s"
+
+
+def refresh_footers(doc, started):
+    """Once every page is drawn, put the final draw time in each footer (it was first written mid-page)."""
+    def find(shapes):
+        for i in range(1, shapes.Count + 1):
+            s = shapes.Item(i)
+            if s.Name == "footer_doc":
+                return s
+            hit = find(s.Shapes) if s.Name.startswith("group_Footer") else None
+            if hit is not None:
+                return hit
+        return None
+
+    line = created_line(started)
+    for i in range(1, doc.Pages.Count + 1):
+        box = find(doc.Pages.Item(i).Shapes)
+        if box is not None:
+            box.Text = re.sub(r"Created: [^\r\n]*$", line, box.Text)
 
 
 def final_z_order(page):
@@ -319,6 +344,25 @@ def group_devices(page, app):
                     s.CellsU(c).FormulaU = f
         if done:
             print(f"  [{page.Name}] Grouped {done} device(s) with their labels and notes")
+    finally:
+        app.AlertResponse = 0
+
+
+def group_rows(page, app, ps):
+    """diagram.groupRows: put each row of same-tier devices in one group_row_<tier>_<n> group."""
+    app.AlertResponse = 2
+    try:
+        for name, ids in device_rows(ps):
+            by_name = {page.Shapes.Item(i).Name: page.Shapes.Item(i) for i in range(1, page.Shapes.Count + 1)}
+            shapes = [by_name.get(f"group_device_{safe_id(n)}") or by_name.get(f"node_{safe_id(n)}") for n in ids]
+            shapes = [s for s in shapes if s is not None]
+            if len(shapes) < 2:
+                continue
+            try:
+                _group(page, app, shapes, name).CellsU("ObjType").FormulaU = "12"   # as in group_devices
+                print(f"  [{page.Name}] Grouped row {name} ({len(shapes)} devices)")
+            except Exception as exc:  # noqa: BLE001
+                print(f"WARNING: [{page.Name}] Could not group row {name}: {exc}")
     finally:
         app.AlertResponse = 0
 

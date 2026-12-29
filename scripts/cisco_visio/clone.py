@@ -525,7 +525,7 @@ def _apply_site_to_page(page, site_spec: dict, output_path: str, project: dict,
             f"Document: {doc_title}\n"
             f"File: {os.path.basename(output_path)}\n"
             f"Path: {shown_path}\n"
-            f"Created: {datetime.now():%Y-%m-%d %H:%M:%S}  |  Run time: {elapsed}s (vsdx clone)"
+            f"Created: {datetime.now():%Y-%m-%d %H:%M:%S}  |  Draw time: {elapsed}s (vsdx clone)"
         )
         _set_shape_text(footer_doc, footer_text)
 

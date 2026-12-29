@@ -55,6 +55,7 @@ A spec can be **multi-page** (top-level `pages[]` array) or **single-page** (pag
 | `legendEntries` | No | Built-in 7-row default | Custom array of `{ name, color, weight?, dash?, pattern? }` replacing the auto legend |
 | `legendYTop` | No | `4.40` | Deprecated shortcut for `layout.legend.yFromTop` |
 | `tierOrder` | No | `["wan","dmz","core","distribution","access","datacenter","management"]` | Top-to-bottom tier band order for auto-layout |
+| `groupRows` | No | `false` | `true` also groups each horizontal row of devices with the same `tier` (centers within 0.1 in of the next) as `group_row_<tier>_<n>`, numbered top to bottom per tier. Each device keeps its own group inside the row. Rows of one device are skipped |
 | `linkEntry` | No | `"center"` | Where links meet devices. `"center"`: `diagonal` links aim at the device centers. `"zone"`: links that change `tier`, or run between a `Cloud` and another device (ISP to router), use the top/bottom; links within a tier use the sides (top/bottom when one device sits directly above the other). `diagonal` links sharing an edge are spread along it. An explicit `fromSide` still sets the A end |
 | `contentStartX` | No | `0.4` | Left bound (in) for `row` / tier auto-layout |
 | `contentEndX` | No | `pageWidthIn * 0.65` | Right bound (in) for `row` / tier auto-layout |

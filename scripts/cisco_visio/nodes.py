@@ -31,6 +31,26 @@ def page_point(shape, dx="", dy="") -> tuple:
     return f"PNTX({p})", f"PNTY({p})"
 
 
+def device_rows(ps) -> list:
+    """diagram.groupRows: [(group name, [node ids])] for devices of one tier standing in one horizontal row
+    (centres within 0.1 in of the next), numbered top to bottom per tier. Single devices are left out."""
+    if not get(ps.get("diagram") or {}, "groupRows"):
+        return []
+    tiers = {}
+    for n in ps.get("nodes") or []:
+        tiers.setdefault(str(get(n, "tier", "default")).lower(), []).append((float(n["y"]) + float(n["height"]) / 2.0, n["id"]))
+    out = []
+    for tier, devs in tiers.items():
+        rows, last = [], None
+        for y, nid in sorted(devs, key=lambda d: d[0]):
+            if last is None or y - last > 0.1:
+                rows.append([])
+            rows[-1].append(nid)
+            last = y
+        out += [(f"group_row_{safe_id(tier)}_{i}", r) for i, r in enumerate(rows, start=1) if len(r) > 1]
+    return out
+
+
 def set_shape_data(shape, fields):
     """Add Prop rows (Shape Data) for every non-empty field; update in place if the row exists."""
     for key, val in fields.items():

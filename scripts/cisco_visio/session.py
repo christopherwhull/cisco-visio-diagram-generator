@@ -36,12 +36,17 @@ def resolve_stencils(spec_stencils):
     return paths
 
 
+# --fast: Visio does less work per COM call while a page is being drawn
+FAST_SETTINGS = (("ScreenUpdating", 0), ("EventsEnabled", 0), ("ShowChanges", False), ("UndoEnabled", False))
+
+
 class VisioSession:
     def __init__(self, kill_existing=False):
         self.app = None
         self.own_proc = False
         self.stencils = []
         self.master_index = {}
+        self.saved_settings = []
         self.unique_masters = 0
         pythoncom.CoInitialize()
         print("Connecting to Visio...")
@@ -116,7 +121,27 @@ class VisioSession:
         for k in sorted(source):
             print(f"{k}\t{source[k]}")
 
+    def fast_on(self):
+        """Apply FAST_SETTINGS, remembering the current values (the Visio may be the user's own)."""
+        for name, value in FAST_SETTINGS:
+            try:
+                old = getattr(self.app, name)
+                setattr(self.app, name, value)
+                self.saved_settings.append((name, old))
+            except (pythoncom.com_error, AttributeError) as exc:
+                print(f"WARNING: --fast: could not set {name}: {exc}")
+
+    def fast_off(self):
+        """Put the remembered settings back."""
+        while self.saved_settings:
+            name, old = self.saved_settings.pop()
+            try:
+                setattr(self.app, name, old)
+            except pythoncom.com_error as exc:
+                print(f"WARNING: --fast: could not restore {name}: {exc}")
+
     def close(self):
+        self.fast_off()
         for st in self.stencils:
             try:
                 st.Close()

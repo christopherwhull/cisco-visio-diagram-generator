@@ -21,6 +21,8 @@ A PowerShell script (with a feature-matched Python `pywin32` port) that generate
 - **Node notes / callouts** — attach config snippets or reminders (`notes`) as Consolas callout boxes with dashed leaders and Shape Data
 - **Structured VLAN & SSID tables** — defined as JSON arrays, rendered automatically
 - **Devices move as one object** — each icon is grouped with its name label and its note callout (`group_device_<id>`), and links stay attached when you drag the group. Click once for the group and again for the icon to see its Shape Data
+- **Faster Visio builds** — `--fast` (Python) or `-Fast` (PowerShell) turns off Visio's screen updates, events and undo while drawing; sample builds finished about a quarter to a half sooner, with the same result (pages with many links gain least)
+- **Optional row groups** — `diagram.groupRows: true` also groups each horizontal row of same-tier devices, so a whole access or core row moves together
 - **PoE budget totals** — calculates and displays cumulative PoE watts as a line in each switch's name label
 - **Branch info box** — dynamic top-right panel rendered from JSON fields
 - **Document footer** — file path (maskable via `-PublicPaths`), creation date, script run time, project metadata
@@ -264,6 +266,7 @@ Draw controllers, transports and edges on one page (see `samples/SD-WAN-Overlay.
 - `bandwidth` on any connector — circuit speed on underlay links (`"500 Mbps"`), or the bottleneck on a tunnel (`"up to 300 Mbps"`); drawn between the A and Z labels.
 - `color` on any connector — hex override for its line colour.
 - `diagram.linkEntry: "zone"` — links that change `tier` (and ISP cloud to router links) meet devices at the top/bottom; same-tier links meet them at the sides. Default `"center"`.
+- `diagram.groupRows: true` — each horizontal row of devices with the same `tier` also becomes one group (`group_row_<tier>_<n>`) holding the device groups. Default `false`.
 - `diagram.legendUsedOnly: true` — the legend lists only the link types the page uses. The legend box grows to fit its rows.
 - `fontName` on a text box (e.g. `"Consolas"`) — a monospace font keeps space-padded table columns aligned.
 

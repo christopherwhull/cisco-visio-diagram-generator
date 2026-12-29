@@ -4,6 +4,7 @@
     "title": "Campus network sample - 3 ISP",
     "pageName": "Campus",
     "linkEntry": "zone",
+    "groupRows": true,
     "pageWidthIn": 17,
     "pageHeightIn": 11,
     "printSetup": { "paperKind": 5, "landscape": true, "fitPagesX": 1, "fitPagesY": 1 },

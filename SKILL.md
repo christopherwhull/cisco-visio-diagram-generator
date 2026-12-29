@@ -94,6 +94,7 @@ Create a spec file following the format in `references/spec-schema.md`.
 - `bandwidth` on every SD-WAN data link: circuit speed on underlay links (`"500 Mbps"`), bottleneck on overlay tunnels (`"up to 300 Mbps"`) — rendered on the middle line between A and Z, or after the `label`; also written to Shape Data
 - `color` (hex) on any connector overrides its line colour
 - `diagram.linkEntry: "zone"` attaches links that change `tier` (and ISP cloud to router links) at the top/bottom of devices and same-tier links at the sides; default `"center"`
+- `diagram.groupRows: true` also groups each horizontal row of same-tier devices as `group_row_<tier>_<n>` (device groups stay inside it; one more click to reach a device); default `false`
 - `diagram.legendUsedOnly: true` lists only the link types the page uses; the legend box grows to fit
 - Controller stand-ins (no SD-WAN icons in the stencil): `Network management` = vManage, `Directory server` = vBond, `Software based server` = vSmart; edges use `Router`
 - Use `diagonal: true` on overlay and underlay links so they cross cleanly; put controllers in a top band, transport clouds in the middle, edges at the bottom, and offset vBond vertically so the vManage–vSmart line doesn't pass through it
@@ -179,6 +180,7 @@ The script:
 5. Draws connectors with `ConnectorToolDataObject`, glued to shapes
 6. Renders VLAN/SSID tables, info box, footer and connection legend, and adds each switch's PoE total to its name label (rack pages: draws rack frames, U numbers, faceplates, generic blocks and labels instead of nodes and links)
 7. Final z-order pass: tables and their boxes behind devices and links, tier bands at the very back
+   `-Fast` / `--fast` turns off Visio's screen updates, events and undo while drawing (about a quarter to a half less time on the samples, same output; off by default)
 8. Groups each device icon with its name label and its note box and leader as `group_device_<id>` (all three generators; links stay attached when the group is moved, and Shape Data stays on `node_<id>` inside it). The COM generators also group the other non-connector shapes by class: `group_Zones`, `group_Tables`, `group_FHRP`, `group_Racks`, `group_Legend`, `group_Footer`
 9. Creates missing output folders automatically, saves, exports a PNG preview per page, then reopens to verify shape count
 

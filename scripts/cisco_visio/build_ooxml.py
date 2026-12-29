@@ -21,7 +21,7 @@ from xml.etree import ElementTree as ET
 
 from .connectors import build_conn_label, visible_label_pos, zone_entries
 from .legend import legend_rows
-from .nodes import page_point, ps_str, row_layout, safe_id, tier_layout
+from .nodes import device_rows, page_point, ps_str, row_layout, safe_id, tier_layout
 from .pages import PageContext, build_vlan_ssid_content, public_path
 from .rack_csv import import_all
 from .racks import GENERIC_STYLE, page_racks, parse_date
@@ -662,9 +662,16 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
 
 
 def _group_device(gid: int, sid_name: str, icon, label=None, note=None, leader=None):
-    """Wrap a device icon, its name label and its note box + leader in one group_device_<id> shape, with
-    the structure Visio writes for a group: children in group coordinates, icon and note box scaling with
-    the group. Label and leader formulas refer to shapes in the same group, so they stay as they are."""
+    """Wrap a device icon, its name label and its note box + leader in one group_device_<id> shape.
+    Label and leader formulas refer to shapes in the same group, so they stay as they are."""
+    bottom_up = [el for el in (leader, icon, label, note) if el is not None]
+    return _group_shapes(gid, f"group_device_{sid_name}", bottom_up, [el for el in (icon, note) if el is not None],
+                         [el for el in (icon, label, note) if el is not None])
+
+
+def _group_shapes(gid: int, name: str, members: list, scaled: list, bounded: list):
+    """Group shape with the structure Visio writes: members (bottom to top) in group coordinates, those in
+    `scaled` resizing with the group. Its box covers the shapes in `bounded`."""
     def cells(el):
         return {c.get("N"): c for c in el.findall(V("Cell"))}
 
@@ -672,15 +679,13 @@ def _group_device(gid: int, sid_name: str, icon, label=None, note=None, leader=N
         return float(cs[n].get("V"))
 
     boxes = []
-    for el in (icon, label, note):
-        if el is not None:
-            c = cells(el)
-            w, h = num(c, "Width"), num(c, "Height")
-            boxes.append((num(c, "PinX") - w / 2.0, num(c, "PinY") - h / 2.0, num(c, "PinX") + w / 2.0, num(c, "PinY") + h / 2.0))
+    for el in bounded:
+        c = cells(el)
+        w, h = num(c, "Width"), num(c, "Height")
+        boxes.append((num(c, "PinX") - w / 2.0, num(c, "PinY") - h / 2.0, num(c, "PinX") + w / 2.0, num(c, "PinY") + h / 2.0))
     x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
     gw, gh = max(b[2] for b in boxes) - x0, max(b[3] for b in boxes) - y0
 
-    name = f"group_device_{sid_name}"
     grp = ET.Element(V("Shape"), {
         "ID": str(gid), "NameU": name, "IsCustomNameU": "1", "Name": name, "IsCustomName": "1",
         "Type": "Group", "LineStyle": "3", "FillStyle": "3", "TextStyle": "3",
@@ -695,15 +700,13 @@ def _group_device(gid: int, sid_name: str, icon, label=None, note=None, leader=N
     _cell(grp, "ObjType", "12")
 
     kids = ET.SubElement(grp, V("Shapes"))
-    for el in (leader, icon, label, note):   # bottom to top
-        if el is None:
-            continue
+    for el in members:
         for n, c in cells(el).items():
             if n in ("PinX", "BeginX", "EndX"):
                 c.set("V", f"{float(c.get('V')) - x0:g}")
             elif n in ("PinY", "BeginY", "EndY"):
                 c.set("V", f"{float(c.get('V')) - y0:g}")
-            if el in (icon, note) and n in ("PinX", "Width", "PinY", "Height"):
+            if el in scaled and n in ("PinX", "Width", "PinY", "Height"):
                 axis, size = ("Width", gw) if n in ("PinX", "Width") else ("Height", gh)
                 c.set("F", f"Sheet.{gid}!{axis}*{float(c.get('V')) / size:.12g}")
         kids.append(el)
@@ -1566,8 +1569,13 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
         _add_conn_geometry(ldr, dx_l, dy_l, diagonal=True)
         members[n["id"]]["leader"] = ldr
 
-    for nid, m in members.items():
-        z_devices.append(_group_device(alloc_id(), safe_id(nid), **m) if len(m) > 1 else m["icon"])
+    devices = {nid: _group_device(alloc_id(), safe_id(nid), **m) if len(m) > 1 else m["icon"]
+               for nid, m in members.items()}
+    for name, ids in device_rows(ps):   # diagram.groupRows
+        row = [devices.pop(i) for i in ids]
+        devices[name] = _group_shapes(alloc_id(), name, row, row, row)
+    top_devices = len(devices)
+    z_devices.extend(devices.values())
 
     # 7. Text boxes (including tier bands and VLAN/SSID tables)
     for tb in ps.get("textBoxes") or []:
@@ -1683,7 +1691,7 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
             f"Document: {ctx.title}\n"
             f"File: {os.path.basename(output_path)}\n"
             f"Path: {shown_path}\n"
-            f"Created: {datetime.now():%Y-%m-%d %H:%M:%S}  |  Run time: {elapsed}s (OOXML)"
+            f"Created: {datetime.now():%Y-%m-%d %H:%M:%S}  |  Draw time: {elapsed}s (OOXML)"
         )
         z_overlays.append(_make_rect(
             alloc_id(), "footer_doc",
@@ -1731,7 +1739,7 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
         "nodes": len(node_info),
         "connectors": conn_idx - 1,
         "rack_items": rack_items_placed,
-        "shapes": len(shapes_el) + sum(len(m) - 1 for m in members.values()),   # groups count as their members
+        "shapes": len(shapes_el) - top_devices + sum(len(m) for m in members.values()),   # groups count as their members
         "fallbacks": fallback_count + rack_fallbacks,
     }
     return page_bytes, _xml_bytes(prels, standalone=True), stats

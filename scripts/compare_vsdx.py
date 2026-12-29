@@ -3,7 +3,7 @@
 Shapes are matched by name on pages matched by name. Reports shapes missing on either side
 and differences in geometry, text, a few style cells, shape data (Prop rows) alt text and the Comment cell. The footer_doc text (time stamps,
 file name) is ignored. Shapes inside the generators' group_* groups are compared too, in page coordinates, along
-with the group they belong to and the routed path of each connector.
+with the group they belong to and the routed path and label position of each connector.
 
     python scripts/compare_vsdx.py reference.vsdx candidate.vsdx [--ignore-prefix node_ --ignore-prefix connector_]
     --ignore-groups compares against a file that was grouped differently
@@ -36,6 +36,13 @@ def path_of(s):
     return [tuple(round(s.CellsSRC(10, r, c).ResultIU, 2) for c in (0, 1)) for r in range(1, n)]
 
 
+def label_at(s):
+    """Position of a connector's text (its TextPosition control), relative to its begin point."""
+    if not s.OneD or not s.Text or not s.CellExistsU("Controls.TextPosition", 0):
+        return ()
+    return tuple(round(s.CellsU(c).ResultIU, 3) for c in ("Controls.TextPosition", "Controls.TextPosition.Y"))
+
+
 def read_doc(app, path):
     d = app.Documents.OpenEx(path, 2)   # read-only
     pages = {}
@@ -44,7 +51,7 @@ def read_doc(app, path):
             pg = d.Pages.Item(pi)
             shapes = {}
             for s, dx, dy, group in walk(pg.Shapes):
-                info = {"text": s.Text, "group": group, "path": path_of(s) if s.OneD else []}
+                info = {"text": s.Text, "group": group, "path": path_of(s) if s.OneD else [], "label": label_at(s)}
                 for c in GEOMETRY:
                     info[c] = round(s.CellsU(c).ResultIU + {"PinX": dx, "PinY": dy}.get(c, 0.0), 3)
                 for c in STYLE:
@@ -111,6 +118,9 @@ def main(argv=None):
             pr, pc = r[n]["path"], c[n]["path"]
             if len(pr) != len(pc) or any(abs(u - v) > 0.02 for p, q in zip(pr, pc) for u, v in zip(p, q)):
                 print(f"[{pname}] {n} path: {pr} vs {pc}"); problems += 1
+            lr, lc = r[n]["label"], c[n]["label"]
+            if len(lr) != len(lc) or any(abs(u - v) > 0.02 for u, v in zip(lr, lc)):
+                print(f"[{pname}] {n} label position: {lr} vs {lc}"); problems += 1
             for k in STYLE:
                 if r[n][k] != c[n][k]:
                     print(f"[{pname}] {n}.{k}: {r[n][k]!r} vs {c[n][k]!r}"); problems += 1

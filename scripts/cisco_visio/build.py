@@ -6,7 +6,8 @@ from datetime import datetime
 
 from . import __version__
 from .pages import (PageContext, setup_page, add_title_box, add_text_boxes, add_info_box,
-                    add_footer, final_z_order, group_by_class, group_devices)
+                    add_footer, final_z_order, group_by_class, group_devices, group_rows,
+                    refresh_footers)
 from .connectors import draw_connectors
 from .legend import add_legend
 from .notes import add_node_notes
@@ -33,6 +34,8 @@ def parse_args(argv=None):
                    help="skip post-render OOXML defect validation")
     p.add_argument("--strict-validate", "-StrictValidate", dest="strict_validate", action="store_true",
                    help="exit non-zero if validation finds any error or warning")
+    p.add_argument("--fast", "-Fast", dest="fast", action="store_true",
+                   help="turn off Visio's screen updates, events and undo while drawing")
     p.add_argument("--version", action="version", version=f"cisco_visio {__version__}")
     return p.parse_args(argv)
 
@@ -60,7 +63,6 @@ def main(argv=None):
         doc = session.docs.Add("")
         first_page = True
         first_spec = None
-        preview_done = False
         rack_items = 0
         for ps in spec.pages:
             if get(ps, "skip"):
@@ -74,6 +76,8 @@ def main(argv=None):
             else:
                 page = doc.Pages.Add()
             page.Name = ctx.name
+            if args.fast:
+                session.fast_on()
             setup_page(page, ctx)
             add_title_box(page, ctx)
 
@@ -85,7 +89,11 @@ def main(argv=None):
                 else:
                     rack_items += add_rack_page(page, ctx, racks, session)
             shape_map = place_nodes(page, ctx, session)
+            if args.fast:
+                session.app.ShowChanges = True   # with this off, Visio misplaces link ends and link labels
             draw_connectors(page, ctx, session.app, shape_map)
+            if args.fast:
+                session.app.ShowChanges = False
             add_poe_budgets(page, ctx, shape_map)
             add_fhrp_rings(page, ctx, shape_map)
             add_node_notes(page, ctx, session.app, shape_map)
@@ -96,13 +104,20 @@ def main(argv=None):
                        args.public_user if args.public_paths else None)
             add_legend(page, ctx)
             final_z_order(page)
+            if args.fast:
+                session.app.ShowChanges = True   # Visio refuses to group shapes while this is off
             group_devices(page, session.app)
+            group_rows(page, session.app, ps)
             group_by_class(page, session.app)
 
-            png = out_png if not preview_done else page_png_path(out_png, ctx.name)
+            session.fast_off()   # before the export
+
+        refresh_footers(doc, started)
+        for i in range(1, doc.Pages.Count + 1):
+            page = doc.Pages.Item(i)
+            png = out_png if i == 1 else page_png_path(out_png, page.Name)
             print(f"Exporting preview: {png}")
             page.Export(png)
-            preview_done = True
 
         session.app.AlertResponse = 1
         print(f"Saving: {out_vsdx}")
@@ -111,7 +126,7 @@ def main(argv=None):
         doc.Close()
         doc = None
 
-        print("\nDone.")
+        print(f"\nDone in {(datetime.now() - started).total_seconds():.1f}s, including export and save.")
         print(f"  Diagram : {out_vsdx}")
         print(f"  Preview : {out_png}")
         verify(session, out_vsdx, first_spec, rack_items)
@@ -122,6 +137,7 @@ def main(argv=None):
                 return 1
         return 0
     finally:
+        session.fast_off()
         if doc is not None:
             try:
                 doc.Saved = True   # a failed build must not stop on a save prompt
