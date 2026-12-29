@@ -1653,6 +1653,9 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
         conns_el = ET.SubElement(page_root, V("Connects"))
         for c_attr in connects_list:
             ET.SubElement(conns_el, V("Connect"), c_attr)
+    # Serialize before "" is re-registered to PNS below; otherwise every element
+    # gets an ns0: prefix, which Visio accepts but draw.io imports as an empty page.
+    page_bytes = _xml_bytes(page_root)
 
     # Page relationships (every master referenced on this page)
     ET.register_namespace("", PNS)
@@ -1673,7 +1676,7 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
         "shapes": len(shapes_el),
         "fallbacks": fallback_count + rack_fallbacks,
     }
-    return _xml_bytes(page_root), _xml_bytes(prels, standalone=True), stats
+    return page_bytes, _xml_bytes(prels, standalone=True), stats
 
 
 def _make_page_element(page_idx: int, ctx: PageContext):
