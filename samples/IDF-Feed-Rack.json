@@ -1,0 +1,327 @@
+{
+  "project": {
+    "revision": "A",
+    "projectName": "IDF feed rack - 4 panels, 4 switches"
+  },
+  "stencils": [
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\switches-catalyst-9000\\switches-catalyst-9000\\Switches - Catalyst 9000.vssx",
+    "%USERPROFILE%\\Documents\\My Shapes\\Panduit\\Panduit-Rack-Parts.vssx"
+  ],
+  "pages": [
+    {
+      "type": "rack",
+      "diagram": {
+        "pageName": "Rack Front",
+        "show": {
+          "legend": false,
+          "infoBox": false
+        },
+        "title": "IDF Feed Rack - Front"
+      },
+      "racks": [
+        {
+          "id": "r1",
+          "name": "IDF Feed Rack",
+          "uHeight": 24,
+          "items": [
+            {
+              "u": 24,
+              "ru": 1,
+              "label": "Fiber tray",
+              "detail": "Panduit FCE1U 1U",
+              "master": "FCE1U Front"
+            },
+            {
+              "u": 23,
+              "ru": 1,
+              "label": "Cable mgr 1",
+              "detail": "Panduit NMF1 1U horizontal",
+              "master": "NMF1 Front"
+            },
+            {
+              "u": 21,
+              "ru": 2,
+              "label": "IDF-1 feed",
+              "detail": "Panduit DP48688TGY 48-port Cat6",
+              "master": "DP48688TGY Front"
+            },
+            {
+              "u": 20,
+              "ru": 1,
+              "label": "Cable mgr 2",
+              "detail": "Panduit NMF1 1U horizontal",
+              "master": "NMF1 Front"
+            },
+            {
+              "u": 18,
+              "ru": 2,
+              "label": "IDF-2 feed",
+              "detail": "Panduit DP48688TGY 48-port Cat6",
+              "master": "DP48688TGY Front"
+            },
+            {
+              "u": 17,
+              "ru": 1,
+              "label": "Cable mgr 3",
+              "detail": "Panduit NMF1 1U horizontal",
+              "master": "NMF1 Front"
+            },
+            {
+              "u": 15,
+              "ru": 2,
+              "label": "IDF-3 feed",
+              "detail": "Panduit DP48688TGY 48-port Cat6",
+              "master": "DP48688TGY Front"
+            },
+            {
+              "u": 14,
+              "ru": 1,
+              "label": "Cable mgr 4",
+              "detail": "Panduit NMF1 1U horizontal",
+              "master": "NMF1 Front"
+            },
+            {
+              "u": 12,
+              "ru": 2,
+              "label": "IDF-4 feed",
+              "detail": "Panduit DP48688TGY 48-port Cat6",
+              "master": "DP48688TGY Front"
+            },
+            {
+              "u": 11,
+              "ru": 1,
+              "label": "Cable mgr 5",
+              "detail": "Panduit NMF1 1U horizontal",
+              "master": "NMF1 Front"
+            },
+            {
+              "u": 10,
+              "master": "C9300-48P Front",
+              "label": "SW1",
+              "detail": "C9300-48P"
+            },
+            {
+              "u": 9,
+              "ru": 1,
+              "label": "Cable mgr 6",
+              "detail": "Panduit NMF1 1U horizontal",
+              "master": "NMF1 Front"
+            },
+            {
+              "u": 8,
+              "master": "C9300-48P Front",
+              "label": "SW2",
+              "detail": "C9300-48P"
+            },
+            {
+              "u": 7,
+              "ru": 1,
+              "label": "Cable mgr 7",
+              "detail": "Panduit NMF1 1U horizontal",
+              "master": "NMF1 Front"
+            },
+            {
+              "u": 6,
+              "master": "C9300-48P Front",
+              "label": "SW3",
+              "detail": "C9300-48P"
+            },
+            {
+              "u": 5,
+              "ru": 1,
+              "label": "Cable mgr 8",
+              "detail": "Panduit NMF1 1U horizontal",
+              "master": "NMF1 Front"
+            },
+            {
+              "u": 4,
+              "master": "C9300-48P Front",
+              "label": "SW4",
+              "detail": "C9300-48P"
+            },
+            {
+              "u": 3,
+              "ru": 1,
+              "label": "Cable mgr 9",
+              "detail": "Panduit NMF1 1U horizontal",
+              "master": "NMF1 Front"
+            },
+            {
+              "u": 1,
+              "ru": 2,
+              "type": "ups",
+              "text": "UPS",
+              "label": "UPS",
+              "detail": "2U"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "rack",
+      "face": "rear",
+      "diagram": {
+        "pageName": "Rack Rear",
+        "show": {
+          "legend": false,
+          "infoBox": false
+        },
+        "title": "IDF Feed Rack - Rear"
+      },
+      "racks": [
+        {
+          "id": "r1",
+          "name": "IDF Feed Rack",
+          "uHeight": 24,
+          "items": [
+            {
+              "u": 24,
+              "ru": 1,
+              "label": "Fiber tray",
+              "detail": "Panduit FCE1U 1U",
+              "type": "fiber-panel",
+              "text": "Fiber tray (rear)"
+            },
+            {
+              "u": 23,
+              "ru": 1,
+              "label": "Cable mgr 1",
+              "detail": "Panduit NMF1 1U horizontal",
+              "type": "cable-manager",
+              "text": "Cable manager (rear)"
+            },
+            {
+              "u": 21,
+              "ru": 2,
+              "label": "IDF-1 feed",
+              "detail": "Panduit DP48688TGY 48-port Cat6",
+              "type": "patch-panel",
+              "text": "IDF-1 feed panel (rear)"
+            },
+            {
+              "u": 20,
+              "ru": 1,
+              "label": "Cable mgr 2",
+              "detail": "Panduit NMF1 1U horizontal",
+              "type": "cable-manager",
+              "text": "Cable manager (rear)"
+            },
+            {
+              "u": 18,
+              "ru": 2,
+              "label": "IDF-2 feed",
+              "detail": "Panduit DP48688TGY 48-port Cat6",
+              "type": "patch-panel",
+              "text": "IDF-2 feed panel (rear)"
+            },
+            {
+              "u": 17,
+              "ru": 1,
+              "label": "Cable mgr 3",
+              "detail": "Panduit NMF1 1U horizontal",
+              "type": "cable-manager",
+              "text": "Cable manager (rear)"
+            },
+            {
+              "u": 15,
+              "ru": 2,
+              "label": "IDF-3 feed",
+              "detail": "Panduit DP48688TGY 48-port Cat6",
+              "type": "patch-panel",
+              "text": "IDF-3 feed panel (rear)"
+            },
+            {
+              "u": 14,
+              "ru": 1,
+              "label": "Cable mgr 4",
+              "detail": "Panduit NMF1 1U horizontal",
+              "type": "cable-manager",
+              "text": "Cable manager (rear)"
+            },
+            {
+              "u": 12,
+              "ru": 2,
+              "label": "IDF-4 feed",
+              "detail": "Panduit DP48688TGY 48-port Cat6",
+              "type": "patch-panel",
+              "text": "IDF-4 feed panel (rear)"
+            },
+            {
+              "u": 11,
+              "ru": 1,
+              "label": "Cable mgr 5",
+              "detail": "Panduit NMF1 1U horizontal",
+              "type": "cable-manager",
+              "text": "Cable manager (rear)"
+            },
+            {
+              "u": 10,
+              "master": "C9300-48P Front",
+              "label": "SW1",
+              "detail": "C9300-48P"
+            },
+            {
+              "u": 9,
+              "ru": 1,
+              "label": "Cable mgr 6",
+              "detail": "Panduit NMF1 1U horizontal",
+              "type": "cable-manager",
+              "text": "Cable manager (rear)"
+            },
+            {
+              "u": 8,
+              "master": "C9300-48P Front",
+              "label": "SW2",
+              "detail": "C9300-48P"
+            },
+            {
+              "u": 7,
+              "ru": 1,
+              "label": "Cable mgr 7",
+              "detail": "Panduit NMF1 1U horizontal",
+              "type": "cable-manager",
+              "text": "Cable manager (rear)"
+            },
+            {
+              "u": 6,
+              "master": "C9300-48P Front",
+              "label": "SW3",
+              "detail": "C9300-48P"
+            },
+            {
+              "u": 5,
+              "ru": 1,
+              "label": "Cable mgr 8",
+              "detail": "Panduit NMF1 1U horizontal",
+              "type": "cable-manager",
+              "text": "Cable manager (rear)"
+            },
+            {
+              "u": 4,
+              "master": "C9300-48P Front",
+              "label": "SW4",
+              "detail": "C9300-48P"
+            },
+            {
+              "u": 3,
+              "ru": 1,
+              "label": "Cable mgr 9",
+              "detail": "Panduit NMF1 1U horizontal",
+              "type": "cable-manager",
+              "text": "Cable manager (rear)"
+            },
+            {
+              "u": 1,
+              "ru": 2,
+              "type": "ups",
+              "text": "UPS (rear)",
+              "label": "UPS",
+              "detail": "2U"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

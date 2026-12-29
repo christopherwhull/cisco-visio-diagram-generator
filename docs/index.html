@@ -293,6 +293,37 @@ function showTab(id, btn) {
     </div>
   </div>
 
+  <h3 id="idf-rack">Real Example: Conversation &rarr; IDF Feed Rack</h3>
+  <p>This 24U rack was built by asking for one change at a time. Each request edited the same JSON spec and rebuilt both pages. Rolled into one, the conversation comes down to this prompt:</p>
+
+  <div class="prompt-card">
+    <div class="prompt-label">Prompt, Summarized from the Conversation</div>
+    <div class="prompt-quote">&ldquo;Build a 24U IDF feed rack, front and rear. Put a fiber tray at the top, then four 48-port Panduit Ethernet feed panels and four 48-port switches, with a 1U Panduit horizontal cable manager above and below every panel and every switch (neighbors share one). Put a 2U UPS at the bottom.&rdquo;</div>
+    <img src="preview-idf-rack.png" alt="IDF feed rack, front: fiber tray, four 48-port Panduit panels, four C9300-48P switches, nine horizontal cable managers and a 2U UPS in a 24U rack" style="width:100%; display:block; margin:1rem 0; border-radius:6px;">
+    <img src="preview-idf-rack-rear.png" alt="IDF feed rack, rear: C9300-48P rear faceplates, with labeled blocks for the panels, cable managers, fiber tray and UPS" style="width:100%; display:block; margin:1rem 0; border-radius:6px;">
+    <div class="prompt-actions">
+      <a class="btn btn-primary" href="IDF-Feed-Rack.vsdx" download>&#8681; Download IDF-Feed-Rack.vsdx</a>
+      <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/samples/IDF-Feed-Rack.json" target="_blank" rel="noopener">Inspect the JSON Spec</a>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>Request (lightly edited)</th><th>Result</th></tr>
+    <tr><td>Make me a rack with 4 IDF feed panels, 4 switches and 5 horizontal cable managers</td><td>24U rack, 17U used</td></tr>
+    <tr><td>The 48-port feed panels should have 1U above and 1U below</td><td>Panels share managers; switches move below them</td></tr>
+    <tr><td>The switches need 1U above each and 1U at the bottom</td><td>Nine managers, 21U used</td></tr>
+    <tr><td>Put a fiber tray at the top</td><td>Tray at U24, everything else down one</td></tr>
+    <tr><td>Put a 2U UPS at the bottom</td><td>U2&ndash;U1, rack full</td></tr>
+  </table>
+  <table>
+    <tr><th>U</th><th>Equipment</th><th>Model</th></tr>
+    <tr><td>24</td><td>Fiber tray</td><td>Panduit FCE1U</td></tr>
+    <tr><td>23&ndash;11</td><td>IDF-1 to IDF-4 feed panels (2U each) with cable managers 1&ndash;5 around them</td><td>Panduit DP48688TGY, NMF1</td></tr>
+    <tr><td>10&ndash;3</td><td>SW1 to SW4 with cable managers 6&ndash;9 below each</td><td>Cisco C9300-48P, Panduit NMF1</td></tr>
+    <tr><td>2&ndash;1</td><td>UPS</td><td>Generic block</td></tr>
+  </table>
+  <p>The layout is one example, not a rule: the generators draw whatever positions the spec gives. The Panduit stencil is not included in this repo. If you rebuild the sample without a <code>Panduit-Rack-Parts.vssx</code> stencil containing <code>DP48688TGY Front</code>, <code>NMF1 Front</code> and <code>FCE1U Front</code>, those items are drawn as labeled placeholders.</p>
+
   <h3>Try Other Prompts with the Skill</h3>
   <ul class="prompt-list">
     <li><strong>Rack Elevation from CSV</strong>&ldquo;Build front and rear 42U MDF racks from my asset CSV using real Cisco C9300, FPR3110, Nexus 93180, and F5 r5000 faceplates with install/EOL dates in Shape Data.&rdquo;</li>

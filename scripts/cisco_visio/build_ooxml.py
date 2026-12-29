@@ -1090,6 +1090,12 @@ def _add_rack_elements(ctx: PageContext, racks: list, stencils: StencilLibrary,
                         _cell(sh, "Height", f"{target_h:g}", unit="IN")
                     _cell(sh, "LocPinX", f"{target_w / 2.0:g}", formula="Inh", unit="IN")
                     _cell(sh, "LocPinY", f"{target_h * loc_y_frac:g}", formula="Inh", unit="IN")
+                    if minfo["shape_type"] == "Foreign":
+                        # Single-picture faceplate: scale the picture with the shape, or Visio crops it
+                        _cell(sh, "ImgOffsetX", "0", formula="Inh", unit="IN")
+                        _cell(sh, "ImgOffsetY", "0", formula="Inh", unit="IN")
+                        _cell(sh, "ImgWidth", f"{target_w:g}", formula="Inh", unit="IN")
+                        _cell(sh, "ImgHeight", f"{target_h:g}", formula="Inh", unit="IN")
 
                 if ru_given and abs(drawn_ru - ru) > 0.3:
                     print(f"WARNING:   [{pg_name}] '{m_name}' is drawn {drawn_ru:,.1f} RU tall but placed as {ru} RU - check U{u}")
