@@ -38,6 +38,8 @@ A PowerShell script (with a feature-matched Python `pywin32` port) that generate
 | **COM mode** | **Microsoft Visio** | 2016 (16.0) | Desktop app (Standard or Professional) required only for COM builds, legacy binary `.vss` stencils, per-page PNG export, and `build_stencils.py`. |
 | **COM mode** | **Windows** | 10 / Server 2016 | COM automation is Windows-only. |
 
+**Tested on:** Visio Professional 2024 (LTSC, 64-bit), version 16.0.20729, on Windows 11 Pro. Visio 2016, 2019, 2021 and the Microsoft 365 desktop app share the same 16.0 major version and are expected to work, but have not been tested.
+
 ### Cisco stencil — `CISCONETWORKSHAPES_M.VSSX`
 
 The script checks two paths in order:
