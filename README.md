@@ -142,9 +142,9 @@ python -m cisco_visio.drawio --spec ..\samples\SD-WAN-Overlay.json --output out\
 python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio
 ```
 
-With `--spec`, the `.vsdx` is also saved next to the `.drawio`. An existing output file is overwritten. Known
-differences from Visio: runs of spaces collapse, so VLAN/SSID table columns do not line up, and in files built by the
-COM generators a node note's leader line is attached only at the device end and crosses the note text (use `--spec` to avoid this).
+With `--spec`, the `.vsdx` is also saved next to the `.drawio`. An existing output file is overwritten. Space-padded
+table columns stay aligned when the text box uses a monospace `fontName`. Known difference from Visio: in files built by
+the COM generators a node note's leader line is attached only at the device end and crosses the note text (use `--spec` to avoid this).
 
 ### Validation and rack stencils
 

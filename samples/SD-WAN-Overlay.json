@@ -22,7 +22,8 @@
         "pageHeightIn": 11,
         "printSetup": { "paperKind": 5, "landscape": true, "fitPagesX": 1, "fitPagesY": 1 },
         "legendYTop": 1.8,
-        "legendUsedOnly": true
+        "legendUsedOnly": true,
+        "style": { "connector": { "labelFontSize": 7 } }
       },
       "nodes": [
         { "id": "vmanage", "master": "Network management", "label": "vManage\nSys 1.1.1.1", "labelSide": "below",
@@ -49,7 +50,7 @@
       "connectors": [
         { "from": "mpls", "to": "dc",  "fromSide": "middle", "diagonal": true, "linkType": "wan", "tloc": "mpls", "bandwidth": "500 Mbps",
           "aPort": "PE-DC", "aIp": "172.16.0.1/30", "zPort": "Gi0/0/1", "zIp": "172.16.0.2/30" },
-        { "from": "inet", "to": "dc",  "fromSide": "middle", "diagonal": true, "linkType": "wan", "tloc": "biz-internet", "bandwidth": "1 Gbps",
+        { "from": "inet", "to": "dc",  "fromSide": "middle", "diagonal": true, "labelPos": 0.72, "linkType": "wan", "tloc": "biz-internet", "bandwidth": "1 Gbps",
           "aPort": "ISP1", "aIp": "203.0.113.1/30", "zPort": "Gi0/0/0", "zIp": "203.0.113.2/30" },
         { "from": "mpls", "to": "br1", "fromSide": "middle", "diagonal": true, "linkType": "wan", "tloc": "mpls", "bandwidth": "100 Mbps",
           "aPort": "PE-BR1", "aIp": "172.16.1.1/30", "zPort": "Gi0/0/1", "zIp": "172.16.1.2/30" },

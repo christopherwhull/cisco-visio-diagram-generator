@@ -4,6 +4,7 @@ draw.io Desktop does the .vsdx conversion; this module fixes what its importer g
   - link ends that follow a device by PinX/PinY formula are attached to it (draw.io only reads <Connect> rows)
   - connectors go back behind the devices, in the .vsdx stacking order (draw.io puts attached links on top)
   - each device's name label becomes a child of its icon, so both move together
+  - runs of spaces in text are kept, so space-padded table columns stay aligned
 
 Usage (from scripts\\):
   python -m cisco_visio.drawio --input diagram.vsdx --output diagram.drawio
@@ -104,8 +105,20 @@ def _vsdx_id(el):
     return m.group(1) if m else None
 
 
+def _keep_spaces(root) -> None:
+    """Make runs of spaces in label text non-breaking: draw.io labels are HTML, which collapses padded columns."""
+    for el in root.iter():
+        for attr in ("label", "value"):
+            text = el.get(attr)
+            if text and "  " in text:
+                el.set(attr, "".join(
+                    part if part.startswith("<") else re.sub(" {2,}", lambda m: "\u00a0" * len(m.group()), part)
+                    for part in re.split(r"(<[^>]*>)", text)))
+
+
 def _fix_page(root, shapes: list) -> dict:
-    """Reorder connectors and nest labels in one draw.io page's <root>."""
+    """Reorder connectors, nest labels and keep padded text columns in one draw.io page's <root>."""
+    _keep_spaces(root)
     rank = {sid: i for i, (sid, _) in enumerate(shapes)}
     name_of = dict(shapes)
     kids = [k for k in root if _cell_of(k) is not None]
