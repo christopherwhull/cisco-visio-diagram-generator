@@ -2,6 +2,10 @@
 
 A PowerShell script (with a feature-matched Python `pywin32` port) that generates multi-page Cisco and F5 network topology and rack-elevation diagrams (`.vsdx`) from a structured JSON specification, using native Visio COM automation and official vendor stencils.
 
+![Sample campus network diagram: two ISPs, firewalls, routers, distribution and access switches, and wireless access points](docs/readme-sample.png)
+
+*Sample output: the `ACCESS-01` page of [`samples/Company-Network-Branch-Offices.json`](samples/Company-Network-Branch-Offices.json).*
+
 ## Features
 
 - **Post-render defect validation (`validate.py`)** — pure OOXML checks after every build/clone for `OUT_OF_BOUNDS`, `UNGLUED_CONNECTOR`, `OVERLAP`, `CONNECTOR_LABEL_COLLISION`, `CONNECTOR_OCCLUSION`, `TEXT_OVERFLOW`, `LOW_CONTRAST_TEXT`, and `FALLBACK_SHAPE`
