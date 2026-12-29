@@ -18,6 +18,7 @@ structured JSON specs and CSV inventories using two complementary engines:
 - **COM-less Python OOXML / `python-vsdx` (fastest, no Visio launch):**
   - `scripts/cisco_visio/build_ooxml.py` — builds topology & rack `.vsdx` files from scratch in ~0.05–0.70s using Python stdlib + `.vssx` stencils (cross-platform; no Desktop Visio required).
   - `scripts/cisco_visio/clone.py` — duplicates golden template tabs and patches labels, connectors, tables, and Shape Data from JSON and/or CSV via `python-vsdx`.
+  - `scripts/cisco_visio/drawio.py` — exports a spec or generated `.vsdx` to an editable `.drawio` file (needs draw.io Desktop).
 - **Native Visio COM automation (Windows Desktop Visio):**
   - `scripts/CiscoVisioDiagram.ps1` (default COM) & `scripts/cisco_visio/` (`pywin32` port) — drives Desktop Visio via `Page.Drop()` for legacy binary `.vss` stencils, per-page PNG export, and `build_stencils.py` (`.vssx` resource stencil authoring).
 
@@ -213,6 +214,15 @@ tables, info boxes, footers, and Shape Data (`Prop.*`) without launching Visio (
 
 ```powershell
 python -m cisco_visio.clone --template template.vsdx --spec samples\Clone-Sites-Sample.json --csv samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths
+```
+
+**draw.io export (`cisco_visio.drawio`).** When the user wants to edit in draw.io, deliver a `.drawio` file from this
+command, not the `.vsdx`: draw.io's own `.vsdx` import puts connectors on top of the icons. Handles all pages, keeps
+links attached and behind the icons, and joins each name label to its device. Overwrites `--output`:
+
+```powershell
+python -m cisco_visio.drawio --spec samples\SD-WAN-Overlay.json --output out\sdwan.drawio --public-paths
+python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio
 ```
 
 **Post-render OOXML defect validator (`cisco_visio.validate`).** Runs automatically after every

@@ -598,10 +598,12 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
         _cell(sh, "BeginX", f"{bx:g}", formula="_WALKGLUE(BegTrigger,EndTrigger,WalkPreference)")
         _cell(sh, "BeginY", f"{by:g}", formula="_WALKGLUE(BegTrigger,EndTrigger,WalkPreference)")
         _cell(sh, "BegTrigger", "2", formula=f"_XFTRIGGER(Sheet.{f_sid}!EventXFMod)")
-        connects_list.append({
-            "FromSheet": str(sid), "FromCell": "BeginX", "FromPart": "9",
-            "ToSheet": str(f_sid), "ToCell": "PinY", "ToPart": "3",
-        })
+    # Listed for every link, not just _WALKGLUE ones: Visio follows the PinX/PinY formulas above, but
+    # draw.io ignores formulas and only attaches the ends that have a <Connect> row.
+    connects_list.append({
+        "FromSheet": str(sid), "FromCell": "BeginX", "FromPart": "9",
+        "ToSheet": str(f_sid), "ToCell": "PinX", "ToPart": "3",
+    })
 
     if e_off:
         _cell(sh, "EndX", f"{ex:g}", formula=f"Sheet.{t_sid}!PinX+{ps_str(e_off[0])} in")
@@ -613,10 +615,10 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
         _cell(sh, "EndX", f"{ex:g}", formula="_WALKGLUE(EndTrigger,BegTrigger,WalkPreference)")
         _cell(sh, "EndY", f"{ey:g}", formula="_WALKGLUE(EndTrigger,BegTrigger,WalkPreference)")
         _cell(sh, "EndTrigger", "2", formula=f"_XFTRIGGER(Sheet.{t_sid}!EventXFMod)")
-        connects_list.append({
-            "FromSheet": str(sid), "FromCell": "EndX", "FromPart": "12",
-            "ToSheet": str(t_sid), "ToCell": "PinY", "ToPart": "3",
-        })
+    connects_list.append({
+        "FromSheet": str(sid), "FromCell": "EndX", "FromPart": "12",
+        "ToSheet": str(t_sid), "ToCell": "PinX", "ToPart": "3",
+    })
 
     _cell(sh, "LayerMember", "0")
     _cell(sh, "WalkPreference", "3")
@@ -1500,6 +1502,10 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
         _cell(ldr, "EndX", f"{ex_l:g}", formula="_WALKGLUE(EndTrigger,BegTrigger,WalkPreference)")
         _cell(ldr, "EndY", f"{ey_l:g}", formula="_WALKGLUE(EndTrigger,BegTrigger,WalkPreference)")
         _cell(ldr, "EndTrigger", "2", formula=f"_XFTRIGGER(Sheet.{ni['sid']}!EventXFMod)")
+        connects_list.append({
+            "FromSheet": str(ldr_id), "FromCell": "BeginX", "FromPart": "9",
+            "ToSheet": str(nsid_box), "ToCell": "PinX", "ToPart": "3",
+        })
         connects_list.append({
             "FromSheet": str(ldr_id), "FromCell": "EndX", "FromPart": "12",
             "ToSheet": str(ni["sid"]), "ToCell": "PinY", "ToPart": "3",

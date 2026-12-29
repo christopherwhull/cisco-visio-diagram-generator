@@ -9,6 +9,7 @@ A PowerShell script (with a feature-matched Python `pywin32` port) that generate
 ## Features
 
 - **Post-render defect validation (`validate.py`)** — pure OOXML checks after every build/clone for `OUT_OF_BOUNDS`, `UNGLUED_CONNECTOR`, `OVERLAP`, `CONNECTOR_LABEL_COLLISION`, `CONNECTOR_OCCLUSION`, `TEXT_OVERFLOW`, `LOW_CONTRAST_TEXT`, and `FALLBACK_SHAPE`
+- **draw.io export (`drawio.py`)** — turns a spec or generated `.vsdx` into an editable `.drawio` file with links attached, connectors behind the icons, and labels that move with their devices
 - **Multi-page diagrams** — one tab per branch/site, all from a single JSON spec
 - **A/Z end connector labels** — each link shows port, IP, and gateway for both endpoints
 - **Clean device labels** — name/IP sit beside each icon (`labelSide`), never on it, and never bend links
@@ -40,7 +41,7 @@ A PowerShell script (with a feature-matched Python `pywin32` port) that generate
 
 **Tested on:** Visio Professional 2024 (LTSC, 64-bit), version 16.0.20729, on Windows 11 Pro. Visio 2016, 2019, 2021 and the Microsoft 365 desktop app share the same 16.0 major version and are expected to work, but have not been tested.
 
-**Also tested with draw.io:** `.vsdx` files from the COM-less builder (`build_ooxml.py`) import into draw.io Desktop 33.0.9 on Windows, checked with all 10 sample specs. Expect small differences: runs of spaces collapse, so VLAN/SSID table columns do not line up, and links that are not glued in the `.vsdx` do not follow a device when you move it. Files built before commit `360c09a` import as an empty page; rebuild them first. Output from the COM generators has not been tested in draw.io.
+**Also tested with draw.io:** draw.io Desktop 33.0.9 on Windows. To edit a diagram in draw.io, use the [draw.io export](#drawio-export) instead of opening the `.vsdx` directly: draw.io's own import puts connectors on top of the device icons and does not keep name labels with their devices. `.vsdx` files from `build_ooxml.py` built before commit `360c09a` import as an empty page; rebuild them first.
 
 ### Cisco stencil — `CISCONETWORKSHAPES_M.VSSX`
 
@@ -75,7 +76,7 @@ cisco-visio-diagram-generator\
 ├── scripts\
 │   ├── Install-CiscoVisio.ps1      ← installs rack .vssx stencils + optional .venv setup
 │   ├── CiscoVisioDiagram.ps1       ← default PowerShell COM generator
-│   ├── cisco_visio\                ← Python COM port + non-COM OOXML (build_ooxml), cloner (clone), stencil builder (build_stencils)
+│   ├── cisco_visio\                ← Python COM port + non-COM OOXML (build_ooxml), cloner (clone), draw.io export (drawio), stencil builder (build_stencils)
 │   └── compare_vsdx.py             ← PowerShell ↔ Python parity checker
 ├── resources\                      ← grouped & locked rack .vssx stencils (Rack-Frames, Rack-Components, Sample-Racks)
 ├── references\                     ← schema, color guide, stencil & rack master indexes
@@ -128,6 +129,24 @@ opening Visio. Accepts JSON (`--spec`), CSV (`--csv`), or both:
 ```powershell
 python -m cisco_visio.clone --template ..\samples\Campus-Network-Sample.vsdx --spec ..\samples\Clone-Sites-Sample.json --csv ..\samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths
 ```
+
+### draw.io export
+
+`scripts/cisco_visio/drawio.py` writes an editable `.drawio` file from a JSON spec or an existing generated
+`.vsdx`, all pages included. Links stay attached when you move a device, connectors stay behind the icons, and
+each name label moves with its device. It needs [draw.io Desktop](https://github.com/jgraph/drawio-desktop/releases)
+(found through `--drawio-exe`, `DRAWIO_EXE`, `PATH`, or the usual install folders); Visio is not used.
+
+```powershell
+python -m cisco_visio.drawio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.drawio --public-paths
+python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio
+```
+
+With `--spec`, the `.vsdx` is also saved next to the `.drawio`. An existing output file is overwritten. Known
+differences from Visio: runs of spaces collapse, so VLAN/SSID table columns do not line up, and in files built by the
+COM generators a node note's leader line is attached only at the device end and crosses the note text (use `--spec` to avoid this).
+
+### Validation and rack stencils
 
 **Post-render defect validation (`scripts/cisco_visio/validate.py`, cv-06).** Pure Python stdlib
 OOXML validator that runs automatically after `build_ooxml`, `clone`, `cisco_visio`, and
