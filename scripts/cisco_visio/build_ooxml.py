@@ -21,7 +21,7 @@ from xml.etree import ElementTree as ET
 
 from .connectors import build_conn_label, visible_label_pos, zone_entries
 from .legend import legend_rows
-from .nodes import ps_str, row_layout, safe_id, tier_layout
+from .nodes import page_point, ps_str, row_layout, safe_id, tier_layout
 from .pages import PageContext, build_vlan_ssid_content, public_path
 from .rack_csv import import_all
 from .racks import GENERIC_STYLE, page_racks, parse_date
@@ -579,26 +579,27 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
     _cell(sh, "LocPinX", f"{dx / 2.0:g}", formula="Inh")
     _cell(sh, "LocPinY", f"{dy / 2.0:g}", formula="Inh")
 
+    def pin_end(end, x, y, dev_sid, dx_f="", dy_f=""):
+        fx, fy = page_point(f"Sheet.{dev_sid}", dx_f, dy_f)
+        _cell(sh, f"{end}X", f"{x:g}", formula=fx)
+        _cell(sh, f"{end}Y", f"{y:g}", formula=fy)
+
+    bottom = f"-Sheet.{f_sid}!Height*0.5"
     if b_off:
-        _cell(sh, "BeginX", f"{bx:g}", formula=f"Sheet.{f_sid}!PinX+{ps_str(b_off[0])} in")
-        _cell(sh, "BeginY", f"{by:g}", formula=f"Sheet.{f_sid}!PinY+{ps_str(b_off[1])} in")
+        pin_end("Begin", bx, by, f_sid, f"+{ps_str(b_off[0])} in", f"+{ps_str(b_off[1])} in")
     elif from_side == "left":
-        _cell(sh, "BeginX", f"{bx:g}", formula=f"Sheet.{f_sid}!PinX-0.30 in")
-        _cell(sh, "BeginY", f"{by:g}", formula=f"Sheet.{f_sid}!PinY-Sheet.{f_sid}!Height*0.5")
+        pin_end("Begin", bx, by, f_sid, "-0.30 in", bottom)
     elif from_side == "right":
-        _cell(sh, "BeginX", f"{bx:g}", formula=f"Sheet.{f_sid}!PinX+0.30 in")
-        _cell(sh, "BeginY", f"{by:g}", formula=f"Sheet.{f_sid}!PinY-Sheet.{f_sid}!Height*0.5")
+        pin_end("Begin", bx, by, f_sid, "+0.30 in", bottom)
     elif from_side == "middle":
-        _cell(sh, "BeginX", f"{bx:g}", formula=f"Sheet.{f_sid}!PinX")
-        _cell(sh, "BeginY", f"{by:g}", formula=f"Sheet.{f_sid}!PinY")
+        pin_end("Begin", bx, by, f_sid)
     elif from_side == "center":
-        _cell(sh, "BeginX", f"{bx:g}", formula=f"Sheet.{f_sid}!PinX")
-        _cell(sh, "BeginY", f"{by:g}", formula=f"Sheet.{f_sid}!PinY-Sheet.{f_sid}!Height*0.5")
+        pin_end("Begin", bx, by, f_sid, "", bottom)
     else:
         _cell(sh, "BeginX", f"{bx:g}", formula="_WALKGLUE(BegTrigger,EndTrigger,WalkPreference)")
         _cell(sh, "BeginY", f"{by:g}", formula="_WALKGLUE(BegTrigger,EndTrigger,WalkPreference)")
         _cell(sh, "BegTrigger", "2", formula=f"_XFTRIGGER(Sheet.{f_sid}!EventXFMod)")
-    # Listed for every link, not just _WALKGLUE ones: Visio follows the PinX/PinY formulas above, but
+    # Listed for every link, not just _WALKGLUE ones: Visio follows the formulas above, but
     # draw.io ignores formulas and only attaches the ends that have a <Connect> row.
     connects_list.append({
         "FromSheet": str(sid), "FromCell": "BeginX", "FromPart": "9",
@@ -606,11 +607,9 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
     })
 
     if e_off:
-        _cell(sh, "EndX", f"{ex:g}", formula=f"Sheet.{t_sid}!PinX+{ps_str(e_off[0])} in")
-        _cell(sh, "EndY", f"{ey:g}", formula=f"Sheet.{t_sid}!PinY+{ps_str(e_off[1])} in")
+        pin_end("End", ex, ey, t_sid, f"+{ps_str(e_off[0])} in", f"+{ps_str(e_off[1])} in")
     elif diagonal:
-        _cell(sh, "EndX", f"{ex:g}", formula=f"Sheet.{t_sid}!PinX")
-        _cell(sh, "EndY", f"{ey:g}", formula=f"Sheet.{t_sid}!PinY")
+        pin_end("End", ex, ey, t_sid)
     else:
         _cell(sh, "EndX", f"{ex:g}", formula="_WALKGLUE(EndTrigger,BegTrigger,WalkPreference)")
         _cell(sh, "EndY", f"{ey:g}", formula="_WALKGLUE(EndTrigger,BegTrigger,WalkPreference)")
@@ -660,6 +659,55 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
     _add_conn_geometry(sh, dx, dy, diagonal=diagonal, side=side)
     _add_props_section(sh, props)
     return sh
+
+
+def _group_device(gid: int, sid_name: str, icon, label=None, note=None, leader=None):
+    """Wrap a device icon, its name label and its note box + leader in one group_device_<id> shape, with
+    the structure Visio writes for a group: children in group coordinates, icon and note box scaling with
+    the group. Label and leader formulas refer to shapes in the same group, so they stay as they are."""
+    def cells(el):
+        return {c.get("N"): c for c in el.findall(V("Cell"))}
+
+    def num(cs, n):
+        return float(cs[n].get("V"))
+
+    boxes = []
+    for el in (icon, label, note):
+        if el is not None:
+            c = cells(el)
+            w, h = num(c, "Width"), num(c, "Height")
+            boxes.append((num(c, "PinX") - w / 2.0, num(c, "PinY") - h / 2.0, num(c, "PinX") + w / 2.0, num(c, "PinY") + h / 2.0))
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    gw, gh = max(b[2] for b in boxes) - x0, max(b[3] for b in boxes) - y0
+
+    name = f"group_device_{sid_name}"
+    grp = ET.Element(V("Shape"), {
+        "ID": str(gid), "NameU": name, "IsCustomNameU": "1", "Name": name, "IsCustomName": "1",
+        "Type": "Group", "LineStyle": "3", "FillStyle": "3", "TextStyle": "3",
+    })
+    for n, v, f in (("PinX", x0 + gw / 2.0, None), ("PinY", y0 + gh / 2.0, None), ("Width", gw, None), ("Height", gh, None),
+                    ("LocPinX", gw / 2.0, "Width*0.5"), ("LocPinY", gh / 2.0, "Height*0.5")):
+        _cell(grp, n, f"{v:g}", formula=f)
+    for n in ("Angle", "FlipX", "FlipY", "ResizeMode"):
+        _cell(grp, n, "0")
+    # ObjType 4 = connectors route around the icon, not the group; 8 = holds placeable shapes, without which
+    # glued links stop following the group once the file is reopened
+    _cell(grp, "ObjType", "12")
+
+    kids = ET.SubElement(grp, V("Shapes"))
+    for el in (leader, icon, label, note):   # bottom to top
+        if el is None:
+            continue
+        for n, c in cells(el).items():
+            if n in ("PinX", "BeginX", "EndX"):
+                c.set("V", f"{float(c.get('V')) - x0:g}")
+            elif n in ("PinY", "BeginY", "EndY"):
+                c.set("V", f"{float(c.get('V')) - y0:g}")
+            if el in (icon, note) and n in ("PinX", "Width", "PinY", "Height"):
+                axis, size = ("Width", gw) if n in ("PinX", "Width") else ("Height", gh)
+                c.set("F", f"Sheet.{gid}!{axis}*{float(c.get('V')) / size:.12g}")
+        kids.append(el)
+    return grp
 
 
 def _order_connectors(conns: list, font_pt: float, pg_name: str) -> list:
@@ -1215,6 +1263,7 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
                 fhrp_role_lines.setdefault(m["node"], []).append(line)
 
     # 3. Nodes + outside labels
+    members = {}      # node_id -> icon, label, note, leader elements that become one group
     node_info = {}    # node_id -> {sid, cx, cy, w, h, lbl_bounds}
     fallback_count = 0
     for node in ps.get("nodes") or []:
@@ -1301,7 +1350,7 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
             if comment:
                 _cell(nshape, "Comment", comment)
             _add_props_section(nshape, props)
-        z_devices.append(nshape)
+        members[nid] = {"icon": nshape}
 
         lbl_bounds = None
         if not inside:
@@ -1337,7 +1386,7 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
                 horz_align=h_align, vert_align=0, margins_pt=0,
                 pin_x_f=px_f, pin_y_f=py_f, width_f=w_f,
             )
-            z_overlays.append(lbl_shape)
+            members[nid]["label"] = lbl_shape
             lbl_bounds = (lbl_px - lbl_w / 2.0, lbl_px + lbl_w / 2.0, lbl_py - lbl_h / 2.0, lbl_py + lbl_h / 2.0)
 
         node_info[nid] = {
@@ -1476,13 +1525,13 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
 
         nsid_box = alloc_id()
         box_cx, box_cy = left + nw_box / 2.0, top - nh_box / 2.0
-        z_overlays.append(_make_rect(
+        members[n["id"]]["note"] = _make_rect(
             nsid_box, f"note_{safe_id(n['id'])}",
             left=left, bottom=top - nh_box, width=nw_box, height=nh_box,
             text=ntext, fill_hex="#FFF9DB", line_hex="#BF9000", line_weight="0.5 pt",
             font_size=fs, font_name="Consolas", horz_align=0, vert_align=1,
             margins_pt=(3, 3, 2, 2), obj_type=4,
-        ))
+        )
         # Dashed leader from note box center formula to node edge
         ldr_id = alloc_id()
         ex_l, ey_l = _edge_anchor(ni, box_cx, box_cy)
@@ -1515,7 +1564,10 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
         _cell(ldr, "LineWeight", _pt_to_in("0.5 pt"), unit="PT")
         _cell(ldr, "LinePattern", "2")
         _add_conn_geometry(ldr, dx_l, dy_l, diagonal=True)
-        z_connectors.append(ldr)
+        members[n["id"]]["leader"] = ldr
+
+    for nid, m in members.items():
+        z_devices.append(_group_device(alloc_id(), safe_id(nid), **m) if len(m) > 1 else m["icon"])
 
     # 7. Text boxes (including tier bands and VLAN/SSID tables)
     for tb in ps.get("textBoxes") or []:
@@ -1679,7 +1731,7 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
         "nodes": len(node_info),
         "connectors": conn_idx - 1,
         "rack_items": rack_items_placed,
-        "shapes": len(shapes_el),
+        "shapes": len(shapes_el) + sum(len(m) - 1 for m in members.values()),   # groups count as their members
         "fallbacks": fallback_count + rack_fallbacks,
     }
     return page_bytes, _xml_bytes(prels, standalone=True), stats

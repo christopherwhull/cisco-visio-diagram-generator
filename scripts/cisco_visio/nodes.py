@@ -23,6 +23,14 @@ def safe_id(node_id) -> str:
     return str(node_id).replace("-", "_")
 
 
+def page_point(shape, dx="", dy="") -> tuple:
+    """Formulas (x, y) for a link end at a device's pin plus an offset such as "+0.30 in".
+    LOCTOPAR keeps them right when the device is inside a group, where PinX/PinY are group coordinates.
+    The last argument only names the link itself; any of its cells that no end depends on will do."""
+    p = f"LOCTOPAR(PNT({shape}!LocPinX{dx},{shape}!LocPinY{dy}),{shape}!Width,LineWeight)"
+    return f"PNTX({p})", f"PNTY({p})"
+
+
 def set_shape_data(shape, fields):
     """Add Prop rows (Shape Data) for every non-empty field; update in place if the row exists."""
     for key, val in fields.items():

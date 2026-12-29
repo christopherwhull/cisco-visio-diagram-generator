@@ -3,7 +3,8 @@
 draw.io Desktop does the .vsdx conversion; this module fixes what its importer gets wrong for these diagrams:
   - link ends that follow a device by PinX/PinY formula are attached to it (draw.io only reads <Connect> rows)
   - connectors go back behind the devices, in the .vsdx stacking order (draw.io puts attached links on top)
-  - each device's name label becomes a child of its icon, so both move together
+  - each device's name label and note box become children of its icon, so they move together. The .vsdx
+    device groups are flattened first: in draw.io a click then selects the icon, which holds the data
   - runs of spaces in text are kept, so space-padded table columns stay aligned
 
 Usage (from scripts\\):
@@ -24,7 +25,8 @@ from xml.etree import ElementTree as ET
 from .build_ooxml import RNS, V, VNS, R, _xml_bytes, build_ooxml_diagram
 
 LINK_NAME = re.compile(r"^(connector_\d+|note_.+_leader)$")   # the generators' names for links and note leaders
-PIN_REF = re.compile(r"^\s*Sheet\.(\d+)!PinX\b")
+PIN_REF = re.compile(r"^\s*(?:PNTX\(LOCTOPAR\(PNT\()?Sheet\.(\d+)!(?:Loc)?PinX\b")
+DEVICE_GROUP = "group_device_"
 
 
 def find_drawio(explicit: str = None) -> str:
@@ -53,6 +55,31 @@ def _page_parts(zf: zipfile.ZipFile) -> list:
     rels = {r.get("Id"): r.get("Target") for r in ET.fromstring(zf.read("visio/pages/_rels/pages.xml.rels"))}
     return [(p.get("Name"), "visio/pages/" + rels[p.find(V("Rel")).get(R("id"))])
             for p in ET.fromstring(zf.read("visio/pages/pages.xml")).findall(V("Page"))]
+
+
+def _flatten_device_groups(page_root) -> int:
+    """Replace each group_device_* shape by its members, in page coordinates."""
+    shapes, done = page_root.find(V("Shapes")), 0
+    for grp in list(shapes if shapes is not None else []):
+        if not (grp.get("NameU") or grp.get("Name") or "").startswith(DEVICE_GROUP):
+            continue
+        val = {c.get("N"): float(c.get("V")) for c in grp.findall(V("Cell"))
+               if c.get("N") in ("PinX", "PinY", "LocPinX", "LocPinY", "Angle", "FlipX", "FlipY")}
+        if any(val.get(n) for n in ("Angle", "FlipX", "FlipY")):
+            continue   # rotated or flipped by hand: leave it as a group
+        dx, dy = val["PinX"] - val["LocPinX"], val["PinY"] - val["LocPinY"]
+        at = list(shapes).index(grp)
+        shapes.remove(grp)
+        for i, sh in enumerate(list(grp.find(V("Shapes")))):
+            for c in sh.findall(V("Cell")):
+                off = {"PinX": dx, "BeginX": dx, "EndX": dx, "PinY": dy, "BeginY": dy, "EndY": dy}.get(c.get("N"))
+                if off is not None and c.get("V"):
+                    c.set("V", f"{float(c.get('V')) + off:g}")
+                    if (c.get("F") or "").startswith(f"Sheet.{grp.get('ID')}!"):
+                        del c.attrib["F"]
+            shapes.insert(at + i, sh)
+        done += 1
+    return done
 
 
 def _attach_formula_ends(page_root) -> int:
@@ -86,7 +113,8 @@ def _prepare_vsdx(src: str, dst: str) -> list:
         changed = {}
         for name, part in parts:
             root = ET.fromstring(zin.read(part))
-            if _attach_formula_ends(root):
+            flattened = _flatten_device_groups(root)
+            if _attach_formula_ends(root) or flattened:
                 changed[part] = _xml_bytes(root)
             shapes = [(s.get("ID"), s.get("NameU") or s.get("Name") or "")
                       for s in root.iterfind(f"{V('Shapes')}/{V('Shape')}")]
@@ -129,22 +157,27 @@ def _fix_page(root, shapes: list) -> dict:
     links.sort(key=lambda k: rank.get(_vsdx_id(k), len(rank)))
     ends = {_cell_of(k).get(a) for k in links for a in ("source", "target")}
 
-    # Name labels -> children of their icon (child geometry is relative to the parent)
+    # Name labels and note boxes -> children of their icon (child geometry is relative to the parent)
     by_name = {name_of.get(_vsdx_id(k)): k for k in top if _cell_of(k).get("vertex") == "1"}
-    labels = {}
+    attached = {}   # icon cell id -> [label, note box]
     for name, icon in by_name.items():
-        label = by_name.get("label_" + name[5:]) if name and name.startswith("node_") else None
-        if label is None:
+        if not name or not name.startswith("node_"):
             continue
-        ig, lg = _cell_of(icon).find("mxGeometry"), _cell_of(label).find("mxGeometry")
-        for axis in ("x", "y"):
-            lg.set(axis, f"{float(lg.get(axis, 0)) - float(ig.get(axis, 0)):g}")
-        _cell_of(label).set("parent", icon.get("id"))
+        parts = [by_name[p + name[5:]] for p in ("label_", "note_") if p + name[5:] in by_name]
+        if not parts:
+            continue
         ic = _cell_of(icon)
+        ig = ic.find("mxGeometry")
+        for part in parts:
+            pg = _cell_of(part).find("mxGeometry")
+            for axis in ("x", "y"):
+                pg.set(axis, f"{float(pg.get(axis, 0)) - float(ig.get(axis, 0)):g}")
+            _cell_of(part).set("parent", icon.get("id"))
         ic.set("style", (ic.get("style") or "").rstrip(";") + ";container=0;collapsible=0;recursiveResize=0;")
-        labels[icon.get("id")] = label
+        attached[icon.get("id")] = parts
 
-    moved = {id(k) for k in links} | {id(k) for k in labels.values()}
+    parts_of = [p for parts in attached.values() for p in parts]
+    moved = {id(k) for k in links} | {id(k) for k in parts_of}
     order, placed = [], False
     for k in kids:
         if id(k) in moved:
@@ -153,15 +186,14 @@ def _fix_page(root, shapes: list) -> dict:
             order.extend(links)
             placed = True
         order.append(k)
-        if k.get("id") in labels:
-            order.append(labels[k.get("id")])
+        order.extend(attached.get(k.get("id"), []))
     if not placed:
         order.extend(links)
     assert len(order) == len(kids), "draw.io page lost cells while reordering"
     for k in kids:
         root.remove(k)
     root.extend(order)
-    return {"links": len(links), "labels": len(labels)}
+    return {"links": len(links), "labels": len(parts_of)}
 
 
 def export_drawio(vsdx_path: str, output_path: str, *, drawio_exe: str = None, timeout: int = 300) -> dict:
@@ -226,7 +258,7 @@ def main(argv=None):
         sys.exit(str(e))
     short = False
     for s in res["pages"]:
-        print(f"  [{s['page']}] {s['links']} attached links, {s['labels']} labels joined to devices")
+        print(f"  [{s['page']}] {s['links']} attached links, {s['labels']} labels and notes joined to devices")
         if s["links"] != s["expected_links"]:
             short = True
             print(f"  [{s['page']}] WARN  expected {s['expected_links']} attached links")

@@ -1279,20 +1279,27 @@ try {
             $connector.CellsU('EndX').GlueTo($toShape.CellsU('PinX'))
             $connector.CellsU('EndY').GlueTo($toShape.CellsU('PinY'))
 
+            # Point a link end at a device's pin plus an offset such as "+0.30 in". LOCTOPAR keeps it right when
+            # the device is inside a group, where PinX/PinY are group coordinates. Its last argument only
+            # names the link itself; any of its cells that no end depends on will do.
+            function Get-PagePoint([string]$dev, [string]$dx = '', [string]$dy = '') {
+                $p = "LOCTOPAR(PNT($dev!LocPinX$dx,$dev!LocPinY$dy),$dev!Width,LineWeight)"
+                @("PNTX($p)", "PNTY($p)")
+            }
+            $fn = $fromShape.Name; $tn = $toShape.Name; $bottom = "-$fn!Height*0.5"
+            $beginAt = $null; $endAt = $null   # formulas (x, y); $null leaves Visio's glue
+
             $fromSideVal = if ($conn.PSObject.Properties['fromSide']) { $conn.fromSide } else { '' }
             if ($fromSideVal -eq 'left') {
-                $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX - 0.30 in"
-                $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY - $($fromShape.Name)!Height*0.5"
+                $beginAt = Get-PagePoint $fn '-0.30 in' $bottom
             } elseif ($fromSideVal -eq 'right') {
-                $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX + 0.30 in"
-                $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY - $($fromShape.Name)!Height*0.5"
+                $beginAt = Get-PagePoint $fn '+0.30 in' $bottom
             } elseif ($fromSideVal -eq 'middle') {
                 # Start at the shape's centre; the connector sits behind the node, so the line
                 # appears to come out of the shape (use on Cloud shapes whose outline doesn't fill the frame).
-                $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX"
-                $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY"
+                $beginAt = Get-PagePoint $fn
             } elseif ($fromSideVal -eq 'center') {
-                $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY - $($fromShape.Name)!Height*0.5"
+                $beginAt = Get-PagePoint $fn '' $bottom   # both cells: writing one of them unglues the other
             }
 
             $isDiagonal = $conn.PSObject.Properties['diagonal'] -and $conn.diagonal
@@ -1300,24 +1307,24 @@ try {
                 # Aim at the device centres. The connector sits behind the icons, so the line meets each
                 # icon's visible outline (Visio's own glue stops at frame corners, short of round icons).
                 # An explicit fromSide keeps its A-end attachment.
-                if (-not $fromSideVal) {
-                    $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX"
-                    $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY"
-                }
-                $connector.CellsU('EndX').FormulaU = "$($toShape.Name)!PinX"
-                $connector.CellsU('EndY').FormulaU = "$($toShape.Name)!PinY"
+                if (-not $fromSideVal) { $beginAt = Get-PagePoint $fn }
+                $endAt = Get-PagePoint $tn
                 try { $connector.CellsU('ShapeRouteStyle').FormulaU = '2' } catch {}
             }
             if ($zoneEntries.ContainsKey($specIdx) -and $zoneEntries[$specIdx].ContainsKey('side')) {
                 $connector.CellsU('ShapeRouteStyle').FormulaU = if ($zoneEntries[$specIdx].side) { '4' } else { '3' }
             } elseif ($zoneEntries.ContainsKey($specIdx)) {
                 $ze = $zoneEntries[$specIdx]
-                if ($ze.b) {
-                    $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX + $($ze.b[0]) in"
-                    $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY + $($ze.b[1]) in"
-                }
-                $connector.CellsU('EndX').FormulaU = "$($toShape.Name)!PinX + $($ze.e[0]) in"
-                $connector.CellsU('EndY').FormulaU = "$($toShape.Name)!PinY + $($ze.e[1]) in"
+                if ($ze.b) { $beginAt = Get-PagePoint $fn "+$($ze.b[0]) in" "+$($ze.b[1]) in" }
+                $endAt = Get-PagePoint $tn "+$($ze.e[0]) in" "+$($ze.e[1]) in"
+            }
+            if ($beginAt) {
+                $connector.CellsU('BeginX').FormulaU = $beginAt[0]
+                $connector.CellsU('BeginY').FormulaU = $beginAt[1]
+            }
+            if ($endAt) {
+                $connector.CellsU('EndX').FormulaU = $endAt[0]
+                $connector.CellsU('EndY').FormulaU = $endAt[1]
             }
 
             $connector.SendToBack()
@@ -1866,7 +1873,50 @@ try {
         foreach ($n in $tableBoxes) { $page.Shapes.ItemU($n).SendToBack() }
         foreach ($n in $tierBands)  { $page.Shapes.ItemU($n).SendToBack() }
 
-        # Group non-connector shapes by class: each class (zones, tables, devices, labels, ...) becomes one
+        # Group each device icon with its name label and its note box and leader, as group_device_<id>.
+        # Labels and leaders are placed by formula from the icon (or note box). Visio overwrites or misplaces
+        # those while grouping, so labels are fixed in place first and the formulas are put back afterwards:
+        # icon and label then share the group's coordinates, so the same formulas hold. Links to the device
+        # use Get-PagePoint, which works from outside the group.
+        Set-VisioAppProp $visio 'AlertResponse' 2
+        try {
+            $byName = [ordered]@{}
+            foreach ($sh in @($page.Shapes)) { $byName[$sh.Name] = $sh.ID }
+            $grouped = 0
+            foreach ($nodeName in @($byName.Keys | Where-Object { $_ -like 'node_*' })) {
+                $sid = $nodeName.Substring(5)
+                $mem = @($nodeName, "label_$sid", "note_$sid", "note_${sid}_leader" | Where-Object { $byName.Contains($_) })
+                if ($mem.Count -lt 2) { continue }
+                $keep = @()
+                foreach ($k in @(@{ N = "label_$sid"; C = 'PinX', 'PinY', 'Width', 'Height' }, @{ N = "note_${sid}_leader"; C = 'BeginX', 'BeginY' })) {
+                    if (-not $byName.Contains($k.N)) { continue }
+                    $sh = $page.Shapes.ItemFromID($byName[$k.N])
+                    foreach ($c in $k.C) { $keep += , @($sh, $c, $sh.CellsU($c).FormulaU) }
+                }
+                foreach ($k in $keep) { if ($k[0].Name -like 'label_*') { $k[0].CellsU($k[1]).ResultIU = $k[0].CellsU($k[1]).ResultIU } }
+                try {
+                    $win = $visio.ActiveWindow
+                    $win.DeselectAll()
+                    foreach ($m in $mem) { [void]$win.Select($page.Shapes.ItemFromID($byName[$m]), 2) }
+                    $grp = $win.Selection.Group()
+                    $win.DeselectAll()
+                    $grp.Name = "group_device_$sid"
+                    # ObjType 4 = connectors route around the icon, not the group; 8 = holds placeable shapes, without which
+                    # glued links stop following the group once the file is reopened
+                    $grp.CellsU('ObjType').FormulaU = '12'
+                    $grouped++
+                } catch {
+                    Write-Warning "  [$pgName] Could not group device ${sid}: $($_.Exception.Message)"
+                } finally {
+                    foreach ($k in $keep) { $k[0].CellsU($k[1]).FormulaU = $k[2] }
+                }
+            }
+            if ($grouped) { Write-Host "  [$pgName] Grouped $grouped device(s) with their labels and notes" }
+        } finally {
+            Set-VisioAppProp $visio 'AlertResponse' 0
+        }
+
+        # Group non-connector shapes by class: each class (zones, tables, ...) becomes one
         # group, so a bordered box and the text inside it move together. Connectors stay ungrouped so
         # they keep their glue and routing. Zones are grouped first so their names are not caught by the
         # Tables pattern. Alerts are suppressed while grouping so Visio cannot stop the build on a dialog.
@@ -1875,9 +1925,6 @@ try {
             foreach ($cg in @(
                 @{ Name = 'Zones';   Pattern = '^textbox_tier_' },
                 @{ Name = 'Tables';  Pattern = '^(textbox_|branch_info$)' },
-                # Devices are NOT grouped: device labels are positioned from their device's page
-                # coordinates, and grouping a device moves its label to the group origin.
-                @{ Name = 'Notes';   Pattern = '^note_' },
                 @{ Name = 'FHRP';    Pattern = '^fhrp_' },
                 @{ Name = 'Racks';   Pattern = '^rack_' },
                 @{ Name = 'Legend';  Pattern = '^legend_' },
@@ -1934,7 +1981,7 @@ try {
     # Verify first page node count
     $verDoc   = $visioDocs.Open($OutputPath)
     $verPage  = $verDoc.Pages.Item(1)
-    # Count recursively: shapes may sit inside the class groups (group_Devices etc.)
+    # Count recursively: shapes sit inside groups (group_device_<id>, group_Racks etc.)
     function Count-ShapesDeep($shapes, [string]$pattern) {
         $n = 0
         foreach ($sh in @($shapes)) {
@@ -1989,7 +2036,7 @@ try {
     }
 
 } finally {
-    if ($doc -ne $null)   { try { $doc.Close() } catch {} }
+    if ($doc -ne $null)   { try { $doc.Saved = $true; $doc.Close() } catch {} }   # no save prompt after a failed build
     if ($allStencils)     { foreach ($st in $allStencils) { try { $st.Close() } catch {} } }
     if ($ownProc -and $visio -ne $null) { try { Invoke-VisioAppMethod $visio 'Quit' } catch {} }
     if ($visio -ne $null) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($visio) | Out-Null }

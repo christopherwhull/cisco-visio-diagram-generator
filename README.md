@@ -20,6 +20,7 @@ A PowerShell script (with a feature-matched Python `pywin32` port) that generate
 - **Tier-based auto-layout** — omit `x`/`y` on nodes with a `tier` to place and space devices automatically across horizontal tier bands
 - **Node notes / callouts** — attach config snippets or reminders (`notes`) as Consolas callout boxes with dashed leaders and Shape Data
 - **Structured VLAN & SSID tables** — defined as JSON arrays, rendered automatically
+- **Devices move as one object** — each icon is grouped with its name label and its note callout (`group_device_<id>`), and links stay attached when you drag the group. Click once for the group and again for the icon to see its Shape Data
 - **PoE budget totals** — calculates and displays cumulative PoE watts as a line in each switch's name label
 - **Branch info box** — dynamic top-right panel rendered from JSON fields
 - **Document footer** — file path (maskable via `-PublicPaths`), creation date, script run time, project metadata
@@ -41,7 +42,7 @@ A PowerShell script (with a feature-matched Python `pywin32` port) that generate
 
 **Tested on:** Visio Professional 2024 (LTSC, 64-bit), version 16.0.20729, on Windows 11 Pro. Visio 2016, 2019, 2021 and the Microsoft 365 desktop app share the same 16.0 major version and are expected to work, but have not been tested.
 
-**Also tested with draw.io:** draw.io Desktop 33.0.9 on Windows. To edit a diagram in draw.io, use the [draw.io export](#drawio-export) instead of opening the `.vsdx` directly: draw.io's own import puts connectors on top of the device icons and does not keep name labels with their devices. `.vsdx` files from `build_ooxml.py` built before commit `360c09a` import as an empty page; rebuild them first.
+**Also tested with draw.io:** draw.io Desktop 33.0.9 on Windows. To edit a diagram in draw.io, use the [draw.io export](#drawio-export) instead of opening the `.vsdx` directly: draw.io's own import puts connectors on top of the device icons. `.vsdx` files from `build_ooxml.py` built before commit `360c09a` import as an empty page; rebuild them first.
 
 ### Cisco stencil — `CISCONETWORKSHAPES_M.VSSX`
 
@@ -134,7 +135,7 @@ python -m cisco_visio.clone --template ..\samples\Campus-Network-Sample.vsdx --s
 
 `scripts/cisco_visio/drawio.py` writes an editable `.drawio` file from a JSON spec or an existing generated
 `.vsdx`, all pages included. Links stay attached when you move a device, connectors stay behind the icons, and
-each name label moves with its device. It needs [draw.io Desktop](https://github.com/jgraph/drawio-desktop/releases)
+each device's name label and note move with its icon. It needs [draw.io Desktop](https://github.com/jgraph/drawio-desktop/releases)
 (found through `--drawio-exe`, `DRAWIO_EXE`, `PATH`, or the usual install folders); Visio is not used.
 
 ```powershell
@@ -147,8 +148,7 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio
 Device data carries over too: select a device and choose **Data** from the dropdown at the top of the right panel.
 
 With `--spec`, the `.vsdx` is also saved next to the `.drawio`. An existing output file is overwritten. Space-padded
-table columns stay aligned when the text box uses a monospace `fontName`. Known difference from Visio: in files built by
-the COM generators a node note's leader line is attached only at the device end and crosses the note text (use `--spec` to avoid this).
+table columns stay aligned when the text box uses a monospace `fontName`.
 
 ### Validation and rack stencils
 

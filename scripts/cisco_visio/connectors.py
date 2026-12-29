@@ -1,6 +1,6 @@
 """Dynamic connectors between nodes: glue, fromSide, link / TLOC styles, labels, labelPos,
 shape data and alt text. Ported from CiscoVisioDiagram.ps1 (Draw connectors)."""
-from .nodes import ps_str, set_shape_data
+from .nodes import page_point, ps_str, set_shape_data
 from .spec import get, has
 from .styles import LINK_STYLE, TLOC_STYLE, to_vis_bgr
 
@@ -151,19 +151,20 @@ def draw_connectors(page, ctx, app, shape_map):
         con.CellsU("EndX").GlueTo(ts.CellsU("PinX"))
         con.CellsU("EndY").GlueTo(ts.CellsU("PinY"))
 
+        def pin_end(end, dev, dx="", dy=""):
+            con.CellsU(f"{end}X").FormulaU, con.CellsU(f"{end}Y").FormulaU = page_point(dev, dx, dy)
+
         fn = fs.Name
         side = get(c, "fromSide", "")
+        bottom = f"-{fn}!Height*0.5"
         if side == "left":
-            con.CellsU("BeginX").FormulaU = f"{fn}!PinX - 0.30 in"
-            con.CellsU("BeginY").FormulaU = f"{fn}!PinY - {fn}!Height*0.5"
+            pin_end("Begin", fn, "-0.30 in", bottom)
         elif side == "right":
-            con.CellsU("BeginX").FormulaU = f"{fn}!PinX + 0.30 in"
-            con.CellsU("BeginY").FormulaU = f"{fn}!PinY - {fn}!Height*0.5"
+            pin_end("Begin", fn, "+0.30 in", bottom)
         elif side == "middle":
-            con.CellsU("BeginX").FormulaU = f"{fn}!PinX"
-            con.CellsU("BeginY").FormulaU = f"{fn}!PinY"
+            pin_end("Begin", fn)
         elif side == "center":
-            con.CellsU("BeginY").FormulaU = f"{fn}!PinY - {fn}!Height*0.5"
+            pin_end("Begin", fn, "", bottom)   # both cells: writing one of them unglues the other
 
         if get(c, "diagonal"):
             # Aim at the device centres. The connector sits behind the icons, so the line meets each
@@ -171,10 +172,8 @@ def draw_connectors(page, ctx, app, shape_map):
             # An explicit fromSide keeps its A-end attachment.
             tn = ts.Name
             if not side:
-                con.CellsU("BeginX").FormulaU = f"{fn}!PinX"
-                con.CellsU("BeginY").FormulaU = f"{fn}!PinY"
-            con.CellsU("EndX").FormulaU = f"{tn}!PinX"
-            con.CellsU("EndY").FormulaU = f"{tn}!PinY"
+                pin_end("Begin", fn)
+            pin_end("End", tn)
             try:
                 con.CellsU("ShapeRouteStyle").FormulaU = "2"
             except Exception:  # noqa: BLE001
@@ -182,10 +181,9 @@ def draw_connectors(page, ctx, app, shape_map):
         if entry and not entry[1]:
             con.CellsU("ShapeRouteStyle").FormulaU = "4" if entry[2] else "3"
         elif entry:
-            for (x, y), pt, name in ((("BeginX", "BeginY"), entry[0], fn), (("EndX", "EndY"), entry[1], ts.Name)):
+            for end, pt, name in (("Begin", entry[0], fn), ("End", entry[1], ts.Name)):
                 if pt:
-                    con.CellsU(x).FormulaU = f"{name}!PinX + {ps_str(pt[0])} in"
-                    con.CellsU(y).FormulaU = f"{name}!PinY + {ps_str(pt[1])} in"
+                    pin_end(end, name, f"+{ps_str(pt[0])} in", f"+{ps_str(pt[1])} in")
         con.SendToBack()
 
         lt = str(get(c, "linkType", "default")).lower()

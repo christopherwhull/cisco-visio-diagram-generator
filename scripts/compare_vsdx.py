@@ -2,9 +2,11 @@
 
 Shapes are matched by name on pages matched by name. Reports shapes missing on either side
 and differences in geometry, text, a few style cells, shape data (Prop rows) alt text and the Comment cell. The footer_doc text (time stamps,
-file name) is ignored.
+file name) is ignored. Shapes inside the generators' group_* groups are compared too, in page coordinates, along
+with the group they belong to and the routed path of each connector.
 
     python scripts/compare_vsdx.py reference.vsdx candidate.vsdx [--ignore-prefix node_ --ignore-prefix connector_]
+    --ignore-groups compares against a file that was grouped differently
 """
 import argparse
 import sys
@@ -18,6 +20,22 @@ STYLE = ("FillForegnd", "LineColor", "LinePattern", "LineWeight", "Char.Size", "
 SKIP_TEXT = {"footer_doc"}
 
 
+def walk(shapes, dx=0.0, dy=0.0, group=""):
+    """Yield (shape, page offset x, y, group name), going into group_* shapes but not into masters."""
+    for i in range(1, shapes.Count + 1):
+        s = shapes.Item(i)
+        yield s, dx, dy, group
+        if s.Name.startswith("group_"):
+            x, y = (s.CellsU(p).ResultIU - s.CellsU(q).ResultIU for p, q in (("PinX", "LocPinX"), ("PinY", "LocPinY")))
+            yield from walk(s.Shapes, dx + x, dy + y, s.Name)
+
+
+def path_of(s):
+    """Vertices of a connector's first geometry section, relative to its begin point."""
+    n = s.RowCount(10) if s.SectionExists(10, 0) else 0
+    return [tuple(round(s.CellsSRC(10, r, c).ResultIU, 2) for c in (0, 1)) for r in range(1, n)]
+
+
 def read_doc(app, path):
     d = app.Documents.OpenEx(path, 2)   # read-only
     pages = {}
@@ -25,11 +43,10 @@ def read_doc(app, path):
         for pi in range(1, d.Pages.Count + 1):
             pg = d.Pages.Item(pi)
             shapes = {}
-            for si in range(1, pg.Shapes.Count + 1):
-                s = pg.Shapes.Item(si)
-                info = {"text": s.Text}
+            for s, dx, dy, group in walk(pg.Shapes):
+                info = {"text": s.Text, "group": group, "path": path_of(s) if s.OneD else []}
                 for c in GEOMETRY:
-                    info[c] = round(s.CellsU(c).ResultIU, 3)
+                    info[c] = round(s.CellsU(c).ResultIU + {"PinX": dx, "PinY": dy}.get(c, 0.0), 3)
                 for c in STYLE:
                     try:
                         info[c] = s.CellsU(c).FormulaU
@@ -60,7 +77,10 @@ def main(argv=None):
     ap.add_argument("candidate")
     ap.add_argument("--ignore-prefix", action="append", default=[], help="skip shapes whose name starts with this")
     ap.add_argument("--tolerance", type=float, default=0.002, help="inches")
+    ap.add_argument("--ignore-groups", action="store_true", help="do not compare which group each shape is in")
     a = ap.parse_args(argv)
+    if a.ignore_groups:
+        a.ignore_prefix.append("group_")
 
     pythoncom.CoInitialize()
     app = dynamic.Dispatch("Visio.InvisibleApp")
@@ -86,6 +106,11 @@ def main(argv=None):
             for k in GEOMETRY:
                 if abs(r[n][k] - c[n][k]) > a.tolerance:
                     print(f"[{pname}] {n}.{k}: {r[n][k]} vs {c[n][k]}"); problems += 1
+            if r[n]["group"] != c[n]["group"] and not a.ignore_groups:
+                print(f"[{pname}] {n} group: {r[n]['group']!r} vs {c[n]['group']!r}"); problems += 1
+            pr, pc = r[n]["path"], c[n]["path"]
+            if len(pr) != len(pc) or any(abs(u - v) > 0.02 for p, q in zip(pr, pc) for u, v in zip(p, q)):
+                print(f"[{pname}] {n} path: {pr} vs {pc}"); problems += 1
             for k in STYLE:
                 if r[n][k] != c[n][k]:
                     print(f"[{pname}] {n}.{k}: {r[n][k]!r} vs {c[n][k]!r}"); problems += 1

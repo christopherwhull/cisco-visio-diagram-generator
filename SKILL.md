@@ -178,8 +178,9 @@ The script:
    colored rectangle if the master name is not found in any loaded stencil
 5. Draws connectors with `ConnectorToolDataObject`, glued to shapes
 6. Renders VLAN/SSID tables, info box, footer and connection legend, and adds each switch's PoE total to its name label (rack pages: draws rack frames, U numbers, faceplates, generic blocks and labels instead of nodes and links)
-7. Final z-order pass: tables and their boxes behind devices and links, tier bands at the very back (PowerShell also groups non-connector shapes by class: `group_Zones`, `group_Tables`, `group_Devices`, `group_Notes`, `group_FHRP`, `group_Racks`, `group_Legend`, `group_Footer`)
-8. Creates missing output folders automatically, saves, exports a PNG preview per page, then reopens to verify shape count
+7. Final z-order pass: tables and their boxes behind devices and links, tier bands at the very back
+8. Groups each device icon with its name label and its note box and leader as `group_device_<id>` (all three generators; links stay attached when the group is moved, and Shape Data stays on `node_<id>` inside it). The COM generators also group the other non-connector shapes by class: `group_Zones`, `group_Tables`, `group_FHRP`, `group_Racks`, `group_Legend`, `group_Footer`
+9. Creates missing output folders automatically, saves, exports a PNG preview per page, then reopens to verify shape count
 
 **Python version.** `scripts/cisco_visio/` does the same job through pywin32
 (`pip install pywin32`) and takes the same specs. Use it when the user asks for Python;
@@ -218,7 +219,7 @@ python -m cisco_visio.clone --template template.vsdx --spec samples\Clone-Sites-
 
 **draw.io export (`cisco_visio.drawio`).** When the user wants to edit in draw.io, deliver a `.drawio` file from this
 command, not the `.vsdx`: draw.io's own `.vsdx` import puts connectors on top of the icons. Handles all pages, keeps
-links attached and behind the icons, and joins each name label to its device. Overwrites `--output`:
+links attached and behind the icons, and joins each name label and note to its device. Overwrites `--output`:
 
 ```powershell
 python -m cisco_visio.drawio --spec samples\SD-WAN-Overlay.json --output out\sdwan.drawio --public-paths

@@ -259,17 +259,68 @@ def final_z_order(page):
 
 
 # Non-connector classes that become one group each, in the same order as the PowerShell script.
-# Devices stay ungrouped: device labels are placed from the device's page coordinates, and Visio
-# moves a label to the group origin when its device is grouped.
+# Each device is grouped with its own label and note instead (group_devices).
 GROUP_CLASSES = [
     ("Zones",   r"^textbox_tier_"),
     ("Tables",  r"^(textbox_|branch_info$)"),
-    ("Notes",   r"^note_"),
     ("FHRP",    r"^fhrp_"),
     ("Racks",   r"^rack_"),
     ("Legend",  r"^legend_"),
     ("Footer",  r"^footer_"),
 ]
+
+
+def _group(page, app, shapes, name):
+    win = app.ActiveWindow
+    win.DeselectAll()
+    for s in shapes:
+        win.Select(s, 2)  # visSelect = add
+    grp = win.Selection.Group()
+    win.DeselectAll()
+    grp.Name = name
+    return grp
+
+
+def group_devices(page, app):
+    """Group each device icon with its name label and its note box and leader, as group_device_<id>.
+
+    Labels and leaders are placed by formula from the icon (or note box). Visio overwrites or misplaces
+    those while grouping, so labels are fixed in place first and the formulas are put back afterwards:
+    icon and label then share the group's coordinates, so the same formulas hold. Links to the device
+    use page_point(), which works from outside the group.
+    """
+    by_name = {page.Shapes.Item(i).Name: page.Shapes.Item(i) for i in range(1, page.Shapes.Count + 1)}
+    done = 0
+    app.AlertResponse = 2
+    try:
+        for name, icon in by_name.items():
+            if not name.startswith("node_"):
+                continue
+            sid = name[5:]
+            label, note, leader = (by_name.get(n) for n in (f"label_{sid}", f"note_{sid}", f"note_{sid}_leader"))
+            members = [s for s in (icon, label, note, leader) if s is not None]
+            if len(members) < 2:
+                continue
+            keep = [(s, c, s.CellsU(c).FormulaU) for s, cells in ((label, ("PinX", "PinY", "Width", "Height")),
+                                                                  (leader, ("BeginX", "BeginY")))
+                    if s is not None for c in cells]
+            for s, c, _ in keep:
+                if s is label:
+                    s.CellsU(c).ResultIU = s.CellsU(c).ResultIU
+            try:
+                # ObjType 4 = connectors route around the icon, not the group; 8 = holds placeable shapes, without which
+                # glued links stop following the group once the file is reopened
+                _group(page, app, members, f"group_device_{sid}").CellsU("ObjType").FormulaU = "12"
+                done += 1
+            except Exception as exc:  # noqa: BLE001
+                print(f"WARNING: [{page.Name}] Could not group device {sid}: {exc}")
+            finally:
+                for s, c, f in keep:
+                    s.CellsU(c).FormulaU = f
+        if done:
+            print(f"  [{page.Name}] Grouped {done} device(s) with their labels and notes")
+    finally:
+        app.AlertResponse = 0
 
 
 def group_by_class(page, app):
@@ -286,13 +337,7 @@ def group_by_class(page, app):
             if len(ids) < 2:
                 continue
             try:
-                win = app.ActiveWindow
-                win.DeselectAll()
-                for sid in ids:
-                    win.Select(page.Shapes.ItemFromID(sid), 2)  # visSelect = add
-                grp = win.Selection.Group()
-                win.DeselectAll()
-                grp.Name = f"group_{cls}"
+                _group(page, app, [page.Shapes.ItemFromID(sid) for sid in ids], f"group_{cls}")
                 print(f"  [{page.Name}] Grouped {len(ids)} {cls} shape(s)")
             except Exception as exc:
                 print(f"WARNING: [{page.Name}] Could not group {cls}: {exc}")

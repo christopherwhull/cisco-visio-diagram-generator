@@ -6,7 +6,7 @@ from datetime import datetime
 
 from . import __version__
 from .pages import (PageContext, setup_page, add_title_box, add_text_boxes, add_info_box,
-                    add_footer, final_z_order, group_by_class)
+                    add_footer, final_z_order, group_by_class, group_devices)
 from .connectors import draw_connectors
 from .legend import add_legend
 from .notes import add_node_notes
@@ -96,6 +96,7 @@ def main(argv=None):
                        args.public_user if args.public_paths else None)
             add_legend(page, ctx)
             final_z_order(page)
+            group_devices(page, session.app)
             group_by_class(page, session.app)
 
             png = out_png if not preview_done else page_png_path(out_png, ctx.name)
@@ -123,6 +124,7 @@ def main(argv=None):
     finally:
         if doc is not None:
             try:
+                doc.Saved = True   # a failed build must not stop on a save prompt
                 doc.Close()
             except Exception:  # noqa: BLE001
                 pass

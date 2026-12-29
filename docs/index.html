@@ -385,8 +385,8 @@ powershell -ExecutionPolicy Bypass -File .claude\skills\cisco-visio\scripts\Inst
     </div>
     <div class="feat new">
       <div class="icon">&#128230;</div>
-      <h3>Class grouping</h3>
-      <p>Non-connector shapes are grouped by class: zones, tables, notes, FHRP rings, racks, legend and footer each become one group, so a bordered box and the text inside it move together. Devices and connectors stay ungrouped, because device labels and link routing depend on their individual positions. Works in both the PowerShell script and the Python port.</p>
+      <h3>Grouping</h3>
+      <p>Each device icon is grouped with its name label and note callout, so they move as one object and links stay attached. Click once to select the group, and again to select the icon and see its Shape Data. The two Visio generators also group zones, tables, FHRP rings, racks, legend and footer, so a bordered box and the text inside it move together.</p>
     </div>
     <div class="feat new">
       <div class="icon">&#9729;</div>
@@ -556,10 +556,9 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio<
     <tr><th>Feature</th><th>draw.io&rsquo;s own import</th><th>With <code>cisco_visio.drawio</code></th></tr>
     <tr><td>Links</td><td>Some link ends are not attached to a device</td><td>Every link stays attached when you move a device</td></tr>
     <tr><td>Stacking order</td><td>Links are drawn on top of the device icons</td><td>Links go behind the icons, as in Visio</td></tr>
-    <tr><td>Device names</td><td>The label stays behind when you move the icon</td><td>The label moves with its device</td></tr>
     <tr><td>VLAN, SSID and site tables</td><td>Repeated spaces collapse, so columns do not line up</td><td>Columns stay aligned (use a monospace <code>fontName</code> such as Consolas)</td></tr>
   </table>
-  <p>Multi-page files keep every page and its name: the 12-site sample exports all 12 tabs in one run. Rack elevation pages export as well.</p>
+  <p>Each device&rsquo;s name label and note move with its icon. Multi-page files keep every page and its name: the 12-site sample exports all 12 tabs in one run. Rack elevation pages export as well.</p>
 
   <h3>Device data</h3>
   <p>Shape Data carries over to draw.io. Select a device, then choose <strong>Data</strong> from the dropdown at the top of the right panel. Topology devices show fields such as <code>Hostname</code>, <code>IPAddress</code>, <code>Tier</code> and <code>Model</code>. Rack equipment shows <code>Rack</code>, <code>U-Position</code>, <code>Rack-Units</code> and <code>Face</code>.</p>
@@ -575,12 +574,11 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio<
     <tr><td><code>--public-paths</code></td><td>With <code>--spec</code>, shows <code>C:\Users\johnsmith\...</code> in the footer instead of your real path. Use it for anything you publish.</td></tr>
     <tr><td><code>--public-user NAME</code></td><td>The user name shown by <code>--public-paths</code> (default <code>johnsmith</code>).</td></tr>
   </table>
-  <p>For each page, the script prints how many links it attached and how many labels it joined to devices. It warns and exits with code 1 if any link could not be attached, so you can use it in automated builds.</p>
+  <p>For each page, the script prints how many links it attached and how many labels and notes it joined to devices. It warns and exits with code 1 if any link could not be attached, so you can use it in automated builds.</p>
 
   <h3>Known limits</h3>
   <ul>
     <li>The export is one-way. Changes made in draw.io are not written back to the JSON spec or the <code>.vsdx</code>.</li>
-    <li>In a <code>.vsdx</code> built by the Visio COM generators, a node note&rsquo;s leader line is attached only at the device end and crosses the note text. Export with <code>--spec</code> to avoid this.</li>
     <li>A <code>.vsdx</code> made by <code>build_ooxml</code> before commit <code>360c09a</code> imports as an empty page. Rebuild it first.</li>
   </ul>
 </section>
