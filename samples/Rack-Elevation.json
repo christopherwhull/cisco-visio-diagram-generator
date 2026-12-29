@@ -12,8 +12,11 @@
   },
   "stencils": [
     "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\switches-catalyst-9000\\switches-catalyst-9000\\Switches - Catalyst 9000.vssx",
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\catalyst-8300-v2\\catalyst-8300_v2.vssx",
     "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\catalyst-8300-v2\\catalyst-8300_v2.vss",
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\secure-firewall-3100-series\\Cisco Secure Firewall 3100 Series.vssx",
     "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\secure-firewall-3100-series\\Cisco Secure Firewall 3100 Series.vss",
+    "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\wireless\\Wireless.vssx",
     "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\wireless\\Wireless.vss",
     "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\switches_cisco_nexus_9000\\Switches - Cisco Nexus 9000.vssx",
     "%USERPROFILE%\\Documents\\My Shapes\\Cisco\\unified-computing-system-hyperflex-systems\\unified-computing-system-ucs-servers.vssx",
