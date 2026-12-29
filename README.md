@@ -427,19 +427,7 @@ Master names are matched case-insensitively. The built-in stencil is searched fi
 - `references/diagram-types.md` — layout patterns by diagram type
 - `resources/Rack-Frames.vssx`, `Rack-Components.vssx`, `Sample-Racks.vssx` — grouped & locked rack resource stencils (1:10 scale)
 
-## Roadmap & known issues
-
-Tracked on [GitHub Issues](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues):
-
-| # | Item | Type |
-|---|------|------|
-| [#1](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/1) | HSRP/VRRP annotations for redundant gateway pairs | enhancement — done |
-| [#2](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/2) | SD-WAN overlay diagram type | enhancement — done |
-| [#3](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/3) | Rack elevation diagram type (Cisco + F5 + CSV import) | enhancement — done |
-| [#4](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/4) | Node notes / callout shapes | enhancement — done |
-| [#5](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/5) | Auto-layout Y position from tier | enhancement — done |
-| [#6](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/6) | Branch pages: access-port labels overlap endpoint icons | bug — fixed |
-| [#7](https://github.com/christopherwhull/cisco-visio-diagram-generator/issues/7) | Python (`pywin32`) port with full sample parity | enhancement — done |
+## Roadmap
 
 Planned / under evaluation: line cards in rack chassis slots, edit mode for existing `.vsdx`, opt-in `-Strict` missing-master mode, and SVG/PDF export. *(Post-render OOXML defect validation `validate.py` shipped.)*
 
