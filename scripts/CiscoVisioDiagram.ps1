@@ -508,7 +508,6 @@ function Invoke-VisioAppMethod($app, [string]$name) {
 
 $visio   = $null
 $doc     = $null
-$ownProc = $false
 $fastSaved = [System.Collections.Generic.Stack[object]]::new()   # -Fast: (setting, previous value)
 function Restore-FastSettings {
     while ($fastSaved.Count) {
@@ -529,18 +528,11 @@ if ($KillExistingVisio) {
     Write-Host "  Recovery folder cleared."
 }
 
-try {
-    # Try attaching to a running instance first (works on PS5/.NET Framework)
-    $visio = [System.Runtime.InteropServices.Marshal]::GetActiveObject("Visio.Application")
-    Write-Host "  Attached to running Visio."
-} catch {
-    # PS7/.NET Core: GetActiveObject unavailable — start directly via COM
-    Write-Host "  Launching Visio..."
-    $visio = New-Object -ComObject Visio.Application
-    if (-not $visio) { throw "Failed to start Visio COM object." }
-    $ownProc = $true
-    Write-Host "  Visio $(Get-VisioAppProp $visio 'Version') ready."
-}
+# Always a separate Visio process, never the user's: an open drawing must not be touched
+Write-Host "  Launching Visio..."
+$visio = New-Object -ComObject Visio.Application
+if (-not $visio) { throw "Failed to start Visio COM object." }
+Write-Host "  Visio $(Get-VisioAppProp $visio 'Version') ready."
 
 # Fetch Documents once via reflection — direct '$visio.Documents' access has been observed to
 # silently return null on this class of broken-PIA machine (see Get-VisioAppProp above). This
@@ -548,16 +540,6 @@ try {
 # to lose/null a COM object reference returned via a function's 'return' statement, even though
 # the identical InvokeMember call inline (or returning a primitive like Version) works fine.
 $visioDocs = $visio.GetType().InvokeMember('Documents', [System.Reflection.BindingFlags]::GetProperty, $null, $visio, @())
-
-# Close any open/recovered documents so we start with a clean slate
-Set-VisioAppProp $visio 'AlertResponse' 2  # auto-dismiss alerts (2 = No/Don't Save)
-$docsToClose = @()
-foreach ($d in $visioDocs) { $docsToClose += $d }
-foreach ($d in $docsToClose) {
-    try { $d.Saved = $true; $d.Close() } catch {}
-}
-Set-VisioAppProp $visio 'AlertResponse' 0  # restore normal alert handling
-Write-Host "  Closed $($docsToClose.Count) existing document(s)."
 
 try {
     # Open built-in stencil first, then any extras from spec.stencils[]
@@ -987,7 +969,6 @@ try {
             $page = $doc.Pages.Add()
         }
         if ($Fast) {
-            # Remember the current values: the Visio may be the user's own
             foreach ($kv in @(@('ScreenUpdating', 0), @('EventsEnabled', 0), @('ShowChanges', $false), @('UndoEnabled', $false))) {
                 try {
                     $old = Get-VisioAppProp $visio $kv[0]
@@ -2129,7 +2110,15 @@ try {
     Restore-FastSettings
     if ($doc -ne $null)   { try { $doc.Saved = $true; $doc.Close() } catch {} }   # no save prompt after a failed build
     if ($allStencils)     { foreach ($st in $allStencils) { try { $st.Close() } catch {} } }
-    if ($ownProc -and $visio -ne $null) { try { Invoke-VisioAppMethod $visio 'Quit' } catch {} }
+    if ($visio -ne $null) {
+        # Quit, unless a drawing this script did not open is in this Visio (Windows can open a
+        # double-clicked file here while a build is running)
+        try {
+            if (@($visioDocs | Where-Object { $_.Type -eq 1 }).Count -eq 0) {   # 1 = drawing
+                 Invoke-VisioAppMethod $visio 'Quit'
+            } else { Set-VisioAppProp $visio 'AlertResponse' 0; Write-Host "  Left Visio running: another drawing is open in it." }
+        } catch {}
+    }
     if ($visio -ne $null) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($visio) | Out-Null }
     [GC]::Collect()
     [GC]::WaitForPendingFinalizers()

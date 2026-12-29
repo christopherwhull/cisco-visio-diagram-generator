@@ -505,7 +505,7 @@ cd cisco-visio-diagram-generator
       <pre><code>.\scripts\CiscoVisioDiagram.ps1 `
     -SpecPath  "samples\Company-Network-Branch-Offices.json" `
     -OutputPath "output\diagram.vsdx"</code></pre>
-      Visio opens (or attaches to a running instance), builds every page, exports a PNG preview per tab, and saves the timestamped <code>.vsdx</code>. Add <code>-PublicPaths</code> when generating images to publish (masks the footer path to <code>C:\Users\johnsmith\...</code>). Add <code>-Fast</code> to shorten the build. Keep <code>-KillExistingVisio</code> opt-in only &mdash; it force-closes open Visio sessions and clears recovery files.
+      The script starts its own copy of Visio, so drawings you already have open are not touched. It builds every page, exports a PNG preview per tab, and saves the timestamped <code>.vsdx</code>. Add <code>-PublicPaths</code> when generating images to publish (masks the footer path to <code>C:\Users\johnsmith\...</code>). Add <code>-Fast</code> to shorten the build. Keep <code>-KillExistingVisio</code> opt-in only &mdash; it force-closes open Visio sessions and clears recovery files.
     </li>
     <li>
       <strong>Edit the JSON spec</strong>

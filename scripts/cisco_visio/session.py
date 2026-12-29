@@ -1,4 +1,4 @@
-"""Visio COM session: attach or launch, stencils, master lookup, clean shutdown.
+"""Visio COM session: launch, stencils, master lookup, clean shutdown.
 
 Late binding only (win32com.client.dynamic): the generated early-binding cache (gen_py) can go
 stale and break COM calls, the Python counterpart of the PowerShell script's broken-PIA issue.
@@ -43,7 +43,6 @@ FAST_SETTINGS = (("ScreenUpdating", 0), ("EventsEnabled", 0), ("ShowChanges", Fa
 class VisioSession:
     def __init__(self, kill_existing=False):
         self.app = None
-        self.own_proc = False
         self.stencils = []
         self.master_index = {}
         self.saved_settings = []
@@ -64,26 +63,13 @@ class VisioSession:
                     except OSError:
                         pass
             print("  Recovery folder cleared.")
-        try:
-            self.app = dynamic.Dispatch(pythoncom.GetActiveObject("Visio.Application").QueryInterface(pythoncom.IID_IDispatch))
-            print("  Attached to running Visio.")
-        except pythoncom.com_error:
-            print("  Launching Visio...")
-            self.app = dynamic.Dispatch("Visio.Application")
-            self.own_proc = True
-            print(f"  Visio {self.app.Version} ready.")
+        # Always a separate Visio process, never the user's: an open drawing must not be touched.
+        # Dispatch("Visio.Application") would attach to a running Visio, so create the object directly.
+        print("  Launching Visio...")
+        self.app = dynamic.Dispatch(pythoncom.CoCreateInstance(
+            "Visio.Application", None, pythoncom.CLSCTX_LOCAL_SERVER, pythoncom.IID_IDispatch))
+        print(f"  Visio {self.app.Version} ready.")
         self.docs = self.app.Documents
-        # Close open/recovered documents so we start clean
-        self.app.AlertResponse = 2
-        to_close = [self.docs.Item(i) for i in range(1, self.docs.Count + 1)]
-        for d in to_close:
-            try:
-                d.Saved = True
-                d.Close()
-            except pythoncom.com_error:
-                pass
-        self.app.AlertResponse = 0
-        print(f"  Closed {len(to_close)} existing document(s).")
 
     def load_stencils(self, paths):
         print("Loading stencils...")
@@ -122,7 +108,7 @@ class VisioSession:
             print(f"{k}\t{source[k]}")
 
     def fast_on(self):
-        """Apply FAST_SETTINGS, remembering the current values (the Visio may be the user's own)."""
+        """Apply FAST_SETTINGS, remembering the current values."""
         for name, value in FAST_SETTINGS:
             try:
                 old = getattr(self.app, name)
@@ -141,17 +127,24 @@ class VisioSession:
                 print(f"WARNING: --fast: could not restore {name}: {exc}")
 
     def close(self):
+        """Close the stencils and quit, unless a drawing this script did not open is in this Visio
+        (Windows can open a double-clicked file here while a build is running)."""
         self.fast_off()
         for st in self.stencils:
             try:
                 st.Close()
-            except pythoncom.com_error:
+            except (pythoncom.com_error, AttributeError):
                 pass
         self.stencils = []
-        if self.own_proc and self.app is not None:
+        if self.app is not None:
             try:
-                self.app.Quit()
-            except pythoncom.com_error:
+                if not any(self.docs.Item(i).Type == 1 for i in range(1, self.docs.Count + 1)):   # 1 = drawing
+                    self.app.Quit()
+                else:
+                    self.app.AlertResponse = 0
+                    print("  Left Visio running: another drawing is open in it.")
+            except (pythoncom.com_error, AttributeError):
                 pass
+        self.docs = None
         self.app = None
         pythoncom.CoUninitialize()

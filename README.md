@@ -183,8 +183,8 @@ python -m cisco_visio.build_stencils --from-spec ..\samples\Rack-Elevation.json 
 Building images to publish? Add `-PublicPaths`: the footer's Path line then shows
 `C:\Users\johnsmith\...` instead of your real profile folder (`-PublicUser <name>` changes the name).
 
-By default the script attaches to a running Visio instance (or launches a new one) without
-touching any existing session. Add `-KillExistingVisio` only if you need to force-close a hung
+The script always starts its own copy of Visio, so drawings you already have open are not
+touched. Add `-KillExistingVisio` only if you need to force-close a hung
 Visio process and clear its recovery folder first — this discards unsaved work in *any* open
 Visio document, including another user's session on a shared machine, so it's off unless you
 explicitly ask for it.
