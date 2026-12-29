@@ -19,7 +19,7 @@ import zipfile
 from datetime import datetime
 from xml.etree import ElementTree as ET
 
-from .connectors import build_conn_label, visible_label_pos
+from .connectors import build_conn_label, visible_label_pos, zone_entries
 from .legend import legend_rows
 from .nodes import ps_str, row_layout, safe_id, tier_layout
 from .pages import PageContext, build_vlan_ssid_content, public_path
@@ -28,7 +28,7 @@ from .racks import GENERIC_STYLE, page_racks, parse_date
 from .session import builtin_stencil_path, resolve_stencils
 from .spec import Spec, camel_to_label, get, has, output_paths, title_case
 from .styles import LINK_STYLE, TIER_FILL, TLOC_STYLE, to_vis_bgr
-from .validate import print_report, validate_vsdx
+from .validate import _estimate_text_box, _segment_intersects_box, print_report, validate_vsdx
 
 VNS = "http://schemas.microsoft.com/office/visio/2012/main"
 RNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -303,7 +303,7 @@ def _add_rect_geometry(shape_el, w: float, h: float, no_fill=False, no_line=Fals
         _cell(row, "Y", f"{y:g}", formula=fy, unit="IN")
 
 
-def _add_conn_geometry(shape_el, dx: float, dy: float, diagonal: bool):
+def _add_conn_geometry(shape_el, dx: float, dy: float, diagonal: bool, side: bool = False):
     """Write Dynamic connector Geometry overriding master1.xml's 3-row (MoveTo + 2 LineTo) default."""
     geom = ET.SubElement(shape_el, V("Section"), {"N": "Geometry", "IX": "0"})
     if diagonal or abs(dx) < 0.05 or abs(dy) < 0.05:
@@ -311,6 +311,12 @@ def _add_conn_geometry(shape_el, dx: float, dy: float, diagonal: bool):
         _cell(r2, "X", f"{dx:g}")
         _cell(r2, "Y", f"{dy:g}")
         ET.SubElement(geom, V("Row"), {"T": "LineTo", "IX": "3", "Del": "1"})
+    elif side:
+        # Side-to-side orthogonal route (horizontal-vertical-horizontal)
+        for ix, (x, y) in enumerate(((dx / 2.0, 0.0), (dx / 2.0, dy), (dx, dy)), start=2):
+            row = ET.SubElement(geom, V("Row"), {"T": "LineTo", "IX": str(ix)})
+            _cell(row, "X", f"{x:g}")
+            _cell(row, "Y", f"{y:g}")
     else:
         # Clean 3-segment orthogonal route (vertical-horizontal-vertical) matching Visio default
         mid_y = dy / 2.0
@@ -526,7 +532,7 @@ def _make_node_master_shape(sid: int, name: str, master_info: dict,
 def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
                     *, from_side: str, diagonal: bool, line_hex: str, line_weight: str,
                     line_pattern, label: str, label_font_size: float, label_pos,
-                    props: dict, comment: str, connects_list: list):
+                    props: dict, comment: str, connects_list: list, entry=None):
     f_sid, f_cx, f_cy, f_w, f_h = from_info["sid"], from_info["cx"], from_info["cy"], from_info["w"], from_info["h"]
     t_sid, t_cx, t_cy = to_info["sid"], to_info["cx"], to_info["cy"]
 
@@ -547,6 +553,16 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
     else:
         bx, by = _edge_anchor(from_info, t_cx, t_cy)
     ex, ey = (t_cx, t_cy) if diagonal else _edge_anchor(to_info, bx, by)
+    b_off, e_off, side = entry or (None, None, False)   # diagram.linkEntry "zone" attachment points
+    if b_off:
+        bx, by = f_cx + b_off[0], f_cy + b_off[1]
+    if e_off:
+        ex, ey = t_cx + e_off[0], t_cy + e_off[1]
+    elif entry:   # right-angle link: stays glued, on the edge ShapeRouteStyle picks
+        sx, sy = (1 if t_cx > f_cx else -1, 0) if side else (0, 1 if t_cy > f_cy else -1)
+        if not from_side:
+            bx, by = f_cx + sx * f_w / 2.0, f_cy + sy * f_h / 2.0
+        ex, ey = t_cx - sx * to_info["w"] / 2.0, t_cy - sy * to_info["h"] / 2.0
     dx, dy = ex - bx, ey - by
 
     sh = ET.Element(V("Shape"), {
@@ -563,7 +579,10 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
     _cell(sh, "LocPinX", f"{dx / 2.0:g}", formula="Inh")
     _cell(sh, "LocPinY", f"{dy / 2.0:g}", formula="Inh")
 
-    if from_side == "left":
+    if b_off:
+        _cell(sh, "BeginX", f"{bx:g}", formula=f"Sheet.{f_sid}!PinX+{ps_str(b_off[0])} in")
+        _cell(sh, "BeginY", f"{by:g}", formula=f"Sheet.{f_sid}!PinY+{ps_str(b_off[1])} in")
+    elif from_side == "left":
         _cell(sh, "BeginX", f"{bx:g}", formula=f"Sheet.{f_sid}!PinX-0.30 in")
         _cell(sh, "BeginY", f"{by:g}", formula=f"Sheet.{f_sid}!PinY-Sheet.{f_sid}!Height*0.5")
     elif from_side == "right":
@@ -584,7 +603,10 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
             "ToSheet": str(f_sid), "ToCell": "PinY", "ToPart": "3",
         })
 
-    if diagonal:
+    if e_off:
+        _cell(sh, "EndX", f"{ex:g}", formula=f"Sheet.{t_sid}!PinX+{ps_str(e_off[0])} in")
+        _cell(sh, "EndY", f"{ey:g}", formula=f"Sheet.{t_sid}!PinY+{ps_str(e_off[1])} in")
+    elif diagonal:
         _cell(sh, "EndX", f"{ex:g}", formula=f"Sheet.{t_sid}!PinX")
         _cell(sh, "EndY", f"{ey:g}", formula=f"Sheet.{t_sid}!PinY")
     else:
@@ -598,7 +620,7 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
 
     _cell(sh, "LayerMember", "0")
     _cell(sh, "WalkPreference", "3")
-    _cell(sh, "ShapeRouteStyle", "2" if diagonal else "1")
+    _cell(sh, "ShapeRouteStyle", "2" if diagonal else "4" if side else "3" if entry else "1")
     _cell(sh, "LineColor", _hex_norm(line_hex), formula=_themeguard_formula(line_hex))
     _cell(sh, "LineWeight", _pt_to_in(line_weight), unit="PT")
     if line_pattern:
@@ -633,9 +655,47 @@ def _make_connector(sid: int, name: str, from_info: dict, to_info: dict,
         _add_char_para(sh, font_size_pt=label_font_size)
         _add_text_el(sh, label)
 
-    _add_conn_geometry(sh, dx, dy, diagonal=diagonal)
+    _add_conn_geometry(sh, dx, dy, diagonal=diagonal, side=side)
     _add_props_section(sh, props)
     return sh
+
+
+def _order_connectors(conns: list, font_pt: float, pg_name: str) -> list:
+    """Bottom-to-top order that puts a line crossing another connector's label underneath that label.
+    Each label is part of its own connector, so stacking is the only way to keep lines off it. When
+    connectors cross each other's labels no order works for all; the fewest-covered goes first."""
+    def val(el, name):
+        return next((float(c.get("V")) for c in el.findall(V("Cell")) if c.get("N") == name), 0.0)
+
+    paths, boxes = [], []
+    for sh in conns:
+        x0, y0 = val(sh, "BeginX"), val(sh, "BeginY")
+        secs = {s.get("N"): s for s in sh.findall(V("Section"))}
+        pts = [(x0, y0)] + [(x0 + val(r, "X"), y0 + val(r, "Y"))
+                            for r in secs["Geometry"].findall(V("Row")) if r.get("Del") != "1"]
+        paths.append(list(zip(pts, pts[1:])))
+        text = sh.find(V("Text"))
+        label = "".join(text.itertext()).strip() if text is not None else ""
+        if label and "Control" in secs:
+            row = secs["Control"].find(V("Row"))
+            cx, cy = x0 + val(row, "X"), y0 + val(row, "Y")
+            w, h = _estimate_text_box(label, font_pt)
+            boxes.append((cx - w / 2.0, cy - h / 2.0, cx + w / 2.0, cy + h / 2.0))
+        else:
+            boxes.append(None)
+
+    below = [{i for i, segs in enumerate(paths) if i != j and box is not None
+              and any(_segment_intersects_box(*p, *q, box, margin=0.0) for p, q in segs)}
+             for j, box in enumerate(boxes)]
+    left, order = list(range(len(conns))), []
+    while left:
+        j = min(left, key=lambda k: len(below[k] & set(left)))   # ties keep spec order
+        left.remove(j)
+        order.append(conns[j])
+        for i in sorted(below[j] & set(left)):
+            print(f"  [{pg_name}] Label of {conns[j].get('Name')} is crossed by {conns[i].get('Name')} "
+                  "- adjust labelPos to separate them")
+    return order
 
 
 # ---------------------------------------------------------------------------
@@ -1287,7 +1347,8 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
     # 4. Connectors
     conn_idx = 1
     lbl_fs = float(ctx.st("connector", "labelFontSize", 5))
-    for c in ps.get("connectors") or []:
+    entries = zone_entries(ps, {k: (n["cx"], n["cy"], n["w"], n["h"]) for k, n in node_info.items()})
+    for c, entry in zip(ps.get("connectors") or [], entries):
         f_id, t_id = c.get("from"), c.get("to")
         if f_id not in node_info or t_id not in node_info:
             print(f"WARNING:   Connector skipped (unknown node: {f_id} -> {t_id})")
@@ -1333,7 +1394,7 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
             line_hex=color_hex, line_weight=ls["weight"], line_pattern=lpat,
             label=label, label_font_size=lbl_fs,
             label_pos=c["labelPos"] if has(c, "labelPos") else None,
-            props=cprops, comment=ccomment, connects_list=connects_list,
+            props=cprops, comment=ccomment, connects_list=connects_list, entry=entry,
         ))
         conn_idx += 1
 
@@ -1584,6 +1645,7 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
     ET.register_namespace("r", RNS)
     page_root = ET.Element(V("PageContents"), {"xml:space": "preserve"})
     shapes_el = ET.SubElement(page_root, V("Shapes"))
+    z_connectors = _order_connectors(z_connectors, float(ctx.st("connector", "labelFontSize", 5)), ctx.name)
     for bucket in (z_tier_bands, z_panel_boxes, z_connectors, z_devices, z_overlays):
         for sh in bucket:
             shapes_el.append(sh)

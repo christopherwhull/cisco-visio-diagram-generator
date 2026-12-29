@@ -92,6 +92,7 @@ Create a spec file following the format in `references/spec-schema.md`.
 - `tloc` on an underlay `wan` link colours it by transport — `mpls`, `biz-internet`, `public-internet`, `lte`, `metro-ethernet`, `private1`, `private2`, `gold`, `silver` — and adds an "Underlay: …" legend row
 - `bandwidth` on every SD-WAN data link: circuit speed on underlay links (`"500 Mbps"`), bottleneck on overlay tunnels (`"up to 300 Mbps"`) — rendered on the middle line between A and Z, or after the `label`; also written to Shape Data
 - `color` (hex) on any connector overrides its line colour
+- `diagram.linkEntry: "zone"` attaches links that change `tier` (and ISP cloud to router links) at the top/bottom of devices and same-tier links at the sides; default `"center"`
 - `diagram.legendUsedOnly: true` lists only the link types the page uses; the legend box grows to fit
 - Controller stand-ins (no SD-WAN icons in the stencil): `Network management` = vManage, `Directory server` = vBond, `Software based server` = vSmart; edges use `Router`
 - Use `diagonal: true` on overlay and underlay links so they cross cleanly; put controllers in a top band, transport clouds in the middle, edges at the bottom, and offset vBond vertically so the vManage–vSmart line doesn't pass through it

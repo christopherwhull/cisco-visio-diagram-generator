@@ -230,6 +230,83 @@ function Get-VisibleLabelPos([double]$pos, $begin, $end, $fromBox, $toBox) {
     if ($t1 -gt $t0) { [math]::Round($t0 + $pos * ($t1 - $t0), 4) } else { $pos }
 }
 
+# diagram.linkEntry "zone": attachment points per connector index, as @{ b; e } offsets (x, y) from the
+# device centres (y up). Right-angle links only get @{ side }: they stay glued, and ShapeRouteStyle
+# picks the edge (3 = top/bottom, 4 = sides; WalkPreference has no effect). Same rules as zone_entries in cisco_visio/connectors.py - keep the two in step.
+function Get-ZoneEntries($ps, $boxes) {
+    $out = @{}
+    if (-not $ps.diagram.PSObject.Properties['linkEntry'] -or "$($ps.diagram.linkEntry)" -ne 'zone') { return $out }
+    $tier = @{}; $cloud = @{}
+    foreach ($n in $ps.nodes) {
+        $tier[$n.id]  = if ($n.PSObject.Properties['tier'] -and $n.tier) { "$($n.tier)".ToLower() } else { 'default' }
+        $cloud[$n.id] = $n.PSObject.Properties['master'] -and "$($n.master)" -eq 'cloud'
+    }
+    $edges = @{}; $pts = @{}; $used = @()
+    $i = -1
+    foreach ($c in $ps.connectors) {
+        $i++
+        if (-not $boxes.ContainsKey($c.from) -or -not $boxes.ContainsKey($c.to) -or $c.from -eq $c.to) { continue }
+        $A = $boxes[$c.from]; $Z = $boxes[$c.to]
+        $dx = $Z[0] - $A[0]; $dy = $Z[1] - $A[1]
+        $hgap = [math]::Abs($dx) - ($A[2] + $Z[2]) / 2.0
+        $vgap = [math]::Abs($dy) - ($A[3] + $Z[3]) / 2.0
+        $cross = ($tier[$c.from] -ne $tier[$c.to]) -or ($cloud[$c.from] -ne $cloud[$c.to])
+        if ($vgap -gt 0 -and ($cross -or $hgap -le 0)) {
+            $ends = if ($dy -gt 0) { 'top', 'bottom' } else { 'bottom', 'top' }
+            $slope = $dx / [math]::Abs($dy)
+        } elseif ($hgap -gt 0) {
+            $ends = if ($dx -gt 0) { 'right', 'left' } else { 'left', 'right' }
+            $slope = $dy / [math]::Abs($dx)
+        } else { continue }
+        if (-not ($c.PSObject.Properties['diagonal'] -and $c.diagonal)) {
+            $out[$i] = @{ side = ($ends[0] -in 'left', 'right') }
+            continue
+        }
+        $used += $i
+        $keys = @("$($c.from)|$($ends[0])", "$($c.to)|$($ends[1])")
+        $hasSide = $c.PSObject.Properties['fromSide'] -and $c.fromSide
+        foreach ($end in 0, 1) {
+            if ($end -eq 0 -and $hasSide) { continue }
+            if (-not $edges.ContainsKey($keys[$end])) { $edges[$keys[$end]] = @() }
+            $s = if ($end -eq 0) { $slope } else { -$slope }
+            $edges[$keys[$end]] += [pscustomobject]@{ slope = [math]::Round($s, 4); i = $i; end = $end }
+        }
+    }
+    foreach ($key in $edges.Keys) {
+        $nid, $edge = $key -split '\|'
+        $w = $boxes[$nid][2]; $h = $boxes[$nid][3]
+        $links = @($edges[$key] | Sort-Object slope, i)
+        $len = if ($edge -in 'left', 'right') { $h } else { $w }
+        $step = [math]::Min(0.2, $len * 0.5 / [math]::Max($links.Count - 1, 1))
+        for ($k = 0; $k -lt $links.Count; $k++) {
+            $off = ($k - ($links.Count - 1) / 2.0) * $step
+            $pts["$($links[$k].i)|$($links[$k].end)"] = switch ($edge) {
+                'top'    { , @($off, ($h / 2.0)) }
+                'bottom' { , @($off, (-$h / 2.0)) }
+                'right'  { , @(($w / 2.0), $off) }
+                'left'   { , @((-$w / 2.0), $off) }
+            }
+        }
+    }
+    foreach ($i in $used) {
+        $c = @($ps.connectors)[$i]
+        $A = $boxes[$c.from]; $Z = $boxes[$c.to]
+        $e = $pts["$i|1"]; $b = $pts["$i|0"]
+        # Carry the line on a little behind the icon, so it still meets outlines set in from the frame
+        $bx = if ($b) { $b[0] } else { 0.0 }; $by = if ($b) { $b[1] } else { 0.0 }
+        $ux = $Z[0] + $e[0] - $A[0] - $bx; $uy = $Z[1] + $e[1] - $A[1] - $by
+        $ln = [math]::Sqrt($ux * $ux + $uy * $uy); if ($ln -eq 0) { $ln = 1.0 }
+        $la = 0.25 * [math]::Min($A[2], $A[3]) / $ln; $lz = 0.25 * [math]::Min($Z[2], $Z[3]) / $ln
+        $e = @(($e[0] + $ux * $lz), ($e[1] + $uy * $lz))
+        if ($b) { $b = @(($bx - $ux * $la), ($by - $uy * $la)) }
+        $out[$i] = @{
+            b = if ($b) { , @($b | ForEach-Object { [math]::Round($_, 4) }) } else { $null }
+            e = @($e | ForEach-Object { [math]::Round($_, 4) })
+        }
+    }
+    $out
+}
+
 function To-VisBgr([string]$hex) {
     $h = $hex.TrimStart('#')
     $r = [Convert]::ToInt32($h.Substring(0,2),16)
@@ -1179,7 +1256,14 @@ try {
         # through-a-function-return issue as $visioDocs above.
         $connectorTool = $visio.GetType().InvokeMember('ConnectorToolDataObject', [System.Reflection.BindingFlags]::GetProperty, $null, $visio, @())
 
+        $nodeBoxes = @{}
+        foreach ($k in $shapeMap.Keys) {
+            $nodeBoxes[$k] = @('PinX', 'PinY', 'Width', 'Height' | ForEach-Object { $shapeMap[$k].CellsU($_).Result('in') })
+        }
+        $zoneEntries = Get-ZoneEntries $ps $nodeBoxes
+        $specIdx = -1
         foreach ($conn in $ps.connectors) {
+            $specIdx++
             if (-not $shapeMap.ContainsKey($conn.from)) { Write-Warning "Unknown node '$($conn.from)' - skipping"; continue }
             if (-not $shapeMap.ContainsKey($conn.to))   { Write-Warning "Unknown node '$($conn.to)' - skipping";   continue }
 
@@ -1223,6 +1307,17 @@ try {
                 $connector.CellsU('EndX').FormulaU = "$($toShape.Name)!PinX"
                 $connector.CellsU('EndY').FormulaU = "$($toShape.Name)!PinY"
                 try { $connector.CellsU('ShapeRouteStyle').FormulaU = '2' } catch {}
+            }
+            if ($zoneEntries.ContainsKey($specIdx) -and $zoneEntries[$specIdx].ContainsKey('side')) {
+                $connector.CellsU('ShapeRouteStyle').FormulaU = if ($zoneEntries[$specIdx].side) { '4' } else { '3' }
+            } elseif ($zoneEntries.ContainsKey($specIdx)) {
+                $ze = $zoneEntries[$specIdx]
+                if ($ze.b) {
+                    $connector.CellsU('BeginX').FormulaU = "$($fromShape.Name)!PinX + $($ze.b[0]) in"
+                    $connector.CellsU('BeginY').FormulaU = "$($fromShape.Name)!PinY + $($ze.b[1]) in"
+                }
+                $connector.CellsU('EndX').FormulaU = "$($toShape.Name)!PinX + $($ze.e[0]) in"
+                $connector.CellsU('EndY').FormulaU = "$($toShape.Name)!PinY + $($ze.e[1]) in"
             }
 
             $connector.SendToBack()

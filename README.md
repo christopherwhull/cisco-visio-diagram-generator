@@ -232,6 +232,7 @@ Draw controllers, transports and edges on one page (see `samples/SD-WAN-Overlay.
   `mpls` purple, `biz-internet` red, `public-internet` orange, `lte` green, `metro-ethernet` blue, `private1`, `private2`, `gold`, `silver`.
 - `bandwidth` on any connector — circuit speed on underlay links (`"500 Mbps"`), or the bottleneck on a tunnel (`"up to 300 Mbps"`); drawn between the A and Z labels.
 - `color` on any connector — hex override for its line colour.
+- `diagram.linkEntry: "zone"` — links that change `tier` (and ISP cloud to router links) meet devices at the top/bottom; same-tier links meet them at the sides. Default `"center"`.
 - `diagram.legendUsedOnly: true` — the legend lists only the link types the page uses. The legend box grows to fit its rows.
 - `fontName` on a text box (e.g. `"Consolas"`) — a monospace font keeps space-padded table columns aligned.
 
