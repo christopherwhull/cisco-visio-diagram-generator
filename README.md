@@ -332,9 +332,9 @@ and `samples/Rack-From-CSV.json`.
 ### Example: a rack built from a conversation
 
 `samples/IDF-Feed-Rack.json` was built by asking for one change at a time; each request edited the same spec and rebuilt
-both pages. Rolled into one, the conversation comes down to this prompt:
+the drawing. Rolled into one, the conversation comes down to this prompt:
 
-> Build a 24U IDF feed rack, front and rear. Put a fiber tray at the top, then four 48-port Panduit Ethernet feed panels and four 48-port switches, with a 1U Panduit horizontal cable manager above and below every panel and every switch (neighbors share one). Put a 2U UPS at the bottom.
+> Build a 24U IDF feed rack with front and rear side by side on one page. Put a fiber tray at the top, then four 48-port Panduit Ethernet feed panels and four 48-port switches, with a 1U Panduit horizontal cable manager above and below every panel and every switch (neighbors share one). Put a 2U UPS at the bottom.
 
 | Request (lightly edited) | Result |
 |---|---|
@@ -343,8 +343,9 @@ both pages. Rolled into one, the conversation comes down to this prompt:
 | The switches need 1U above each and 1U at the bottom | Nine managers, 21U used |
 | Put a fiber tray at the top | Tray at U24, everything else down one |
 | Put a 2U UPS at the bottom | U2–U1, rack full |
+| Put front and back on one page | Two racks on one page, each with its own `face` |
 
-![IDF feed rack, front view](docs/preview-idf-rack.png)
+![IDF feed rack, front and rear](docs/preview-idf-rack.png)
 
 | U | Equipment | Model |
 |---|---|---|
@@ -353,7 +354,7 @@ both pages. Rolled into one, the conversation comes down to this prompt:
 | 10–3 | SW1 to SW4 with cable managers 6–9 below each | Cisco C9300-48P, Panduit NMF1 |
 | 2–1 | UPS | Generic block |
 
-The [rear view](docs/preview-idf-rack-rear.png) shows the real C9300-48P rear faceplates and labeled blocks for everything
+The rear view shows the real C9300-48P rear faceplates and labeled blocks for everything
 else. The layout is one example, not a rule: the generators draw whatever positions the spec gives.
 
 The finished drawing is [`docs/IDF-Feed-Rack.vsdx`](docs/IDF-Feed-Rack.vsdx). The Panduit stencil is not included in this
@@ -425,7 +426,7 @@ The included `samples/Company-Network-Branch-Offices.json` defines a 4-tab diagr
 - `samples/SD-WAN-Overlay.json` — one `SDWAN-01` page: vManage / vBond / vSmart control plane, MPLS / Internet / LTE underlay coloured by TLOC, and three cEdges in a full mesh of IPsec overlay tunnels.
 - `samples/Rack-Elevation.json` — two rack pages: the front of four racks (MDF network, MDF servers, MDF load balancers, 24U IDF) with C9300, C9800-40, Secure Firewall 3110, C8300, Nexus 93180YC-FX, UCS C220/C240, C9200 and F5 BIG-IP r5000 / i5000 faceplates, then the rear view of the same racks. The F5 rack needs the F5 Hardware Stencils v2.2 (`My Shapes\F5\`, not from cisco.com); without it the script warns and draws placeholders. Its front page also reads `samples/Rack-Elevation-Assets.csv` (invented asset data) into each device's shape data.
 - `samples/Rack-From-CSV.json` — builds a 24U IDF rack entirely from `samples/Rack-From-CSV.csv`: placement, models and asset fields.
-- `samples/IDF-Feed-Rack.json` — front and rear of a full 24U rack: fiber tray, four 48-port Panduit feed panels, four C9300-48P switches, nine 1U cable managers and a 2U UPS ([how it was built](#example-a-rack-built-from-a-conversation)).
+- `samples/IDF-Feed-Rack.json` — front and rear of a full 24U rack, side by side on one page: fiber tray, four 48-port Panduit feed panels, four C9300-48P switches, nine 1U cable managers and a 2U UPS ([how it was built](#example-a-rack-built-from-a-conversation)).
 - `samples/Tier-Auto-Layout.json` — demonstrates coordinate-free tier-band auto-layout (`wan` → `dmz` → `core` → `distribution` → `access`) plus node `notes` callout boxes.
 - `samples/Campus-Network-Sample.json` — 3-ISP campus topology demonstrating custom per-node `data` Shape Data fields and monospace site/location tables.
 - `samples/Enterprise-12-Sites.json` — 12-tab enterprise workbook built in ~0.5s with COM-less `build_ooxml.py` using **Cross-Connected Redundant Pairs** between router/core/distribution tiers: 2 Campus tabs (3 ISPs, 4 routers, 4 cores, 4 distro, 10 access switches, no APs) and 10 Branch tabs (2 ISPs, 2 routers, 2 cores, 2 distro, 4 access switches, 10 WAPs with PoE totals).

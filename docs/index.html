@@ -294,13 +294,12 @@ function showTab(id, btn) {
   </div>
 
   <h3 id="idf-rack">Real Example: Conversation &rarr; IDF Feed Rack</h3>
-  <p>This 24U rack was built by asking for one change at a time. Each request edited the same JSON spec and rebuilt both pages. Rolled into one, the conversation comes down to this prompt:</p>
+  <p>This 24U rack was built by asking for one change at a time. Each request edited the same JSON spec and rebuilt the drawing. Rolled into one, the conversation comes down to this prompt:</p>
 
   <div class="prompt-card">
     <div class="prompt-label">Prompt, Summarized from the Conversation</div>
-    <div class="prompt-quote">&ldquo;Build a 24U IDF feed rack, front and rear. Put a fiber tray at the top, then four 48-port Panduit Ethernet feed panels and four 48-port switches, with a 1U Panduit horizontal cable manager above and below every panel and every switch (neighbors share one). Put a 2U UPS at the bottom.&rdquo;</div>
-    <img src="preview-idf-rack.png" alt="IDF feed rack, front: fiber tray, four 48-port Panduit panels, four C9300-48P switches, nine horizontal cable managers and a 2U UPS in a 24U rack" style="width:100%; display:block; margin:1rem 0; border-radius:6px;">
-    <img src="preview-idf-rack-rear.png" alt="IDF feed rack, rear: C9300-48P rear faceplates, with labeled blocks for the panels, cable managers, fiber tray and UPS" style="width:100%; display:block; margin:1rem 0; border-radius:6px;">
+    <div class="prompt-quote">&ldquo;Build a 24U IDF feed rack with front and rear side by side on one page. Put a fiber tray at the top, then four 48-port Panduit Ethernet feed panels and four 48-port switches, with a 1U Panduit horizontal cable manager above and below every panel and every switch (neighbors share one). Put a 2U UPS at the bottom.&rdquo;</div>
+    <img src="preview-idf-rack.png" alt="IDF feed rack, front and rear side by side: fiber tray, four 48-port Panduit panels, four C9300-48P switches, nine horizontal cable managers and a 2U UPS in a 24U rack" style="width:100%; display:block; margin:1rem 0; border-radius:6px;">
     <div class="prompt-actions">
       <a class="btn btn-primary" href="IDF-Feed-Rack.vsdx" download>&#8681; Download IDF-Feed-Rack.vsdx</a>
       <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/samples/IDF-Feed-Rack.json" target="_blank" rel="noopener">Inspect the JSON Spec</a>
@@ -314,6 +313,7 @@ function showTab(id, btn) {
     <tr><td>The switches need 1U above each and 1U at the bottom</td><td>Nine managers, 21U used</td></tr>
     <tr><td>Put a fiber tray at the top</td><td>Tray at U24, everything else down one</td></tr>
     <tr><td>Put a 2U UPS at the bottom</td><td>U2&ndash;U1, rack full</td></tr>
+    <tr><td>Put front and back on one page</td><td>Two racks on one page, each with its own <code>face</code></td></tr>
   </table>
   <table>
     <tr><th>U</th><th>Equipment</th><th>Model</th></tr>

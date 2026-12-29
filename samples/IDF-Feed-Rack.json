@@ -11,17 +11,17 @@
     {
       "type": "rack",
       "diagram": {
-        "pageName": "Rack Front",
+        "pageName": "IDF Feed Rack",
         "show": {
           "legend": false,
           "infoBox": false
         },
-        "title": "IDF Feed Rack - Front"
+        "title": "IDF Feed Rack - Front and Rear"
       },
       "racks": [
         {
           "id": "r1",
-          "name": "IDF Feed Rack",
+          "name": "IDF Feed Rack - Front",
           "uHeight": 24,
           "items": [
             {
@@ -155,24 +155,10 @@
               "detail": "2U"
             }
           ]
-        }
-      ]
-    },
-    {
-      "type": "rack",
-      "face": "rear",
-      "diagram": {
-        "pageName": "Rack Rear",
-        "show": {
-          "legend": false,
-          "infoBox": false
         },
-        "title": "IDF Feed Rack - Rear"
-      },
-      "racks": [
         {
-          "id": "r1",
-          "name": "IDF Feed Rack",
+          "id": "r1-rear",
+          "name": "IDF Feed Rack - Rear",
           "uHeight": 24,
           "items": [
             {
@@ -319,7 +305,8 @@
               "label": "UPS",
               "detail": "2U"
             }
-          ]
+          ],
+          "face": "rear"
         }
       ]
     }
