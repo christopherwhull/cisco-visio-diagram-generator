@@ -157,7 +157,7 @@ Override any auto-placed box. All measurements are in inches. Omit any field to 
 | `poeW` | No | `0` | PoE watts drawn; non-zero values append `<N>W PoE` to the node label and sum into the upstream switch's label (`PoE NN.NW`) |
 | `ip` | No | 2nd line of `label` | Explicit management IP written to Shape Data (`IPAddress`) and alt text |
 | `model` | No | — | Device model written to Shape Data (`Model`) and alt text |
-| `data` | No | — | *(PowerShell `CiscoVisioDiagram.ps1`)* Arbitrary key/value object written as Visio Shape Data rows on the node (e.g., `Room`, `Rack`, `Asset Tag`, `Serial Number`) |
+| `data` | No | — | Arbitrary key/value object written as Visio Shape Data rows on the node (e.g., `Room`, `Rack`, `Asset Tag`, `Serial Number`) |
 | `notes` | No | — | Config snippet or callout text (string or array of lines), rendered in Consolas on a light-yellow box with a dashed leader and stored in `Notes` shape data |
 | `notesSide` | No | `"below"` | Callout placement outside icon and label: `below`, `above`, `left`, `right` |
 | `notesOffset` | No | `[0, 0]` | `[dx, dy]` inches to nudge the note (`dy` is downward) |

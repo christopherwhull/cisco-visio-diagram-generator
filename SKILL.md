@@ -6,10 +6,8 @@ description: >
   (build_ooxml.py and clone.py) with installed Cisco/F5 stencils. Use this skill whenever the
   user wants to create or update a network diagram, topology map, rack elevation, SD-WAN
   overlay, wireless layout, cloned multi-site workbook, or grouped & locked rack stencil
-  (.vssx). Triggers on: "draw a diagram", "create a visio", "make a topology", "rack diagram",
-  "network map", "visio diagram", "cisco diagram", "draw the network", "diagram this",
-  "clone visio tabs", or any request involving network layout, device placement, or
-  connectivity visualization.
+  (.vssx), or asks to draw or visualize network layout, device placement, or connectivity,
+  even without mentioning Visio.
 ---
 
 # Cisco Visio Diagram Skill
@@ -73,7 +71,7 @@ Create a spec file following the format in `references/spec-schema.md`.
 - `fontSize` — label font size in pt (default `9`)
 - `labelSide` — where the label goes: `outer` (default: left of nodes in the left half of the page, right of the rest, away from links), `left`, `right`, `above`, `below`, or `inside`. Outside labels are separate text shapes that follow the node and that connectors do not route around. Use `inside` with `"labelColor": "black"` on Cloud shapes, `below` for bottom-row devices such as APs, `above` for top-row routers whose sides carry WAN link labels, and `above` for a single firewall (no HA peer) fed by links on both sides
 - `labelInside` — legacy; `true` is the same as `"labelSide": "inside"`
-- `data` — *(PowerShell `CiscoVisioDiagram.ps1`)* optional key/value object written as Visio Shape Data rows on the node (e.g. `Room`, `Rack`, `Asset Tag`, `Serial Number`)
+- `data` — optional key/value object written as Visio Shape Data rows on the node (e.g. `Room`, `Rack`, `Asset Tag`, `Serial Number`)
 - `notes` — optional config snippet or reminder (string or array of lines) rendered as a Consolas callout box with a dashed leader (`notesSide`, `notesOffset`, `notesWidth`, `notesFontSize`)
 
 **Key fields per connector:**
@@ -155,7 +153,8 @@ powershell -ExecutionPolicy Bypass -File `
   -PreviewPath "path\to\preview.png"
 ```
 
-Add `-Force` to overwrite an existing file.
+Every run writes a new file with a timestamp in its name, so existing files are never
+overwritten; give the user the timestamped path. `-Force` is accepted but has no effect.
 
 Add `-KillExistingVisio` only if you need to force-close a hung Visio process and clear its
 recovery folder before starting — off by default, since it discards unsaved work in any other
