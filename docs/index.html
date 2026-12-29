@@ -389,6 +389,11 @@ powershell -ExecutionPolicy Bypass -File .claude\skills\cisco-visio\scripts\Inst
       <p>Each device icon is grouped with its name label and note callout, so they move as one object and links stay attached. Click once to select the group, and again to select the icon and see its Shape Data. Set <code>diagram.groupRows</code> to <code>true</code> to also group each horizontal row of same-tier devices, so a whole row moves together. The two Visio generators also group zones, tables, FHRP rings, racks, legend and footer, so a bordered box and the text inside it move together.</p>
     </div>
     <div class="feat new">
+      <div class="icon">&#9889;</div>
+      <h3>Faster Visio builds</h3>
+      <p>Add <code>-Fast</code> (PowerShell) or <code>--fast</code> (Python) to turn off Visio&rsquo;s screen updates, events and undo while each page is drawn. Sample builds finished about a quarter to a half sooner with the same result; pages with many links gain least. Off by default, and Visio&rsquo;s settings are put back afterwards.</p>
+    </div>
+    <div class="feat new">
       <div class="icon">&#9729;</div>
       <h3>Clean device labels</h3>
       <p>Device labels sit <strong>beside</strong> the shape by default (black, 9 pt, on the side away from the page centre) so they never cover the icon or bend links. Set <code>"labelSide"</code> to <code>left</code>, <code>right</code>, <code>above</code>, <code>below</code> or <code>inside</code> to override. Override color with <code>"labelColor": "#RRGGBB"</code> and size with <code>"fontSize": N</code>.</p>
@@ -500,7 +505,7 @@ cd cisco-visio-diagram-generator
       <pre><code>.\scripts\CiscoVisioDiagram.ps1 `
     -SpecPath  "samples\Company-Network-Branch-Offices.json" `
     -OutputPath "output\diagram.vsdx"</code></pre>
-      Visio opens (or attaches to a running instance), builds every page, exports a PNG preview per tab, and saves the timestamped <code>.vsdx</code>. Add <code>-PublicPaths</code> when generating images to publish (masks the footer path to <code>C:\Users\johnsmith\...</code>). Keep <code>-KillExistingVisio</code> opt-in only &mdash; it force-closes open Visio sessions and clears recovery files.
+      Visio opens (or attaches to a running instance), builds every page, exports a PNG preview per tab, and saves the timestamped <code>.vsdx</code>. Add <code>-PublicPaths</code> when generating images to publish (masks the footer path to <code>C:\Users\johnsmith\...</code>). Add <code>-Fast</code> to shorten the build. Keep <code>-KillExistingVisio</code> opt-in only &mdash; it force-closes open Visio sessions and clears recovery files.
     </li>
     <li>
       <strong>Edit the JSON spec</strong>
@@ -516,7 +521,7 @@ cd cisco-visio-diagram-generator
   <pre><code>pip install pywin32
 cd scripts
 python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.vsdx</code></pre>
-  <p>The options match the PowerShell parameters: <code>--preview</code>, <code>--public-paths</code> and <code>--public-user</code>, <code>--list-masters</code>, <code>--kill-existing-visio</code>. Each also accepts the PowerShell spelling, so <code>-SpecPath</code> works too.</p>
+  <p>The options match the PowerShell parameters: <code>--preview</code>, <code>--public-paths</code> and <code>--public-user</code>, <code>--list-masters</code>, <code>--fast</code>, <code>--kill-existing-visio</code>. Each also accepts the PowerShell spelling, so <code>-SpecPath</code> works too.</p>
   <h3>Checked against the PowerShell output</h3>
   <p><code>scripts/compare_vsdx.py</code> opens two <code>.vsdx</code> files and compares every shape by name: position, size, style cells, text, shape data and alt text. It prints <code>PARITY OK</code> or lists each difference.</p>
   <pre><code>python scripts\compare_vsdx.py powershell.vsdx python.vsdx</code></pre>
