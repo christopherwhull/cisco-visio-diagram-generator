@@ -29,122 +29,266 @@
               "ru": 1,
               "label": "Fiber tray",
               "detail": "Panduit FCE1U 1U",
-              "master": "FCE1U Front"
+              "master": "FCE1U Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "FCE1U",
+                "Description": "Opticom rack mount fiber enclosure, slide-out tilt-down drawer",
+                "Depth (in)": 17.9,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit RKSP201-WW-ENG, 12/2022"
+              }
             },
             {
               "u": 23,
               "ru": 1,
               "label": "Cable mgr 1",
               "detail": "Panduit NMF1 1U horizontal",
-              "master": "NMF1 Front"
+              "master": "NMF1 Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 21,
               "ru": 2,
               "label": "IDF-1 feed",
               "detail": "Panduit DP48688TGY 48-port Cat6",
-              "master": "DP48688TGY Front"
+              "master": "DP48688TGY Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "DP48688TGY",
+                "Description": "DP6 PLUS 48-port Cat6 punchdown patch panel",
+                "Depth (in)": 1.17,
+                "Depth Basis": "Panel",
+                "Depth Source": "Panduit WW-COSP45 and distributor listing"
+              }
             },
             {
               "u": 20,
               "ru": 1,
               "label": "Cable mgr 2",
               "detail": "Panduit NMF1 1U horizontal",
-              "master": "NMF1 Front"
+              "master": "NMF1 Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 18,
               "ru": 2,
               "label": "IDF-2 feed",
               "detail": "Panduit DP48688TGY 48-port Cat6",
-              "master": "DP48688TGY Front"
+              "master": "DP48688TGY Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "DP48688TGY",
+                "Description": "DP6 PLUS 48-port Cat6 punchdown patch panel",
+                "Depth (in)": 1.17,
+                "Depth Basis": "Panel",
+                "Depth Source": "Panduit WW-COSP45 and distributor listing"
+              }
             },
             {
               "u": 17,
               "ru": 1,
               "label": "Cable mgr 3",
               "detail": "Panduit NMF1 1U horizontal",
-              "master": "NMF1 Front"
+              "master": "NMF1 Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 15,
               "ru": 2,
               "label": "IDF-3 feed",
               "detail": "Panduit DP48688TGY 48-port Cat6",
-              "master": "DP48688TGY Front"
+              "master": "DP48688TGY Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "DP48688TGY",
+                "Description": "DP6 PLUS 48-port Cat6 punchdown patch panel",
+                "Depth (in)": 1.17,
+                "Depth Basis": "Panel",
+                "Depth Source": "Panduit WW-COSP45 and distributor listing"
+              }
             },
             {
               "u": 14,
               "ru": 1,
               "label": "Cable mgr 4",
               "detail": "Panduit NMF1 1U horizontal",
-              "master": "NMF1 Front"
+              "master": "NMF1 Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 12,
               "ru": 2,
               "label": "IDF-4 feed",
               "detail": "Panduit DP48688TGY 48-port Cat6",
-              "master": "DP48688TGY Front"
+              "master": "DP48688TGY Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "DP48688TGY",
+                "Description": "DP6 PLUS 48-port Cat6 punchdown patch panel",
+                "Depth (in)": 1.17,
+                "Depth Basis": "Panel",
+                "Depth Source": "Panduit WW-COSP45 and distributor listing"
+              }
             },
             {
               "u": 11,
               "ru": 1,
               "label": "Cable mgr 5",
               "detail": "Panduit NMF1 1U horizontal",
-              "master": "NMF1 Front"
+              "master": "NMF1 Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 10,
               "master": "C9300-48P Front",
               "label": "SW1",
-              "detail": "C9300-48P"
+              "detail": "C9300-48P",
+              "data": {
+                "Manufacturer": "Cisco",
+                "Part Number": "C9300-48P",
+                "Description": "Catalyst 9300 48-port PoE+ switch",
+                "Depth (in)": 17.7,
+                "Depth Basis": "With default power supply",
+                "Depth Source": "Cisco Catalyst 9300 data sheet, Table 18"
+              }
             },
             {
               "u": 9,
               "ru": 1,
               "label": "Cable mgr 6",
               "detail": "Panduit NMF1 1U horizontal",
-              "master": "NMF1 Front"
+              "master": "NMF1 Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 8,
               "master": "C9300-48P Front",
               "label": "SW2",
-              "detail": "C9300-48P"
+              "detail": "C9300-48P",
+              "data": {
+                "Manufacturer": "Cisco",
+                "Part Number": "C9300-48P",
+                "Description": "Catalyst 9300 48-port PoE+ switch",
+                "Depth (in)": 17.7,
+                "Depth Basis": "With default power supply",
+                "Depth Source": "Cisco Catalyst 9300 data sheet, Table 18"
+              }
             },
             {
               "u": 7,
               "ru": 1,
               "label": "Cable mgr 7",
               "detail": "Panduit NMF1 1U horizontal",
-              "master": "NMF1 Front"
+              "master": "NMF1 Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 6,
               "master": "C9300-48P Front",
               "label": "SW3",
-              "detail": "C9300-48P"
+              "detail": "C9300-48P",
+              "data": {
+                "Manufacturer": "Cisco",
+                "Part Number": "C9300-48P",
+                "Description": "Catalyst 9300 48-port PoE+ switch",
+                "Depth (in)": 17.7,
+                "Depth Basis": "With default power supply",
+                "Depth Source": "Cisco Catalyst 9300 data sheet, Table 18"
+              }
             },
             {
               "u": 5,
               "ru": 1,
               "label": "Cable mgr 8",
               "detail": "Panduit NMF1 1U horizontal",
-              "master": "NMF1 Front"
+              "master": "NMF1 Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 4,
               "master": "C9300-48P Front",
               "label": "SW4",
-              "detail": "C9300-48P"
+              "detail": "C9300-48P",
+              "data": {
+                "Manufacturer": "Cisco",
+                "Part Number": "C9300-48P",
+                "Description": "Catalyst 9300 48-port PoE+ switch",
+                "Depth (in)": 17.7,
+                "Depth Basis": "With default power supply",
+                "Depth Source": "Cisco Catalyst 9300 data sheet, Table 18"
+              }
             },
             {
               "u": 3,
               "ru": 1,
               "label": "Cable mgr 9",
               "detail": "Panduit NMF1 1U horizontal",
-              "master": "NMF1 Front"
+              "master": "NMF1 Front",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 1,
@@ -167,7 +311,15 @@
               "label": "Fiber tray",
               "detail": "Panduit FCE1U 1U",
               "type": "fiber-panel",
-              "text": "Fiber tray (rear)"
+              "text": "Fiber tray (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "FCE1U",
+                "Description": "Opticom rack mount fiber enclosure, slide-out tilt-down drawer",
+                "Depth (in)": 17.9,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit RKSP201-WW-ENG, 12/2022"
+              }
             },
             {
               "u": 23,
@@ -175,7 +327,15 @@
               "label": "Cable mgr 1",
               "detail": "Panduit NMF1 1U horizontal",
               "type": "cable-manager",
-              "text": "Cable manager (rear)"
+              "text": "Cable manager (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 21,
@@ -183,7 +343,15 @@
               "label": "IDF-1 feed",
               "detail": "Panduit DP48688TGY 48-port Cat6",
               "type": "patch-panel",
-              "text": "IDF-1 feed panel (rear)"
+              "text": "IDF-1 feed panel (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "DP48688TGY",
+                "Description": "DP6 PLUS 48-port Cat6 punchdown patch panel",
+                "Depth (in)": 1.17,
+                "Depth Basis": "Panel",
+                "Depth Source": "Panduit WW-COSP45 and distributor listing"
+              }
             },
             {
               "u": 20,
@@ -191,7 +359,15 @@
               "label": "Cable mgr 2",
               "detail": "Panduit NMF1 1U horizontal",
               "type": "cable-manager",
-              "text": "Cable manager (rear)"
+              "text": "Cable manager (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 18,
@@ -199,7 +375,15 @@
               "label": "IDF-2 feed",
               "detail": "Panduit DP48688TGY 48-port Cat6",
               "type": "patch-panel",
-              "text": "IDF-2 feed panel (rear)"
+              "text": "IDF-2 feed panel (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "DP48688TGY",
+                "Description": "DP6 PLUS 48-port Cat6 punchdown patch panel",
+                "Depth (in)": 1.17,
+                "Depth Basis": "Panel",
+                "Depth Source": "Panduit WW-COSP45 and distributor listing"
+              }
             },
             {
               "u": 17,
@@ -207,7 +391,15 @@
               "label": "Cable mgr 3",
               "detail": "Panduit NMF1 1U horizontal",
               "type": "cable-manager",
-              "text": "Cable manager (rear)"
+              "text": "Cable manager (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 15,
@@ -215,7 +407,15 @@
               "label": "IDF-3 feed",
               "detail": "Panduit DP48688TGY 48-port Cat6",
               "type": "patch-panel",
-              "text": "IDF-3 feed panel (rear)"
+              "text": "IDF-3 feed panel (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "DP48688TGY",
+                "Description": "DP6 PLUS 48-port Cat6 punchdown patch panel",
+                "Depth (in)": 1.17,
+                "Depth Basis": "Panel",
+                "Depth Source": "Panduit WW-COSP45 and distributor listing"
+              }
             },
             {
               "u": 14,
@@ -223,7 +423,15 @@
               "label": "Cable mgr 4",
               "detail": "Panduit NMF1 1U horizontal",
               "type": "cable-manager",
-              "text": "Cable manager (rear)"
+              "text": "Cable manager (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 12,
@@ -231,7 +439,15 @@
               "label": "IDF-4 feed",
               "detail": "Panduit DP48688TGY 48-port Cat6",
               "type": "patch-panel",
-              "text": "IDF-4 feed panel (rear)"
+              "text": "IDF-4 feed panel (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "DP48688TGY",
+                "Description": "DP6 PLUS 48-port Cat6 punchdown patch panel",
+                "Depth (in)": 1.17,
+                "Depth Basis": "Panel",
+                "Depth Source": "Panduit WW-COSP45 and distributor listing"
+              }
             },
             {
               "u": 11,
@@ -239,13 +455,29 @@
               "label": "Cable mgr 5",
               "detail": "Panduit NMF1 1U horizontal",
               "type": "cable-manager",
-              "text": "Cable manager (rear)"
+              "text": "Cable manager (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 10,
               "master": "C9300-48P Front",
               "label": "SW1",
-              "detail": "C9300-48P"
+              "detail": "C9300-48P",
+              "data": {
+                "Manufacturer": "Cisco",
+                "Part Number": "C9300-48P",
+                "Description": "Catalyst 9300 48-port PoE+ switch",
+                "Depth (in)": 17.7,
+                "Depth Basis": "With default power supply",
+                "Depth Source": "Cisco Catalyst 9300 data sheet, Table 18"
+              }
             },
             {
               "u": 9,
@@ -253,13 +485,29 @@
               "label": "Cable mgr 6",
               "detail": "Panduit NMF1 1U horizontal",
               "type": "cable-manager",
-              "text": "Cable manager (rear)"
+              "text": "Cable manager (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 8,
               "master": "C9300-48P Front",
               "label": "SW2",
-              "detail": "C9300-48P"
+              "detail": "C9300-48P",
+              "data": {
+                "Manufacturer": "Cisco",
+                "Part Number": "C9300-48P",
+                "Description": "Catalyst 9300 48-port PoE+ switch",
+                "Depth (in)": 17.7,
+                "Depth Basis": "With default power supply",
+                "Depth Source": "Cisco Catalyst 9300 data sheet, Table 18"
+              }
             },
             {
               "u": 7,
@@ -267,13 +515,29 @@
               "label": "Cable mgr 7",
               "detail": "Panduit NMF1 1U horizontal",
               "type": "cable-manager",
-              "text": "Cable manager (rear)"
+              "text": "Cable manager (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 6,
               "master": "C9300-48P Front",
               "label": "SW3",
-              "detail": "C9300-48P"
+              "detail": "C9300-48P",
+              "data": {
+                "Manufacturer": "Cisco",
+                "Part Number": "C9300-48P",
+                "Description": "Catalyst 9300 48-port PoE+ switch",
+                "Depth (in)": 17.7,
+                "Depth Basis": "With default power supply",
+                "Depth Source": "Cisco Catalyst 9300 data sheet, Table 18"
+              }
             },
             {
               "u": 5,
@@ -281,13 +545,29 @@
               "label": "Cable mgr 8",
               "detail": "Panduit NMF1 1U horizontal",
               "type": "cable-manager",
-              "text": "Cable manager (rear)"
+              "text": "Cable manager (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 4,
               "master": "C9300-48P Front",
               "label": "SW4",
-              "detail": "C9300-48P"
+              "detail": "C9300-48P",
+              "data": {
+                "Manufacturer": "Cisco",
+                "Part Number": "C9300-48P",
+                "Description": "Catalyst 9300 48-port PoE+ switch",
+                "Depth (in)": 17.7,
+                "Depth Basis": "With default power supply",
+                "Depth Source": "Cisco Catalyst 9300 data sheet, Table 18"
+              }
             },
             {
               "u": 3,
@@ -295,7 +575,15 @@
               "label": "Cable mgr 9",
               "detail": "Panduit NMF1 1U horizontal",
               "type": "cable-manager",
-              "text": "Cable manager (rear)"
+              "text": "Cable manager (rear)",
+              "data": {
+                "Manufacturer": "Panduit",
+                "Part Number": "NMF1",
+                "Description": "NetManager horizontal cable manager, front only",
+                "Depth (in)": 6.2,
+                "Depth Basis": "Overall",
+                "Depth Source": "Panduit WW-RKSP147"
+              }
             },
             {
               "u": 1,
@@ -308,7 +596,10 @@
           ],
           "face": "rear"
         }
-      ]
+      ],
+      "dataTypes": {
+        "Depth (in)": "number"
+      }
     }
   ]
 }
