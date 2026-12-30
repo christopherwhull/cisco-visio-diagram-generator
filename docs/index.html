@@ -191,6 +191,7 @@
     <button class="tab-btn" onclick="showTab('rack-rear',this)">RACKS &mdash; Elevation (Rear)</button>
     <button class="tab-btn" onclick="showTab('demo',this)">&#9654; Build demo</button>
     <button class="tab-btn" onclick="showTab('rack',this)">&#9654; Rack demo</button>
+    <button class="tab-btn" onclick="showTab('idf-rack-demo',this)">&#9654; IDF rack demo</button>
   </div>
   <div id="tab-ent-campus" class="tab-panel active">
     <img src="preview-enterprise-campus.png" alt="Enterprise 12-Site Workbook — Campus Site Topology (3 ISP, 4 Core, 4 Distro, 10 Access)">
@@ -235,6 +236,10 @@
   <div id="tab-demo" class="tab-panel">
     <video src="build-demo.mp4" poster="preview-campus.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
     <div class="preview-caption">Live build of ACCESS-01 &mdash; the script drives Visio over COM: drops Cisco stencil shapes, glues connectors, adds labels, the HSRP ring, VLAN table, legend and footer, then saves and exports the PNG (about 1 minute, recorded in the Visio window)</div>
+  </div>
+  <div id="tab-idf-rack-demo" class="tab-panel">
+    <video src="idf-rack-demo.mp4" poster="preview-idf-rack.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
+    <div class="preview-caption">Build of the 24U IDF feed rack in Visio, front then rear, shown at 3&times; speed with stencil loading and final grouping cut &nbsp;|&nbsp; Panduit and Cisco C9300-48P faceplates &nbsp;|&nbsp; <a href="#idf-rack">The prompt behind it</a> &nbsp;|&nbsp; Sample: <code>samples/IDF-Feed-Rack.json</code></div>
   </div>
   <div id="tab-rack" class="tab-panel">
     <video src="rack-demo.mp4" poster="preview-rack-elevation.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
@@ -299,7 +304,8 @@ function showTab(id, btn) {
   <div class="prompt-card">
     <div class="prompt-label">Prompt, Summarized from the Conversation</div>
     <div class="prompt-quote">&ldquo;Build a 24U IDF feed rack with front and rear side by side on one page. Put a fiber tray at the top, then four 48-port Panduit Ethernet feed panels and four 48-port switches, with a 1U Panduit horizontal cable manager above and below every panel and every switch (neighbors share one). Put a 2U UPS at the bottom.&rdquo;</div>
-    <img src="preview-idf-rack.png" alt="IDF feed rack, front and rear side by side: fiber tray, four 48-port Panduit panels, four C9300-48P switches, nine horizontal cable managers and a 2U UPS in a 24U rack" style="width:100%; display:block; margin:1rem 0; border-radius:6px;">
+    <p style="color:#e2e8f0; margin:1rem 0 0;">Watch Visio draw it (42 seconds, 3&times; speed, stencil loading and final grouping cut):</p>
+    <video src="idf-rack-demo.mp4" poster="preview-idf-rack.png" controls muted playsinline preload="metadata" aria-label="IDF feed rack being drawn in Visio, front then rear" style="width:100%; display:block; margin:1rem 0; border-radius:6px;"></video>
     <div class="prompt-actions">
       <a class="btn btn-primary" href="IDF-Feed-Rack.vsdx" download>&#8681; Download IDF-Feed-Rack.vsdx</a>
       <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/samples/IDF-Feed-Rack.json" target="_blank" rel="noopener">Inspect the JSON Spec</a>

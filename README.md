@@ -347,6 +347,8 @@ the drawing. Rolled into one, the conversation comes down to this prompt:
 
 ![IDF feed rack, front and rear](docs/preview-idf-rack.png)
 
+**[&#9654; Watch Visio draw this rack](https://christopherwhull.github.io/cisco-visio-diagram-generator/#idf-rack)** (42 seconds, 3x speed, stencil loading and final grouping cut; [MP4](docs/idf-rack-demo.mp4))
+
 | U | Equipment | Model |
 |---|---|---|
 | 24 | Fiber tray | Panduit FCE1U |
