@@ -289,7 +289,6 @@ GROUP_CLASSES = [
     ("Zones",   r"^textbox_tier_"),
     ("Tables",  r"^(textbox_|branch_info$)"),
     ("FHRP",    r"^fhrp_"),
-    ("Racks",   r"^rack_"),
     ("Legend",  r"^legend_"),
     ("Footer",  r"^footer_"),
 ]
@@ -367,6 +366,31 @@ def group_rows(page, app, ps):
         app.AlertResponse = 0
 
 
+def group_racks(page, app):
+    """Group each rack's shell, equipment and labels as group_rack_<id>. LockAspect keeps faceplates from
+    being stretched when the group is resized."""
+    from .racks import rack_members
+    by_name = {page.Shapes.Item(i).Name: page.Shapes.Item(i) for i in range(1, page.Shapes.Count + 1)}
+    app.AlertResponse = 2
+    try:
+        for rid, names in rack_members(by_name):
+            try:
+                grp = _group(page, app, [by_name[n] for n in names], f"group_rack_{rid}")
+                grp.CellsU("ObjType").FormulaU = "12"   # as in group_devices
+                grp.CellsU("LockAspect").FormulaU = "1"
+                # 1-D faceplates (F5) follow the group's width only; tie Height to Width. Set after
+                # grouping, because Group() replaces the formula with a fixed height.
+                for i in range(1, grp.Shapes.Count + 1):
+                    sh = grp.Shapes.Item(i)
+                    if sh.OneD and sh.Name.startswith("rackitem_") and "GUARD" not in sh.CellsU("Height").FormulaU.upper():
+                        sh.CellsU("Height").FormulaU = f"Width*{sh.CellsU('Height').ResultIU / sh.CellsU('Width').ResultIU}"
+                print(f"  [{page.Name}] Grouped rack {rid} ({len(names)} shapes)")
+            except Exception as exc:  # noqa: BLE001
+                print(f"WARNING: [{page.Name}] Could not group rack {rid}: {exc}")
+    finally:
+        app.AlertResponse = 0
+
+
 def group_by_class(page, app):
     """Group non-connector shapes by class so each class moves as one object.
 
@@ -385,8 +409,8 @@ def group_by_class(page, app):
                 print(f"  [{page.Name}] Grouped {len(ids)} {cls} shape(s)")
             except Exception as exc:
                 print(f"WARNING: [{page.Name}] Could not group {cls}: {exc}")
-        # Keep rack frames behind equipment, and table boxes / tier bands at the back after grouping
-        for gn in ("group_Racks", "group_Tables", "group_Zones"):
+        # Keep table boxes / tier bands at the back after grouping
+        for gn in ("group_Tables", "group_Zones"):
             try:
                 page.Shapes.ItemU(gn).SendToBack()
             except Exception:

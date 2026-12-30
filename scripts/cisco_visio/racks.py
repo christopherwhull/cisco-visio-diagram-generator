@@ -113,6 +113,19 @@ def page_racks(ps, all_pages):
     return []
 
 
+def rack_members(names) -> list:
+    """[(rack id, [shape names])] for each rack drawn on a page, from the shapes' names. Longer ids are
+    matched first, so rack "a" does not take the shapes of rack "a_1"."""
+    left, found = list(names), {}
+    order = [m.group(1) for m in (re.match(r"rack_(.+)_frame$", n) for n in left) if m]
+    for rid in sorted(order, key=len, reverse=True):
+        pre = (f"rack_{rid}_", f"rackitem_{rid}_", f"rackLabel_{rid}_")
+        found[rid] = [n for n in left if n.startswith(pre)]
+        taken = set(found[rid])
+        left = [n for n in left if n not in taken]
+    return [(rid, found[rid]) for rid in order]
+
+
 def _int(v):
     return int(round(float(v)))
 

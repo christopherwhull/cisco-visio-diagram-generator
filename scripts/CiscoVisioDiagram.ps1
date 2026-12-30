@@ -1971,6 +1971,44 @@ try {
             }
         }
 
+        # Each rack's shell, equipment and labels become one group, group_rack_<id>. LockAspect keeps
+        # faceplates from being stretched when the group is resized. Longer ids are matched first, so rack
+        # "a" does not take the shapes of rack "a_1".
+        $rackShapes = [ordered]@{}
+        foreach ($sh in @($page.Shapes)) { if ($sh.Name -match '^rack(item|Label)?_') { $rackShapes[$sh.Name] = $sh.ID } }
+        $rackIds = @($rackShapes.Keys | Where-Object { $_ -match '^rack_.+_frame$' } | ForEach-Object { $_ -replace '^rack_(.+)_frame$', '$1' })
+        if ($rackIds.Count) {
+            Set-VisioAppProp $visio 'AlertResponse' 2
+            try {
+                foreach ($rkId in @($rackIds | Sort-Object Length -Descending)) {
+                    $mem = @($rackShapes.Keys | Where-Object { $_.StartsWith("rack_${rkId}_") -or $_.StartsWith("rackitem_${rkId}_") -or $_.StartsWith("rackLabel_${rkId}_") })
+                    try {
+                        $win = $visio.ActiveWindow
+                        $win.DeselectAll()
+                        foreach ($m in $mem) { [void]$win.Select($page.Shapes.ItemFromID($rackShapes[$m]), 2) }
+                        $grp = $win.Selection.Group()
+                        $win.DeselectAll()
+                        $grp.Name = "group_rack_$rkId"
+                        $grp.CellsU('ObjType').FormulaU = '12'   # as for group_device_<id>
+                        $grp.CellsU('LockAspect').FormulaU = '1'
+                        # 1-D faceplates (F5) follow the group's width only; tie Height to Width. Set after
+                        # grouping, because Group() replaces the formula with a fixed height.
+                        foreach ($k in @($grp.Shapes)) {
+                            if ($k.OneD -and $k.Name.StartsWith('rackitem_') -and $k.CellsU('Height').FormulaU -notmatch '(?i)GUARD') {
+                                $k.CellsU('Height').FormulaU = "Width*$($k.CellsU('Height').ResultIU / $k.CellsU('Width').ResultIU)"
+                            }
+                        }
+                        Write-Host "  [$pgName] Grouped rack $rkId ($($mem.Count) shapes)"
+                    } catch {
+                        Write-Warning "  [$pgName] Could not group rack ${rkId}: $($_.Exception.Message)"
+                    }
+                    foreach ($m in $mem) { $rackShapes.Remove($m) }
+                }
+            } finally {
+                Set-VisioAppProp $visio 'AlertResponse' 0
+            }
+        }
+
         # Group non-connector shapes by class: each class (zones, tables, ...) becomes one
         # group, so a bordered box and the text inside it move together. Connectors stay ungrouped so
         # they keep their glue and routing. Zones are grouped first so their names are not caught by the
@@ -1981,7 +2019,6 @@ try {
                 @{ Name = 'Zones';   Pattern = '^textbox_tier_' },
                 @{ Name = 'Tables';  Pattern = '^(textbox_|branch_info$)' },
                 @{ Name = 'FHRP';    Pattern = '^fhrp_' },
-                @{ Name = 'Racks';   Pattern = '^rack_' },
                 @{ Name = 'Legend';  Pattern = '^legend_' },
                 @{ Name = 'Footer';  Pattern = '^footer_' }
             )) {
@@ -2002,8 +2039,8 @@ try {
                     }
                 }
             }
-            # Keep rack frames behind equipment, and table boxes / tier bands at the back after grouping
-            foreach ($gn in @('group_Racks', 'group_Tables', 'group_Zones')) {
+            # Keep table boxes / tier bands at the back after grouping
+            foreach ($gn in @('group_Tables', 'group_Zones')) {
                 try { $page.Shapes.ItemU($gn).SendToBack() } catch {}
             }
         } finally {
@@ -2052,7 +2089,7 @@ try {
     # Verify first page node count
     $verDoc   = $visioDocs.Open($OutputPath)
     $verPage  = $verDoc.Pages.Item(1)
-    # Count recursively: shapes sit inside groups (group_device_<id>, group_Racks etc.)
+    # Count recursively: shapes sit inside groups (group_device_<id>, group_rack_<id> etc.)
     function Count-ShapesDeep($shapes, [string]$pattern) {
         $n = 0
         foreach ($sh in @($shapes)) {

@@ -24,7 +24,7 @@ from .legend import legend_rows
 from .nodes import device_rows, page_point, ps_str, row_layout, safe_id, tier_layout
 from .pages import PageContext, build_vlan_ssid_content, public_path
 from .rack_csv import import_all
-from .racks import GENERIC_STYLE, page_racks, parse_date
+from .racks import GENERIC_STYLE, page_racks, parse_date, rack_members
 from .session import builtin_stencil_path, resolve_stencils
 from .spec import Spec, camel_to_label, get, has, output_paths, title_case
 from .styles import LINK_STYLE, TIER_FILL, TLOC_STYLE, to_vis_bgr
@@ -701,13 +701,16 @@ def _group_shapes(gid: int, name: str, members: list, scaled: list, bounded: lis
 
     kids = ET.SubElement(grp, V("Shapes"))
     for el in members:
+        one_d = "BeginX" in cells(el)
         for n, c in cells(el).items():
             if n in ("PinX", "BeginX", "EndX"):
                 c.set("V", f"{float(c.get('V')) - x0:g}")
             elif n in ("PinY", "BeginY", "EndY"):
                 c.set("V", f"{float(c.get('V')) - y0:g}")
-            if el in scaled and n in ("PinX", "Width", "PinY", "Height"):
-                axis, size = ("Width", gw) if n in ("PinX", "Width") else ("Height", gh)
+            # 1-D shapes follow their ends; a guarded Height ("Inh") follows the width by itself
+            sizing = ("BeginX", "EndX", "BeginY", "EndY") if one_d else ("PinX", "Width", "PinY", "Height")
+            if el in scaled and n in sizing and not (n == "Height" and c.get("F") == "Inh"):
+                axis, size = ("Width", gw) if n in ("PinX", "Width", "BeginX", "EndX") else ("Height", gh)
                 c.set("F", f"Sheet.{gid}!{axis}*{float(c.get('V')) / size:.12g}")
         kids.append(el)
     return grp
@@ -1053,7 +1056,7 @@ def _add_rack_elements(ctx: PageContext, racks: list, stencils: StencilLibrary,
                     if minfo["height_guarded"]:
                         _cell(sh, "Height", f"{target_h:g}", formula="Inh")
                     else:
-                        _cell(sh, "Height", f"{target_h:g}")
+                        _cell(sh, "Height", f"{target_h:g}", formula=f"Width*{ratio:.12g}")   # so resizing the rack group keeps the aspect ratio
                     _cell(sh, "LocPinX", f"{target_w / 2.0:g}", formula="Inh")
                     _cell(sh, "LocPinY", "0", formula="Inh")
                     _cell(sh, "BeginX", f"{il:g}")
@@ -1241,14 +1244,25 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
     # 1b. Rack elevations (when page type is "rack")
     rack_items_placed = 0
     rack_fallbacks = 0
+    rack_shapes = 0
     if ctx.is_rack:
         racks = page_racks(ps, spec.pages)
         if not racks:
             print(f"WARNING:   [{ctx.name}] Rack page has no racks[]")
         else:
+            parts, texts = [], []
             rack_items_placed, rack_fallbacks = _add_rack_elements(
-                ctx, racks, stencils, alloc_id, z_devices, z_overlays, used_masters
+                ctx, racks, stencils, alloc_id, parts, texts, used_masters
             )
+            by_name = {el.get("Name"): el for el in parts + texts}
+            for rid, names in rack_members(by_name):
+                els = [by_name[n] for n in names]
+                box = [el for n, el in zip(names, els) if n.endswith(("_frame", "_name", "_summary")) or n.startswith("rackLabel_")]
+                grp = _group_shapes(alloc_id(), f"group_rack_{rid}", els, els, box)
+                lock = ET.Element(V("Cell"), {"N": "LockAspect", "V": "1"})   # resizing must not stretch faceplates
+                grp.insert(len(grp) - 1, lock)
+                z_devices.append(grp)
+                rack_shapes += len(names) - 1
 
     # 2. Precompute PoE totals per upstream switch and FHRP role lines per member
     poe_by_node = {
@@ -1745,7 +1759,7 @@ def _build_page_ooxml(ctx: PageContext, spec: Spec, stencils: StencilLibrary,
         "nodes": len(node_info),
         "connectors": conn_idx - 1,
         "rack_items": rack_items_placed,
-        "shapes": len(shapes_el) - top_devices + sum(len(m) for m in members.values()),   # groups count as their members
+        "shapes": len(shapes_el) - top_devices + rack_shapes + sum(len(m) for m in members.values()),   # groups count as their members
         "fallbacks": fallback_count + rack_fallbacks,
     }
     return page_bytes, _xml_bytes(prels, standalone=True), stats

@@ -7,7 +7,7 @@ from datetime import datetime
 from . import __version__
 from .pages import (PageContext, setup_page, add_title_box, add_text_boxes, add_info_box,
                     add_footer, final_z_order, group_by_class, group_devices, group_rows,
-                    refresh_footers)
+                    group_racks, refresh_footers)
 from .connectors import draw_connectors
 from .legend import add_legend
 from .notes import add_node_notes
@@ -108,6 +108,7 @@ def main(argv=None):
                 session.app.ShowChanges = True   # Visio refuses to group shapes while this is off
             group_devices(page, session.app)
             group_rows(page, session.app, ps)
+            group_racks(page, session.app)
             group_by_class(page, session.app)
 
             session.fast_off()   # before the export

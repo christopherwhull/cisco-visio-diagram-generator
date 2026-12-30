@@ -28,7 +28,7 @@ from .build_ooxml import RNS, V, VNS, R, _xml_bytes, build_ooxml_diagram
 LINK_NAME = re.compile(r"^(connector_\d+|note_.+_leader)$")   # the generators' names for links and note leaders
 RACK_LINE = re.compile(r"^rack_.+_u\d+$")   # rack-unit lines
 PIN_REF = re.compile(r"^\s*(?:PNTX\(LOCTOPAR\(PNT\()?Sheet\.(\d+)!(?:Loc)?PinX\b")
-DEVICE_GROUPS = ("group_row_", "group_device_")   # outer first
+DEVICE_GROUPS = ("group_row_", "group_device_", "group_rack_")   # rows before the devices in them
 
 
 def find_drawio(explicit: str = None) -> str:
@@ -60,7 +60,7 @@ def _page_parts(zf: zipfile.ZipFile) -> list:
 
 
 def _flatten_device_groups(page_root) -> int:
-    """Replace each group_row_* and group_device_* shape by its members, in page coordinates."""
+    """Replace each group_row_*, group_device_* and group_rack_* shape by its members, in page coordinates."""
     shapes, done = page_root.find(V("Shapes")), 0
     for prefix, grp in ((p, g) for p in DEVICE_GROUPS for g in list(shapes if shapes is not None else [])):
         if not (grp.get("NameU") or grp.get("Name") or "").startswith(prefix):
