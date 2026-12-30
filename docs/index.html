@@ -62,6 +62,12 @@
   .prompt-card { background: linear-gradient(135deg, #0d1626 0%, #14223b 100%); color: #e8eef7; border-radius: 10px; padding: 1.5rem 1.75rem; margin: 1.25rem 0 1.75rem; border: 1px solid #263a5c; box-shadow: 0 8px 28px rgba(0,24,80,0.14); }
   .prompt-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); margin-bottom: 0.55rem; }
   .prompt-quote { font-family: "Cascadia Code", "Fira Code", Consolas, monospace; font-size: 0.92rem; line-height: 1.6; color: #fff; background: rgba(255,255,255,0.06); border-left: 3px solid var(--teal); padding: 0.85rem 1.1rem; border-radius: 4px; margin-bottom: 1.1rem; }
+  .contact-sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0.9rem; margin-bottom: 1.15rem; }
+  .contact-sheet figure { background: #fff; border-radius: 6px; overflow: hidden; }
+  .contact-sheet a { display: block; }
+  .contact-sheet img { display: block; width: 100%; height: auto; }
+  .contact-sheet figcaption { padding: 0.55rem 0.8rem; font-size: 0.8rem; line-height: 1.45; color: var(--muted); border-top: 1px solid var(--border); }
+  .contact-sheet figcaption strong { display: block; color: var(--navy); font-size: 0.85rem; }
   .prompt-outcome { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; margin-bottom: 1.15rem; font-size: 0.83rem; color: #c4d2e6; }
   .prompt-outcome div { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 0.65rem 0.85rem; }
   .prompt-outcome strong { display: block; color: #fff; font-size: 0.85rem; margin-bottom: 0.15rem; }
@@ -285,6 +291,17 @@ function showTab(id, btn) {
   <div class="prompt-card">
     <div class="prompt-label">Exact Prompt Used with the cisco-visio AI Skill</div>
     <div class="prompt-quote">&ldquo;Now build 10 branch sites with 2 ISPs and build 2 Campus with 3 ISPs. Need 2 routers, 2 core, 2 distro and 4 access switches and 10 WAPs at branch sites, and need 4 cores at campus, 4 distro, and 10 access switches, show no accesspoints at campus&rdquo;</div>
+    <div class="prompt-label">Contact Sheet: One Core Site and One Branch Site from the Result</div>
+    <div class="contact-sheet">
+      <figure>
+        <a href="preview-enterprise-campus.png" target="_blank" rel="noopener"><img src="preview-enterprise-campus.png" width="2421" height="1578" loading="lazy" alt="CAMPUS-01 core site page: 3 ISPs, 4 routers, 4 core, 4 distribution and 10 access switches"></a>
+        <figcaption><strong>Core site: CAMPUS-01</strong>3 ISPs, 4 routers, 4 core, 4 distribution, 10 access switches, no APs. One of 2 campus pages. Click to enlarge.</figcaption>
+      </figure>
+      <figure>
+        <a href="preview-enterprise-branch.png" target="_blank" rel="noopener"><img src="preview-enterprise-branch.png" width="2421" height="1578" loading="lazy" alt="BR-01 branch site page: 2 ISPs, 2 routers, 2 core, 2 distribution, 4 access switches and 10 wireless access points"></a>
+        <figcaption><strong>Branch site: BR-01</strong>2 ISPs, 2 routers, 2 core, 2 distribution, 4 access switches, 10 WAPs. One of 10 branch pages. Click to enlarge.</figcaption>
+      </figure>
+    </div>
     <div class="prompt-outcome">
       <div><strong>Structured 12-Page Spec</strong>Generated <code>Enterprise-12-Sites.json</code> with unique <code>10.x.x.x</code> subnets, BGP ASNs, VLAN tables, and per-device Visio Shape Data.</div>
       <div><strong>0.47s COM-less Build</strong><code>cisco_visio.build_ooxml</code> compiled 12 Tabloid pages, <strong>1,262 shapes</strong>, 5 real Cisco <code>.vssx</code> masters, and 0 fallbacks.</div>
