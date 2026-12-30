@@ -349,6 +349,9 @@ the drawing. Rolled into one, the conversation comes down to this prompt:
 
 **[&#9654; Watch Visio draw this rack](https://christopherwhull.github.io/cisco-visio-diagram-generator/#idf-rack)** (42 seconds, 3x speed, stencil loading and final grouping cut; [MP4](docs/idf-rack-demo.mp4))
 
+**No need to wait for Visio:** the headless builder (`cisco_visio.build_ooxml`) makes this same rack in about half a second without
+opening Visio, pulling faceplates from more than one vendor's stencils in a single run (Cisco and Panduit here; F5 is also supported).
+
 | U | Equipment | Model |
 |---|---|---|
 | 24 | Fiber tray | Panduit FCE1U |

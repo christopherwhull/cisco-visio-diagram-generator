@@ -239,7 +239,7 @@
   </div>
   <div id="tab-idf-rack-demo" class="tab-panel">
     <video src="idf-rack-demo.mp4" poster="preview-idf-rack.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
-    <div class="preview-caption">Build of the 24U IDF feed rack in Visio, front then rear, shown at 3&times; speed with stencil loading and final grouping cut &nbsp;|&nbsp; Panduit and Cisco C9300-48P faceplates &nbsp;|&nbsp; <a href="#idf-rack">The prompt behind it</a> &nbsp;|&nbsp; Sample: <code>samples/IDF-Feed-Rack.json</code></div>
+    <div class="preview-caption">Build of the 24U IDF feed rack in Visio, front then rear, shown at 3&times; speed with stencil loading and final grouping cut &nbsp;|&nbsp; Panduit and Cisco C9300-48P faceplates &nbsp;|&nbsp; The headless builder makes the same rack in about half a second, without Visio &nbsp;|&nbsp; <a href="#idf-rack">The prompt behind it</a> &nbsp;|&nbsp; Sample: <code>samples/IDF-Feed-Rack.json</code></div>
   </div>
   <div id="tab-rack" class="tab-panel">
     <video src="rack-demo.mp4" poster="preview-rack-elevation.png" controls muted playsinline preload="metadata" style="width:100%; display:block;"></video>
@@ -306,6 +306,7 @@ function showTab(id, btn) {
     <div class="prompt-quote">&ldquo;Build a 24U IDF feed rack with front and rear side by side on one page. Put a fiber tray at the top, then four 48-port Panduit Ethernet feed panels and four 48-port switches, with a 1U Panduit horizontal cable manager above and below every panel and every switch (neighbors share one). Put a 2U UPS at the bottom.&rdquo;</div>
     <p style="color:#e2e8f0; margin:1rem 0 0;">Watch Visio draw it (42 seconds, 3&times; speed, stencil loading and final grouping cut):</p>
     <video src="idf-rack-demo.mp4" poster="preview-idf-rack.png" controls muted playsinline preload="metadata" aria-label="IDF feed rack being drawn in Visio, front then rear" style="width:100%; display:block; margin:1rem 0; border-radius:6px;"></video>
+    <p style="color:#e2e8f0; margin:0 0 1rem;"><strong>No need to wait for Visio:</strong> the headless builder (<code style="color:#0f172a;">cisco_visio.build_ooxml</code>) makes this same rack in about half a second without opening Visio, pulling faceplates from more than one vendor&rsquo;s stencils in a single run (Cisco and Panduit here; F5 is also supported).</p>
     <div class="prompt-actions">
       <a class="btn btn-primary" href="IDF-Feed-Rack.vsdx" download>&#8681; Download IDF-Feed-Rack.vsdx</a>
       <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/samples/IDF-Feed-Rack.json" target="_blank" rel="noopener">Inspect the JSON Spec</a>
