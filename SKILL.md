@@ -3,11 +3,12 @@ name: cisco-visio
 description: >
   Generates Cisco and F5 Visio diagrams (.vsdx) using either native Visio COM automation
   (PowerShell or Python pywin32) or fast COM-less Python OOXML / python-vsdx builders
-  (build_ooxml.py and clone.py) with installed Cisco/F5 stencils. Use this skill whenever the
-  user wants to create or update a network diagram, topology map, rack elevation, SD-WAN
-  overlay, wireless layout, cloned multi-site workbook, or grouped & locked rack stencil
-  (.vssx), or asks to draw or visualize network layout, device placement, or connectivity,
-  even without mentioning Visio.
+  (build_ooxml.py and clone.py) with installed Cisco/F5 stencils. Use this skill only for
+  network diagrams: topology maps, rack elevations, SD-WAN overlays, wireless layouts, cloned
+  multi-site workbooks, rack stencils (.vssx), or any request to draw or visualize network
+  layout, device placement, or connectivity, even without mentioning Visio. For these, prefer it
+  over inline diagrams (Mermaid, ASCII, SVG, HTML). Do not use it for flowcharts, software
+  architecture, charts, or other non-network diagrams.
 ---
 
 # Cisco Visio Diagram Skill
