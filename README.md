@@ -22,6 +22,7 @@ A PowerShell script (with a feature-matched Python `pywin32` port) that generate
 - **Structured VLAN & SSID tables** — defined as JSON arrays, rendered automatically
 - **Devices move as one object** — each icon is grouped with its name label and its note callout (`group_device_<id>`), and links stay attached when you drag the group. Click once for the group and again for the icon to see its Shape Data
 - **Faster Visio builds** — `--fast` (Python) or `-Fast` (PowerShell) turns off Visio's screen updates, events and undo while drawing; sample builds finished about a quarter to a half sooner, with the same result (pages with many links gain least)
+- **Racks move as one object** — each rack's frame, equipment and labels are one group (`group_rack_<id>`) with its proportions locked
 - **Optional row groups** — `diagram.groupRows: true` also groups each horizontal row of same-tier devices, so a whole access or core row moves together
 - **PoE budget totals** — calculates and displays cumulative PoE watts as a line in each switch's name label
 - **Branch info box** — dynamic top-right panel rendered from JSON fields
@@ -36,7 +37,7 @@ A PowerShell script (with a feature-matched Python `pywin32` port) that generate
 
 | Mode | Component | Minimum | Notes |
 |------|-----------|---------|-------|
-| **COM-less (`build_ooxml.py`)** | **Python** | 3.10+ | Python standard library only — builds topology & rack `.vsdx` files from `.vssx` stencils in ~0.05–0.70s with **no Desktop Visio required** (Windows, macOS, or Linux). |
+| **COM-less (`build_ooxml.py`)** | **Python** | 3.10+ | Python standard library only — builds topology & rack `.vsdx` files from `.vssx` stencils in ~0.05–0.70s with **no Desktop Visio required**. Tested on Windows; macOS and Linux are not supported yet because the Cisco stencil lookup uses Windows folders. |
 | **COM-less (`clone.py`)** | **Python + `vsdx`** | 3.10+ / `vsdx>=0.6.0` | Duplicates archetype tabs and patches objects/Shape Data from JSON and/or CSV without Desktop Visio. |
 | **COM (`CiscoVisioDiagram.ps1` / `cisco_visio`)** | **PowerShell** | 5.1 | Declared via `#Requires -Version 5.1`. Ships with Windows 10/11. PowerShell 7 also works. |
 | **COM mode** | **Microsoft Visio** | 2016 (16.0) | Desktop app (Standard or Professional) required only for COM builds, legacy binary `.vss` stencils, per-page PNG export, and `build_stencils.py`. |
@@ -102,9 +103,9 @@ The output filename is auto-timestamped. If the spec has a `site.name`, that bec
 **Python port (cv-12).** `scripts/cisco_visio/` is a Python version driving the same Visio COM
 API through pywin32 (`pip install pywin32`). It covers every page type: topology pages (nodes,
 connectors, PoE, FHRP rings, tier auto-layout, node notes, legend), rack pages (Cisco and F5 masters,
-rear views, shape data) and rack CSV import, and matches the PowerShell output across all six verified
-samples (`Company-Network-Branch-Offices`, `SD-WAN-Overlay`, `branch-office-spec`, `Rack-Elevation`,
-`Rack-From-CSV`, and `Tier-Auto-Layout`). Run it from `scripts\`:
+rear views, shape data) and rack CSV import, and matches the PowerShell output across nine
+samples (`Company-Network-Branch-Offices`, `SD-WAN-Overlay`, `Campus-Network-Sample`, `Three-Device-Test`,
+`Tier-Auto-Layout`, `Rack-Elevation`, `Rack-From-CSV`, `IDF-Feed-Rack`, and `Enterprise-12-Sites`). Run it from `scripts\`:
 `python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.vsdx --public-paths`.
 `scripts/compare_vsdx.py ref.vsdx cand.vsdx` checks the two versions shape by shape (geometry, style, text, alt text, and shape data).
 
@@ -117,7 +118,7 @@ front/rear `User.ShowBack` faceplates, `racksFrom`, `racksCsv` with real Visio d
 footer, and `node.data` Shape Data):
 
 ```powershell
-python -m cisco_visio.build_ooxml --spec ..\samples\Campus-Network-Sample.json --output out\campus.vsdx --public-paths
+python -m cisco_visio.build_ooxml --spec ..\samples\Campus-Network-Sample.json --output out\campus.vsdx --no-timestamp --public-paths
 python -m cisco_visio.build_ooxml --spec ..\samples\Rack-Elevation.json --output out\racks.vsdx --public-paths
 ```
 
@@ -130,7 +131,7 @@ VLAN/SSID tables, info boxes, footers, and Visio Shape Data (`Prop.*`) directly 
 opening Visio. Accepts JSON (`--spec`), CSV (`--csv`), or both:
 
 ```powershell
-python -m cisco_visio.clone --template ..\samples\Campus-Network-Sample.vsdx --spec ..\samples\Clone-Sites-Sample.json --csv ..\samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths
+python -m cisco_visio.clone --template out\campus.vsdx --spec ..\samples\Clone-Sites-Sample.json --csv ..\samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths
 ```
 
 ### draw.io export
@@ -162,7 +163,7 @@ OOXML validator that runs automatically after `build_ooxml`, `clone`, `cisco_vis
 `FALLBACK_SHAPE`:
 
 ```powershell
-python -m cisco_visio.validate output\Enterprise-12-Sites.vsdx --strict
+python -m cisco_visio.validate out\campus.vsdx
 ```
 
 **Grouped & locked rack resource stencils (`scripts/cisco_visio/build_stencils.py`).** Reusable
@@ -374,12 +375,14 @@ All box placements and styles have hardcoded defaults. Add any of these to `diag
 ### Print setup
 ```json
 "printSetup": {
-  "paperKind": 5,     // 5=Tabloid (11×17"), 1=Letter, 9=A4
+  "paperKind": 5,
   "landscape": true,
   "fitPagesX": 1,
   "fitPagesY": 1
 }
 ```
+
+`paperKind` is 5 for Tabloid (11×17"), 1 for Letter or 9 for A4.
 
 ### Show/hide panels
 ```json
@@ -451,7 +454,7 @@ The script loads the built-in Cisco stencil (`CISCONETWORKSHAPES_M.VSSX`) automa
 | `Telepresence.vss` | 15 | TelePresence endpoints, codecs, servers |
 | `3015.vss` | 11 | PMS colour set — mostly duplicates built-in |
 
-**440 unique master names** across all five stencils are catalogued in [`references/master-index.json`](references/master-index.json).
+**440 entries (427 unique names)** across all five stencils are catalogued in [`references/master-index.json`](references/master-index.json).
 
 ### Discover shape names
 
@@ -492,7 +495,7 @@ Master names are matched case-insensitively. The built-in stencil is searched fi
 ## References
 
 - `references/spec-schema.md` — full JSON spec field reference
-- `references/master-index.json` — all 440 master names catalogued by stencil
+- `references/master-index.json` — master names catalogued by stencil (440 entries, 427 unique)
 - `references/rack-masters.tsv` — 930 Cisco front/rear panel masters with RU, width and stencil path
 - `references/f5-rack-masters.tsv` — 24 F5 hardware masters with RU, rear-view support and stencil path
 - `references/stencil-map.md` — common master name quick-reference

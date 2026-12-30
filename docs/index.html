@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cisco Visio Diagram Generator</title>
+<meta name="description" content="Generate Cisco and F5 network diagrams and rack elevations as editable Visio files from a JSON spec, with or without Visio, and export them to draw.io.">
 <style>
   :root {
     --navy:   #003087;
@@ -112,6 +113,9 @@
   code { font-family: "Cascadia Code", "Fira Code", Consolas, monospace; }
   p code, li code, td code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 3px; padding: 0.1em 0.4em; font-size: 0.85em; }
 
+  .hero p code { color: var(--dark); }
+  .prompt-card p code { color: var(--dark); }
+  .group-title { margin: 1.75rem 0 0.75rem; }
   /* Tables */
   table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin-bottom: 1.5rem; }
   th { background: var(--navy); color: #fff; text-align: left; padding: 0.5rem 0.75rem; font-weight: 600; }
@@ -137,6 +141,18 @@
   /* Footer */
   footer { background: var(--dark); color: #aab4c8; text-align: center; padding: 2rem; font-size: 0.85rem; }
   footer a { color: var(--teal); text-decoration: none; }
+  /* Narrow screens */
+  @media (max-width: 820px) {
+    nav { height: auto; flex-direction: column; align-items: flex-start; gap: 0.4rem; padding: 0.7rem 1rem; position: static; }
+    nav > div:last-child { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+    nav a { margin-left: 0; }
+    .hero { padding: 2.5rem 1rem 2rem; }
+    .hero h1 { font-size: 1.7rem; }
+    section { padding: 2.5rem 1rem; }
+    .preview-wrap { padding: 1.5rem 1rem; }
+    table { display: block; overflow-x: auto; }
+    td code, p code, li code { overflow-wrap: anywhere; }
+  }
 </style>
 </head>
 <body>
@@ -145,12 +161,16 @@
   <div class="logo">&#9670; Cisco <span>Visio</span> Diagram Generator</div>
   <div>
     <a href="#ai-skill">AI Skill</a>
+    <a href="#tools">Which tool</a>
+    <a href="#features">Features</a>
     <a href="#prerequisites">Prerequisites</a>
     <a href="#quickstart">Quick Start</a>
     <a href="#python">Python</a>
     <a href="#drawio">draw.io</a>
     <a href="#schema">Schema</a>
+    <a href="#layout">Layout</a>
     <a href="#stencils">Stencils</a>
+    <a href="#linktypes">Link types</a>
     <a href="Enterprise-12-Sites.vsdx" download style="color:var(--teal);font-weight:700;">&#8681; 12-Site Visio (.vsdx)</a>
     <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator">GitHub</a>
   </div>
@@ -158,8 +178,8 @@
 
 <div class="hero">
   <div class="hero-badge">AI Agent Skill &bull; COM-less Python OOXML &bull; PowerShell &amp; Python COM &bull; Cisco &amp; F5 Stencils</div>
-  <h1>Describe Your Network. Generate Real <span>Cisco &amp; F5 Visio</span> Diagrams in Under a Second.</h1>
-  <p>A complete AI-native network diagramming package: a drop-in <strong>Claude Code &amp; Antigravity skill</strong> (<code>SKILL.md</code>) paired with a sub-second COM-less Python OOXML builder &amp; <code>vsdx</code> tab cloner, full-parity PowerShell &amp; Python Visio COM scripts, and grouped &amp; locked rack <code>.vssx</code> stencils.</p>
+  <h1>Describe Your Network. Generate Real <span>Cisco &amp; F5 Visio</span> Diagrams.</h1>
+  <p>A complete AI-native network diagramming package: a drop-in <strong>Claude Code &amp; Antigravity skill</strong> (<code>SKILL.md</code>) paired with a Python builder that draws most files in under a second without opening Visio, a <code>vsdx</code> tab cloner, matching PowerShell &amp; Python Visio COM scripts, and grouped &amp; locked rack <code>.vssx</code> stencils.</p>
   <div class="hero-btns">
     <a class="btn btn-primary" href="Enterprise-12-Sites.vsdx" download>&#8681; Download 12-Site Visio (.vsdx)</a>
     <a class="btn btn-secondary" href="#ai-skill">See the AI Prompt</a>
@@ -167,16 +187,16 @@
     <a class="btn btn-secondary" href="https://github.com/christopherwhull/cisco-visio-diagram-generator/raw/main/samples/Enterprise-12-Sites.json">Download 12-Site JSON</a>
   </div>
   <div class="hero-stats">
-    <div class="hero-stat"><strong>0.47s</strong><span>12 sites &bull; 1,262 shapes (OOXML)</span></div>
-    <div class="hero-stat"><strong>1,394 Masters</strong><span>440 topology + 954 Cisco &amp; F5 rack</span></div>
-    <div class="hero-stat"><strong>Zero Visio Needed</strong><span>Cross-platform Python build &amp; clone</span></div>
+    <div class="hero-stat"><strong>0.47s</strong><span>to draw 12 sites, 1,262 shapes (headless)</span></div>
+    <div class="hero-stat"><strong>1,381 Shape Names</strong><span>427 topology + 954 Cisco &amp; F5 rack</span></div>
+    <div class="hero-stat"><strong>Zero Visio Needed</strong><span>Headless Python build &amp; clone</span></div>
     <div class="hero-stat"><strong>Prompt-Driven</strong><span>Claude Code &amp; Antigravity skill included</span></div>
   </div>
 </div>
 
 <div class="preview-wrap">
   <div class="featured-dl">
-    <div><strong>Built from one natural-language prompt in 0.47s:</strong> 12-tab Enterprise Visio workbook (2 Campus + 10 Branch sites, real Cisco masters, PoE totals &amp; Shape Data).</div>
+    <div><strong>Specified by one natural-language prompt, then drawn in 0.47s:</strong> 12-tab Enterprise Visio workbook (2 Campus + 10 Branch sites, real Cisco masters, PoE totals &amp; Shape Data).</div>
     <div class="featured-dl-actions">
       <a class="featured-dl-btn" href="Enterprise-12-Sites.vsdx" download>&#8681; Download Enterprise-12-Sites.vsdx</a>
       <a class="featured-dl-btn secondary" href="#ai-skill">View Exact Prompt</a>
@@ -269,7 +289,7 @@ function showTab(id, btn) {
   <div class="pillar-grid">
     <div class="pillar">
       <h3>1. AI Agent Skill (<code>SKILL.md</code>)</h3>
-      <p>Drop-in skill for <strong>Claude Code</strong> and <strong>Google Antigravity</strong> with full catalogs of 440 topology + 954 Cisco/F5 rack masters, layout rules (label sides, crossing offsets, PoE, HSRP, SD-WAN), and visual PNG QA checks.</p>
+      <p>Drop-in skill for <strong>Claude Code</strong> and <strong>Google Antigravity</strong> with full catalogs of 427 topology + 954 Cisco/F5 rack masters, layout rules (label sides, crossing offsets, PoE, HSRP, SD-WAN), and visual PNG QA checks.</p>
     </div>
     <div class="pillar">
       <h3>2. Sub-Second COM-less Python</h3>
@@ -277,7 +297,7 @@ function showTab(id, btn) {
     </div>
     <div class="pillar">
       <h3>3. Native Visio COM Engines</h3>
-      <p>Feature-matched <strong>PowerShell</strong> (<code>CiscoVisioDiagram.ps1</code>) and <strong>Python</strong> (<code>pywin32</code>) COM engines for legacy binary <code>.vss</code> stencils, per-page PNG export, and automated class grouping.</p>
+      <p>Feature-matched <strong>PowerShell</strong> (<code>CiscoVisioDiagram.ps1</code>) and <strong>Python</strong> (<code>pywin32</code>) COM engines for legacy binary <code>.vss</code> stencils, and per-page PNG export.</p>
     </div>
     <div class="pillar">
       <h3>4. Grouped &amp; Locked Rack Stencils</h3>
@@ -304,7 +324,7 @@ function showTab(id, btn) {
     </div>
     <div class="prompt-outcome">
       <div><strong>Structured 12-Page Spec</strong>Generated <code>Enterprise-12-Sites.json</code> with unique <code>10.x.x.x</code> subnets, BGP ASNs, VLAN tables, and per-device Visio Shape Data.</div>
-      <div><strong>0.47s COM-less Build</strong><code>cisco_visio.build_ooxml</code> compiled 12 Tabloid pages, <strong>1,262 shapes</strong>, 5 real Cisco <code>.vssx</code> masters, and 0 fallbacks.</div>
+      <div><strong>0.47s Headless Build</strong><code>cisco_visio.build_ooxml</code> compiled 12 Tabloid pages, <strong>1,262 shapes</strong>, 5 real Cisco <code>.vssx</code> masters, and 0 fallbacks.</div>
       <div><strong>Auto-Calculated Engineering</strong>Cross-Connected Redundant Pairs with staggered crossing labels, auto-summed <code>72.0W</code>/<code>48.0W</code> PoE budgets on branch switches, and 0 APs on campus.</div>
       <div><strong>Visually Verified Output</strong>Exported &amp; inspected PNGs to catch and fix overlapping titles/labels before delivering a clean 174 KB <code>.vsdx</code>.</div>
     </div>
@@ -364,7 +384,7 @@ git clone https://github.com/christopherwhull/cisco-visio-diagram-generator.git 
 powershell -ExecutionPolicy Bypass -File .claude\skills\cisco-visio\scripts\Install-CiscoVisio.ps1 -SetupPython
 
 # For Google Antigravity, register .claude/skills in .agents/skills.json:
-# { "skills": [".claude/skills"] }</code></pre>
+# { "entries": [ { "path": ".claude/skills" } ] }</code></pre>
 
   <h3>Companion Network Engineering Skills (<code>network-lexicon</code>)</h3>
   <p>Pair <code>cisco-visio</code> with the <a href="https://christopherwhull.github.io/network-lexicon/" target="_blank" rel="noopener"><strong>network-lexicon</strong></a> skill suite for standardized topology terminology, L1/L2/L3 diagramming methodology, and day-2 operational troubleshooting:</p>
@@ -376,29 +396,114 @@ powershell -ExecutionPolicy Bypass -File .claude\skills\cisco-visio\scripts\Inst
   </ul>
 </section>
 
+<section id="tools">
+  <h2>Which tool do I use?</h2>
+  <p>The three generators read the same JSON specs, and the AI skill can run any of these tools for you. If you are not sure, start with the headless builder.</p>
+  <table>
+    <tr><th>Tool</th><th>Use it when</th><th>Needs Visio?</th><th>You get</th><th>Typical time</th></tr>
+    <tr><td><strong>Headless builder</strong><br><code>cisco_visio.build_ooxml</code></td><td>You want a drawing quickly, or have no Visio</td><td>No</td><td><code>.vsdx</code>, no preview picture. Skips older <code>.vss</code> stencils</td><td>About a second or less</td></tr>
+    <tr><td><strong>PowerShell generator</strong><br><code>CiscoVisioDiagram.ps1</code></td><td>You need PNG previews or older <code>.vss</code> stencils</td><td>Yes</td><td><code>.vsdx</code> and a PNG per page</td><td>About 25 seconds to 2 minutes for a one- or two-page sample with <code>-Fast</code></td></tr>
+    <tr><td><strong>Python Visio generator</strong><br><code>cisco_visio</code></td><td>Same as PowerShell, but you prefer Python</td><td>Yes</td><td>Same drawing as PowerShell</td><td>Slower: about 1 to 14 minutes for the same samples without <code>--fast</code></td></tr>
+    <tr><td><strong>Template cloner</strong><br><code>cisco_visio.clone</code></td><td>You have one finished page and many similar sites</td><td>No</td><td>One <code>.vsdx</code> with a tab per site, filled from JSON or CSV</td><td>Seconds</td></tr>
+    <tr><td><strong>draw.io export</strong><br><code>cisco_visio.drawio</code></td><td>Someone needs to edit the drawing in draw.io</td><td>No, but needs draw.io Desktop</td><td><code>.drawio</code></td><td>Seconds</td></tr>
+    <tr><td><strong>Validator</strong><br><code>cisco_visio.validate</code></td><td>You want to recheck a drawing. It also runs after every build</td><td>No</td><td>A list of overlaps, loose links and other defects</td><td>Seconds</td></tr>
+    <tr><td><strong>Stencil builder</strong><br><code>cisco_visio.build_stencils</code></td><td>You want your own racks as drag-and-drop Visio shapes</td><td>Yes</td><td>A locked <code>.vssx</code> stencil</td><td>Not measured</td></tr>
+  </table>
+</section>
+
 <section id="features">
   <h2>What it does</h2>
+  <h3 class="group-title">Build</h3>
   <div class="features">
     <div class="feat">
       <div class="icon">&#128196;</div>
       <h3>Multi-page diagrams</h3>
       <p>One JSON spec drives any number of tabs. Each page is a full topology with its own nodes, connectors, page size, and metadata.</p>
     </div>
+    <div class="feat new">
+      <div class="icon">&#9889;</div>
+      <h3>Headless builder (no Visio)</h3>
+      <p><code>cisco_visio.build_ooxml</code> builds native topology and rack <code>.vsdx</code> diagrams from scratch in <strong>0.05&ndash;0.70 s</strong> without launching Visio, extracting real Cisco &amp; F5 <code>.vssx</code> masters, glued dynamic connectors, and Visio Shape Data.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#128203;</div>
+      <h3>Fast template cloner (JSON &amp; CSV)</h3>
+      <p><code>cisco_visio.clone</code> uses <code>python-vsdx</code> to duplicate golden template tabs and patch labels, connectors, VLAN tables, footers, and Shape Data across dozens of sites in ~1 second from JSON, CSV, or both.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#9889;</div>
+      <h3>Faster Visio builds</h3>
+      <p>Add <code>-Fast</code> (PowerShell) or <code>--fast</code> (Python) to turn off Visio&rsquo;s screen updates, events and undo while each page is drawn. Sample builds finished about a quarter to a half sooner with the same result; pages with many links gain least. Off by default, and Visio&rsquo;s settings are put back afterwards.</p>
+    </div>
+    <div class="feat">
+      <div class="icon">&#127775;</div>
+      <h3>AI Agent skill</h3>
+      <p>Includes a <code>SKILL.md</code> usable with Claude Code and Antigravity so AI coding agents can generate or update diagrams conversationally.</p>
+    </div>
+  </div>
+  <h3 class="group-title">Draw network diagrams</h3>
+  <div class="features">
     <div class="feat">
       <div class="icon">&#128279;</div>
       <h3>A/Z end connector labels</h3>
       <p>Every link shows port, IP, and gateway for both endpoints — structured fields in JSON, not freeform text.</p>
     </div>
-    <div class="feat">
-      <div class="icon">&#9889;</div>
-      <h3>PoE budget totals</h3>
-      <p>Add <code>poeW</code> to any node and the script sums and shows cumulative PoE watts as a line in each upstream switch's name label.</p>
+    <div class="feat new">
+      <div class="icon">&#9729;</div>
+      <h3>Clean device labels</h3>
+      <p>Device labels sit <strong>beside</strong> the shape by default (black, 9 pt, on the side away from the page centre) so they never cover the icon or bend links. Set <code>"labelSide"</code> to <code>left</code>, <code>right</code>, <code>above</code>, <code>below</code> or <code>inside</code> to override. Override color with <code>"labelColor": "#RRGGBB"</code> and size with <code>"fontSize": N</code>.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#128208;</div>
+      <h3>Tier-based auto-layout</h3>
+      <p>Give nodes a <code>tier</code> and omit <code>x</code>/<code>y</code> to arrange devices automatically into horizontal tier bands (<code>wan</code> &rarr; <code>dmz</code> &rarr; <code>core</code> &rarr; <code>distribution</code> &rarr; <code>access</code>), evenly spaced across the page.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#128230;</div>
+      <h3>Grouping</h3>
+      <p>Each device icon is grouped with its name label and note callout, so they move as one object and links stay attached. Click once for the group, and again for the icon to see its Shape Data. Set <code>diagram.groupRows</code> to <code>true</code> to also group each row of same-tier devices. Each rack is one group holding its frame, equipment and labels, with its proportions locked. The two Visio generators also group zones, tables, FHRP rings, legend and footer.</p>
     </div>
     <div class="feat">
       <div class="icon">&#128249;</div>
       <h3>Structured VLANs &amp; SSIDs</h3>
       <p>Define VLANs and SSIDs as typed JSON arrays. The table is generated and formatted automatically — no manual text alignment.</p>
     </div>
+    <div class="feat">
+      <div class="icon">&#9889;</div>
+      <h3>PoE budget totals</h3>
+      <p>Add <code>poeW</code> to any node and the script sums and shows cumulative PoE watts as a line in each upstream switch's name label.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#9729;</div>
+      <h3>HSRP / VRRP pairs</h3>
+      <p>A page-level <code>fhrp</code> array rings each redundant gateway pair in dashed blue with a caption, adds the role and priority to each member's label (<em>HSRP Active (110)</em>), and adds an HSRP column with group numbers and names to the VLAN table.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#8651;</div>
+      <h3>SD-WAN overlay</h3>
+      <p>Draw controllers, transports and edges with <code>overlay</code> (dashed IPsec tunnel) and <code>control</code> (dotted DTLS/TLS) links. A <code>tloc</code> on an underlay link colours it by transport (mpls, biz-internet, lte&hellip;) and adds a legend row for that transport. A <code>bandwidth</code> on any link (<em>500 Mbps</em>) is drawn between the A and Z labels.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#128221;</div>
+      <h3>Node notes &amp; callouts</h3>
+      <p>Add <code>notes</code> (string or array) to any node to draw a Consolas callout box with a dashed leader outside the icon and label, plus a matching <code>Notes</code> Shape Data row.</p>
+    </div>
+  </div>
+  <h3 class="group-title">Draw racks</h3>
+  <div class="features">
+    <div class="feat new">
+      <div class="icon">&#128451;</div>
+      <h3>Rack elevations &amp; CSV import</h3>
+      <p>A page with <code>"type": "rack"</code> draws front or rear rack views with real Cisco and F5 faceplates (native aspect ratio kept). Place items by lowest <code>u</code> or import directly from <code>racksCsv</code> into Visio Shape Data, with overlap/range warnings and U used/free totals.</p>
+    </div>
+    <div class="feat new">
+      <div class="icon">&#128274;</div>
+      <h3>Grouped &amp; locked rack stencils</h3>
+      <p><code>cisco_visio.build_stencils</code> packages 12U&ndash;48U EIA-310 rack frames, 13 generic 19&Prime; components, and populated racks into native <code>.vssx</code> resource stencils with full Visio Protection locks.</p>
+    </div>
+  </div>
+  <h3 class="group-title">Control the look</h3>
+  <div class="features">
     <div class="feat new">
       <div class="icon">&#127919;</div>
       <h3>Fully JSON-driven layout</h3>
@@ -414,61 +519,9 @@ powershell -ExecutionPolicy Bypass -File .claude\skills\cisco-visio\scripts\Inst
       <h3>Print setup JSON-driven</h3>
       <p>Defaults to Tabloid landscape fit-1&times;1. Override paper size, orientation, and scale per page via <code>diagram.printSetup</code>.</p>
     </div>
-    <div class="feat new">
-      <div class="icon">&#8651;</div>
-      <h3>SD-WAN overlay</h3>
-      <p>Draw controllers, transports and edges with <code>overlay</code> (dashed IPsec tunnel) and <code>control</code> (dotted DTLS/TLS) links. A <code>tloc</code> on an underlay link colours it by transport (mpls, biz-internet, lte&hellip;) and adds a legend row for that transport. A <code>bandwidth</code> on any link (<em>500 Mbps</em>) is drawn between the A and Z labels.</p>
-    </div>
-    <div class="feat new">
-      <div class="icon">&#9729;</div>
-      <h3>HSRP / VRRP pairs</h3>
-      <p>A page-level <code>fhrp</code> array rings each redundant gateway pair in dashed blue with a caption, adds the role and priority to each member's label (<em>HSRP Active (110)</em>), and adds an HSRP column with group numbers and names to the VLAN table.</p>
-    </div>
-    <div class="feat new">
-      <div class="icon">&#128451;</div>
-      <h3>Rack elevations &amp; CSV import</h3>
-      <p>A page with <code>"type": "rack"</code> draws front or rear rack views with real Cisco and F5 faceplates (native aspect ratio kept). Place items by lowest <code>u</code> or import directly from <code>racksCsv</code> into Visio Shape Data, with overlap/range warnings and U used/free totals.</p>
-    </div>
-    <div class="feat new">
-      <div class="icon">&#128208;</div>
-      <h3>Tier-based auto-layout</h3>
-      <p>Give nodes a <code>tier</code> and omit <code>x</code>/<code>y</code> to arrange devices automatically into horizontal tier bands (<code>wan</code> &rarr; <code>dmz</code> &rarr; <code>core</code> &rarr; <code>distribution</code> &rarr; <code>access</code>), evenly spaced across the page.</p>
-    </div>
-    <div class="feat new">
-      <div class="icon">&#128221;</div>
-      <h3>Node notes &amp; callouts</h3>
-      <p>Add <code>notes</code> (string or array) to any node to draw a Consolas callout box with a dashed leader outside the icon and label, plus a matching <code>Notes</code> Shape Data row.</p>
-    </div>
-    <div class="feat new">
-      <div class="icon">&#128230;</div>
-      <h3>Grouping</h3>
-      <p>Each device icon is grouped with its name label and note callout, so they move as one object and links stay attached. Click once to select the group, and again to select the icon and see its Shape Data. Set <code>diagram.groupRows</code> to <code>true</code> to also group each horizontal row of same-tier devices, so a whole row moves together. The two Visio generators also group zones, tables, FHRP rings, racks, legend and footer, so a bordered box and the text inside it move together.</p>
-    </div>
-    <div class="feat new">
-      <div class="icon">&#9889;</div>
-      <h3>Faster Visio builds</h3>
-      <p>Add <code>-Fast</code> (PowerShell) or <code>--fast</code> (Python) to turn off Visio&rsquo;s screen updates, events and undo while each page is drawn. Sample builds finished about a quarter to a half sooner with the same result; pages with many links gain least. Off by default, and Visio&rsquo;s settings are put back afterwards.</p>
-    </div>
-    <div class="feat new">
-      <div class="icon">&#9729;</div>
-      <h3>Clean device labels</h3>
-      <p>Device labels sit <strong>beside</strong> the shape by default (black, 9 pt, on the side away from the page centre) so they never cover the icon or bend links. Set <code>"labelSide"</code> to <code>left</code>, <code>right</code>, <code>above</code>, <code>below</code> or <code>inside</code> to override. Override color with <code>"labelColor": "#RRGGBB"</code> and size with <code>"fontSize": N</code>.</p>
-    </div>
-    <div class="feat new">
-      <div class="icon">&#9889;</div>
-      <h3>Non-COM OOXML builder</h3>
-      <p><code>cisco_visio.build_ooxml</code> builds native topology and rack <code>.vsdx</code> diagrams from scratch in <strong>0.05&ndash;0.70 s</strong> without launching Visio, extracting real Cisco &amp; F5 <code>.vssx</code> masters, glued dynamic connectors, and Visio Shape Data.</p>
-    </div>
-    <div class="feat new">
-      <div class="icon">&#128203;</div>
-      <h3>Fast template cloner (JSON &amp; CSV)</h3>
-      <p><code>cisco_visio.clone</code> uses <code>python-vsdx</code> to duplicate golden template tabs and patch labels, connectors, VLAN tables, footers, and Shape Data across dozens of sites in ~1 second from JSON, CSV, or both.</p>
-    </div>
-    <div class="feat new">
-      <div class="icon">&#128274;</div>
-      <h3>Grouped &amp; locked rack stencils</h3>
-      <p><code>cisco_visio.build_stencils</code> packages 12U&ndash;48U EIA-310 rack frames, 13 generic 19&Prime; components, and populated racks into native <code>.vssx</code> resource stencils with full Visio Protection locks.</p>
-    </div>
+  </div>
+  <h3 class="group-title">Check and export</h3>
+  <div class="features">
     <div class="feat new">
       <div class="icon">&#9989;</div>
       <h3>Post-render defect validation</h3>
@@ -478,11 +531,6 @@ powershell -ExecutionPolicy Bypass -File .claude\skills\cisco-visio\scripts\Inst
       <div class="icon">&#128260;</div>
       <h3>draw.io export</h3>
       <p><code>cisco_visio.drawio</code> turns a spec or generated <code>.vsdx</code> into an editable <code>.drawio</code> file with links attached, labels that move with their devices, and device data in the draw.io Data panel.</p>
-    </div>
-    <div class="feat">
-      <div class="icon">&#127775;</div>
-      <h3>AI Agent skill</h3>
-      <p>Includes a <code>SKILL.md</code> usable with Claude Code and Antigravity so AI coding agents can generate or update diagrams conversationally.</p>
     </div>
   </div>
 </section>
@@ -494,7 +542,7 @@ powershell -ExecutionPolicy Bypass -File .claude\skills\cisco-visio\scripts\Inst
     <div class="req-card">
       <div class="req-label">Python COM-less (Fastest)</div>
       <div class="req-val">Python 3.10+</div>
-      <div class="req-note"><code>build_ooxml</code> uses Python stdlib only; <code>clone</code> uses <code>vsdx</code>. Builds &amp; clones <code>.vsdx</code> with <code>.vssx</code> stencils in &lt;1s — <strong>no Desktop Visio required</strong> (Windows, macOS, or Linux).</div>
+      <div class="req-note"><code>build_ooxml</code> uses Python stdlib only; <code>clone</code> uses <code>vsdx</code>. Builds &amp; clones <code>.vsdx</code> with <code>.vssx</code> stencils in &lt;1s — <strong>no Desktop Visio required</strong>. The Cisco stencil file is still needed.</div>
     </div>
     <div class="req-card">
       <div class="req-label">PowerShell (COM mode)</div>
@@ -508,8 +556,8 @@ powershell -ExecutionPolicy Bypass -File .claude\skills\cisco-visio\scripts\Inst
     </div>
     <div class="req-card">
       <div class="req-label">OS Support</div>
-      <div class="req-val">Cross-platform / Win10+</div>
-      <div class="req-note">COM-less OOXML/<code>vsdx</code> runs anywhere with Python 3.10+; COM automation is Windows 10 / Server 2016+ only.</div>
+      <div class="req-val">Windows 10+</div>
+      <div class="req-note">Everything is tested on Windows 11. COM automation needs Windows 10 / Server 2016 or later. macOS and Linux are not supported yet: the headless builder looks for the Cisco stencil in Windows folders.</div>
     </div>
   </div>
 
@@ -545,6 +593,13 @@ Test-Path "$env:USERPROFILE\Documents\My Shapes\Cisco\CISCONETWORKSHAPES_M.VSSX"
 
 <section id="quickstart">
   <h2>Quick start</h2>
+  <h3>Without Visio (fastest)</h3>
+  <p>You need Python 3.10+ and the Cisco stencil file in one of the <a href="#prerequisites">two folders above</a>. No Python packages are needed.</p>
+  <pre><code>git clone https://github.com/christopherwhull/cisco-visio-diagram-generator.git
+cd cisco-visio-diagram-generator\scripts
+python -m cisco_visio.build_ooxml --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.vsdx --no-timestamp</code></pre>
+  <p>The drawing is saved as <code>scripts\out\sdwan.vsdx</code>. Without <code>--no-timestamp</code>, the file name gets a timestamp and uses the spec&rsquo;s <code>site.name</code> if it has one. This builder makes no preview picture: open the file in Visio, or <a href="#drawio">export it to draw.io</a>.</p>
+  <h3>With Visio</h3>
   <ol class="steps">
     <li>
       <strong>Prerequisites</strong>
@@ -561,7 +616,7 @@ cd cisco-visio-diagram-generator
       <pre><code>.\scripts\CiscoVisioDiagram.ps1 `
     -SpecPath  "samples\Company-Network-Branch-Offices.json" `
     -OutputPath "output\diagram.vsdx"</code></pre>
-      The script starts its own copy of Visio, so drawings you already have open are not touched. It builds every page, exports a PNG preview per tab, and saves the timestamped <code>.vsdx</code>. Add <code>-PublicPaths</code> when generating images to publish (masks the footer path to <code>C:\Users\johnsmith\...</code>). Add <code>-Fast</code> to shorten the build. Keep <code>-KillExistingVisio</code> opt-in only &mdash; it force-closes open Visio sessions and clears recovery files.
+      The script starts its own copy of Visio, so drawings you already have open are not touched. It builds every page except those marked <code>"skip": true</code>, exports a PNG preview per tab, and saves the timestamped <code>.vsdx</code>. Add <code>-PublicPaths</code> when generating images to publish (masks the footer path to <code>C:\Users\johnsmith\...</code>). Add <code>-Fast</code> to shorten the build. This sample skips its three branch pages, so you get one page, <code>ACCESS-01</code>; set <code>skip</code> to <code>false</code> in a copy to draw all four. Keep <code>-KillExistingVisio</code> opt-in only &mdash; it force-closes open Visio sessions and clears recovery files.
     </li>
     <li>
       <strong>Edit the JSON spec</strong>
@@ -572,6 +627,7 @@ cd cisco-visio-diagram-generator
 
 <section id="python">
   <h2>Python version</h2>
+  <p>Run every command in this section from the <code>scripts</code> folder.</p>
   <p><code>scripts/cisco_visio/</code> is a Python port of the generator. It drives the same Visio COM API through pywin32, reads the same JSON specs, and draws the same diagrams: topology pages (nodes, connectors, PoE, HSRP/VRRP rings, tier auto-layout, node notes, legend), rack pages (Cisco and F5 masters, rear views, shape data) and rack CSV import. It also writes each node's <code>data</code> object as shape data, and groups non-connector shapes by class in the same way as the PowerShell script.</p>
   <h3>Install and run</h3>
   <pre><code>pip install pywin32
@@ -580,18 +636,18 @@ python -m cisco_visio --spec ..\samples\SD-WAN-Overlay.json --output out\sdwan.v
   <p>The options match the PowerShell parameters: <code>--preview</code>, <code>--public-paths</code> and <code>--public-user</code>, <code>--list-masters</code>, <code>--fast</code>, <code>--kill-existing-visio</code>. Each also accepts the PowerShell spelling, so <code>-SpecPath</code> works too.</p>
   <h3>Checked against the PowerShell output</h3>
   <p><code>scripts/compare_vsdx.py</code> opens two <code>.vsdx</code> files and compares every shape by name: position, size, style cells, text, shape data and alt text. It prints <code>PARITY OK</code> or lists each difference.</p>
-  <pre><code>python scripts\compare_vsdx.py powershell.vsdx python.vsdx</code></pre>
-  <p id="python-parity">All six verified samples match the PowerShell output shape for shape: <code>Company-Network-Branch-Offices</code>, <code>SD-WAN-Overlay</code>, <code>branch-office-spec</code>, <code>Rack-Elevation</code> (with its asset CSV), <code>Rack-From-CSV</code>, and <code>Tier-Auto-Layout</code>.</p>
+  <pre><code>python compare_vsdx.py powershell.vsdx python.vsdx</code></pre>
+  <p id="python-parity">Nine samples match the PowerShell output shape for shape: <code>Company-Network-Branch-Offices</code>, <code>SD-WAN-Overlay</code>, <code>Campus-Network-Sample</code>, <code>Three-Device-Test</code>, <code>Tier-Auto-Layout</code>, <code>Rack-Elevation</code> (with its asset CSV), <code>Rack-From-CSV</code>, <code>IDF-Feed-Rack</code>, and <code>Enterprise-12-Sites</code>.</p>
   <h3>Fast non-COM OOXML builder (no Visio launch)</h3>
   <p><code>python -m cisco_visio.build_ooxml</code> generates native topology and rack <code>.vsdx</code> files directly from the same JSON specs in <strong>0.05&ndash;0.70 s</strong> using <code>.vssx</code> Cisco &amp; F5 stencils, glued dynamic connectors, F5 <code>User.ShowBack</code> rear views, and <code>racksCsv</code> asset data (legacy binary <code>.vss</code> stencils remain COM-only unless converted to <code>.vssx</code>).</p>
-  <pre><code>python -m cisco_visio.build_ooxml --spec ..\samples\Campus-Network-Sample.json --output out\campus.vsdx --public-paths
+  <pre><code>python -m cisco_visio.build_ooxml --spec ..\samples\Campus-Network-Sample.json --output out\campus.vsdx --no-timestamp --public-paths
 python -m cisco_visio.build_ooxml --spec ..\samples\Rack-Elevation.json --output out\racks.vsdx --public-paths</code></pre>
   <h3>Fast non-COM template cloner (JSON &amp; CSV)</h3>
-  <p><code>python -m cisco_visio.clone</code> uses <code>python-vsdx</code> (<code>pip install vsdx</code>) to duplicate archetype tabs from a template <code>.vsdx</code> and patch labels, connectors, VLAN/SSID tables, info boxes, footers, and Shape Data across multiple sites in ~1 second.</p>
-  <pre><code>python -m cisco_visio.clone --template template.vsdx --spec ..\samples\Clone-Sites-Sample.json --csv ..\samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths</code></pre>
+  <p><code>python -m cisco_visio.clone</code> uses <code>python-vsdx</code> (<code>pip install vsdx</code>) to duplicate archetype tabs from a template <code>.vsdx</code> and patch labels, connectors, VLAN/SSID tables, info boxes, footers, and Shape Data across multiple sites in ~1 second. This example uses the <code>out\campus.vsdx</code> built above as its template.</p>
+  <pre><code>python -m cisco_visio.clone --template out\campus.vsdx --spec ..\samples\Clone-Sites-Sample.json --csv ..\samples\Clone-Sites-Sample.csv --output out\sites.vsdx --public-paths</code></pre>
   <h3>Post-render OOXML defect validator</h3>
-  <p><code>python -m cisco_visio.validate</code> runs automatically after every build or clone (pass <code>--no-validate</code> / <code>-NoValidate</code> to skip, or <code>--strict-validate</code> for CI) to catch overlaps, label collisions, connector occlusion, unglued ends, text overflow, low contrast, and out-of-bounds shapes.</p>
-  <pre><code>python -m cisco_visio.validate output\Enterprise-12-Sites.vsdx --strict --json</code></pre>
+  <p><code>python -m cisco_visio.validate</code> runs automatically after every build or clone (pass <code>--no-validate</code> / <code>-NoValidate</code> to skip, or <code>--strict-validate</code> for CI) to catch overlaps, label collisions, connector occlusion, unglued ends, text overflow, low contrast, and out-of-bounds shapes. On its own, add <code>--strict</code> to fail on warnings or <code>--json</code> for a full report.</p>
+  <pre><code>python -m cisco_visio.validate out\campus.vsdx</code></pre>
   <h3>Grouped &amp; locked rack resource stencils (<code>.vssx</code>)</h3>
   <p><code>python -m cisco_visio.build_stencils</code> builds reusable Visio <code>.vssx</code> stencils with outer group Protection locks and recursively locked sub-shapes (saved to <code>resources\</code> and optionally installed to <code>My Shapes\Cisco\Rack-Resources\</code>).</p>
   <pre><code>python -m cisco_visio.build_stencils --out-dir ..\resources --install-my-shapes
@@ -639,6 +695,7 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio<
 
   <h3>Known limits</h3>
   <ul>
+    <li>Racks arrive as separate shapes, not one group per rack, so that clicking a device shows its data.</li>
     <li>The export is one-way. Changes made in draw.io are not written back to the JSON spec or the <code>.vsdx</code>.</li>
     <li>A <code>.vsdx</code> made by <code>build_ooxml</code> before commit <code>360c09a</code> imports as an empty page. Rebuild it first.</li>
   </ul>
@@ -653,8 +710,10 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio<
   "project": { "name": "...", "start": "YYYY-MM-DD", "end": "YYYY-MM-DD",
                "funded": "YYYY-MM-DD", "clientAcceptance": "YYYY-MM-DD",
                "designAcceptedBy": "..." },
-  "pages":   [ /* one object per tab */ ]
+  "stencils": [ "extra stencil paths" ],
+  "pages":   [ ... ]
 }</code></pre>
+  <p><code>pages</code> holds one object per tab. For a single page you can leave <code>pages</code> out and put its keys at the top level.</p>
 
   <h3>Page object</h3>
   <pre><code>{
@@ -669,6 +728,16 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio<
   "textBoxes":  [ ... ]
 }</code></pre>
 
+  <p>Set <code>"skip": true</code> on a page to leave it out of the build. Set <code>"type": "rack"</code> for a <a href="#racks">rack page</a>.</p>
+
+  <h3>Page options in <code>diagram</code></h3>
+  <table>
+    <tr><th>Field</th><th>Default</th><th>What it does</th></tr>
+    <tr><td><code>linkEntry</code></td><td><code>"center"</code></td><td>Where links meet devices. <code>"zone"</code> makes links between tiers use the top and bottom of each device, and links inside a tier use the sides</td></tr>
+    <tr><td><code>legendUsedOnly</code></td><td><code>false</code></td><td><code>true</code> leaves out legend rows for link types the page does not use</td></tr>
+    <tr><td><code>groupRows</code></td><td><code>false</code></td><td><code>true</code> also groups each horizontal row of same-tier devices</td></tr>
+  </table>
+
   <h3>Node fields</h3>
   <table>
     <tr><th>Field</th><th>Type</th><th>Description</th></tr>
@@ -680,6 +749,8 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio<
     <tr><td><code>tier</code></td><td>string</td><td>Zone: <code>wan</code> · <code>dmz</code> · <code>core</code> · <code>distribution</code> · <code>access</code> · <code>datacenter</code> · <code>management</code>. Sets the fallback rectangle tint and, for a node without <code>y</code>, its band. Bands run top to bottom in that order (override with <code>diagram.tierOrder</code>) between <code>diagram.contentStartY</code> (0.8 in) and <code>contentEndY</code> (just above the footer). See <code>samples/Tier-Auto-Layout.json</code></td></tr>
     <tr><td><code>notes</code></td><td>string / array</td><td>Note in a light-yellow callout box beside the node, for config snippets or reminders, joined to it by a dashed leader and stored in the node's <code>Notes</code> shape data. Place it with <code>notesSide</code> (<code>below</code> · <code>above</code> · <code>left</code> · <code>right</code>) and <code>notesOffset</code> <code>[dx, dy]</code>; size with <code>notesWidth</code> (1.8 in) and <code>notesFontSize</code> (6 pt)</td></tr>
     <tr><td><code>data</code></td><td>object</td><td>Arbitrary key/value map written as Visio Shape Data rows on the node (PowerShell and Python) (e.g. <code>Room</code>, <code>Rack</code>, <code>Asset Tag</code>, <code>Serial Number</code>)</td></tr>
+    <tr><td><code>ip</code></td><td>string</td><td>Management IP stored in Shape Data. Default: the second line of <code>label</code></td></tr>
+    <tr><td><code>model</code></td><td>string</td><td>Device model stored in Shape Data</td></tr>
     <tr><td><code>fontSize</code></td><td>number</td><td>Label font size in pt (default <strong>9</strong>)</td></tr>
     <tr><td><code>labelColor</code></td><td>string</td><td>Label text color — hex <code>#RRGGBB</code> or <code>black</code> / <code>auto</code>. Default: black, or <code>#FFFFFF</code> (white) for <code>inside</code> labels</td></tr>
     <tr><td><code>poeW</code></td><td>number</td><td>PoE draw in watts. Non-zero value appended to label; summed into the upstream switch's name label</td></tr>
@@ -733,7 +804,7 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio<
   ]
 }]</code></pre>
 
-  <h3>Rack elevation page (<code>"type": "rack"</code>) &amp; CSV import</h3>
+  <h3 id="racks">Rack elevation page (<code>"type": "rack"</code>) &amp; CSV import</h3>
   <pre><code>{
   "type": "rack",
   "diagram": { "title": "MDF Racks", "pageName": "Racks Front", "pageWidthIn": 17, "pageHeightIn": 11 },
@@ -747,6 +818,12 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio<
     ]
   }]
 }</code></pre>
+  <table>
+    <tr><th>Rack page field</th><th>What it does</th></tr>
+    <tr><td><code>csvKey</code></td><td>CSV column used to match rows to devices by <code>label</code>. Default: <code>Label</code>, <code>Hostname</code> or <code>Name</code></td></tr>
+    <tr><td><code>rackLabelFields</code></td><td>Asset fields to print beside each device, e.g. <code>["Asset Tag"]</code></td></tr>
+    <tr><td><code>dataTypes</code></td><td>Sets a field's type, e.g. <code>{ "Purchase Cost": "number" }</code>. Fields with <code>date</code> or <code>expir</code> in the name become dates on their own</td></tr>
+  </table>
   <p>Reuse the same racks for a rear view with <code>"face": "rear"</code> and <code>"racksFrom": "Racks Front"</code>. Full rack, F5, and CSV field reference: <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/references/spec-schema.md" target="_blank" rel="noopener"><code>references/spec-schema.md</code></a>.</p>
 </section>
 
@@ -760,20 +837,21 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio<
 
   <h3>Print setup (<code>diagram.printSetup</code>)</h3>
   <pre><code>"printSetup": {
-  "paperKind": 5,      // 5 = Tabloid (11×17"), 1 = Letter, 9 = A4
+  "paperKind": 5,
   "landscape": true,
-  "fitPagesX": 1,      // fit to 1 page wide
-  "fitPagesY": 1       // fit to 1 page tall
-  // "scalePct": 75    // use scalePct instead of fitPages for fixed scale
+  "fitPagesX": 1,
+  "fitPagesY": 1
 }</code></pre>
+  <p><code>paperKind</code> is 5 for Tabloid (11&times;17&Prime;), 1 for Letter or 9 for A4. <code>fitPagesX</code> and <code>fitPagesY</code> set how many printed pages wide and tall the drawing is. For a fixed scale, use <code>scalePct</code> (e.g. <code>75</code>) instead.</p>
 
   <h3>Show / hide panels (<code>diagram.show</code>)</h3>
   <pre><code>"show": {
-  "titleBox": true,   // diagram title — top-left
-  "infoBox":  true,   // site/branch info — top-right
-  "footer":   true,   // document footer — bottom band
-  "legend":   true    // connection legend — right side
+  "titleBox": true,
+  "infoBox":  true,
+  "footer":   true,
+  "legend":   true
 }</code></pre>
+  <p>The title is at the top left, site info at the top right, the legend on the right and the footer along the bottom. The legend is off by default on rack pages.</p>
 
   <h3>Box positions (<code>diagram.layout</code>)</h3>
   <table>
@@ -830,7 +908,17 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio<
     <tr><td><code>Telepresence.vss</code></td><td>15</td><td>TelePresence endpoints, codecs, servers</td></tr>
     <tr><td><code>3015.vss</code></td><td>11</td><td>PMS colour set — mostly duplicates the built-in</td></tr>
   </table>
-  <p>Extract downloaded ZIPs into <code>%USERPROFILE%\Documents\My Shapes\Cisco\</code>. All 440 unique master names are catalogued in <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/references/master-index.json" target="_blank" rel="noopener"><code>references/master-index.json</code></a>.</p>
+  <p>Extract downloaded ZIPs into <code>%USERPROFILE%\Documents\My Shapes\Cisco\</code>. The 440 entries (427 unique names; some appear in more than one stencil) are catalogued in <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/references/master-index.json" target="_blank" rel="noopener"><code>references/master-index.json</code></a>.</p>
+
+  <h3>Rack faceplates (not included)</h3>
+  <p>Real faceplates come from the vendors' own stencil files. Download them in a browser, unzip them under <code>My Shapes</code>, and list each file the page uses in <code>stencils[]</code>.</p>
+  <table>
+    <tr><th>Vendor</th><th>Where the samples look</th><th>Shape names</th></tr>
+    <tr><td>Cisco</td><td><code>My Shapes\Cisco\</code>, from the <a href="https://www.cisco.com/c/en/us/products/visio-stencil-listing.html" target="_blank" rel="noopener">cisco.com stencil list</a></td><td><a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/references/rack-masters.tsv" target="_blank" rel="noopener">930 front and rear names</a></td></tr>
+    <tr><td>F5</td><td><code>My Shapes\F5\F5_Hardware_Stencils_v2.2\</code> (not from cisco.com)</td><td><a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/blob/main/references/f5-rack-masters.tsv" target="_blank" rel="noopener">24 names</a></td></tr>
+    <tr><td>Others, such as Panduit</td><td>Any stencil file you list</td><td>As named in the stencil</td></tr>
+  </table>
+  <p>If a stencil is missing, the device is drawn as a labeled placeholder and the build prints a warning. The headless builder reads only <code>.vssx</code> files.</p>
 
   <h3>Included rack resource stencils (grouped &amp; locked)</h3>
   <table>
@@ -889,14 +977,14 @@ python -m cisco_visio.drawio --input out\campus.vsdx --output out\campus.drawio<
   <p>SD-WAN underlay links take a <code>tloc</code> transport colour: <code>mpls</code> purple, <code>biz-internet</code> red, <code>public-internet</code> orange, <code>lte</code> green, <code>metro-ethernet</code> blue, plus <code>private1</code>, <code>private2</code>, <code>gold</code> and <code>silver</code>. Any connector can also set <code>color</code> (hex) to override its line colour.</p>
 </section>
 
-<section>
+<section id="roadmap">
   <h2>Roadmap &amp; known issues</h2>
-  <p>Issues #1&ndash;#7 (HSRP/VRRP, SD-WAN overlay, rack elevations + F5/CSV, node notes, tier auto-layout, branch label fixes, and the Python port), COM-less OOXML building/cloning, grouped &amp; locked rack stencils, and post-render OOXML defect validation (<code>validate.py</code>) are shipped. Open ideas tracked on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a> include line cards in rack chassis slots, an opt-in <code>-Strict</code> missing-master mode, and SVG/PDF export.</p>
+  <p>Issues #1&ndash;#7 (HSRP/VRRP, SD-WAN overlay, rack elevations + F5/CSV, node notes, tier auto-layout, branch label fixes, and the Python port), COM-less OOXML building/cloning, grouped &amp; locked rack stencils, and post-render OOXML defect validation (<code>validate.py</code>) are shipped. Ideas under evaluation include line cards in rack chassis slots, editing existing <code>.vsdx</code> files, macOS and Linux support for the headless builder, an opt-in <code>-Strict</code> missing-master mode, and SVG/PDF export. Report problems on <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator/issues">GitHub Issues</a>.</p>
 </section>
 
 <footer>
   <p>cisco-visio-diagram-generator &mdash; <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator">github.com/christopherwhull/cisco-visio-diagram-generator</a></p>
-  <p style="margin-top:0.5rem; font-size:0.8rem;">COM-less Python OOXML / <code>vsdx</code> works cross-platform with <code>.vssx</code> stencils; Desktop Visio COM mode requires Windows + Visio 2016+. Not affiliated with Cisco Systems or F5.</p>
+  <p style="margin-top:0.5rem; font-size:0.8rem;">The headless Python tools need no Visio and use <code>.vssx</code> stencils; the Visio generators need Windows and desktop Visio 2016 or later. Not affiliated with Cisco Systems or F5.</p>
 </footer>
 
 </body>
