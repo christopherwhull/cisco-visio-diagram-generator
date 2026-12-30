@@ -362,7 +362,7 @@ opening Visio, pulling faceplates from more than one vendor's stencils in a sing
 The rear view shows the real C9300-48P rear faceplates and labeled blocks for everything
 else. The layout is one example, not a rule: the generators draw whatever positions the spec gives.
 
-The finished drawing is [`docs/IDF-Feed-Rack.vsdx`](docs/IDF-Feed-Rack.vsdx). The Panduit stencil is not included in this
+The finished drawing is [`docs/IDF-Feed-Rack.vsdx`](docs/IDF-Feed-Rack.vsdx), also available for draw.io as [`docs/IDF-Feed-Rack.drawio`](docs/IDF-Feed-Rack.drawio). The Panduit stencil is not included in this
 repo. To rebuild, the sample looks for
 `%USERPROFILE%\Documents\My Shapes\Panduit\Panduit-Rack-Parts.vssx` with the masters `DP48688TGY Front`, `NMF1 Front` and
 `FCE1U Front`; without it, those items are drawn as labeled placeholders.

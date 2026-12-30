@@ -5,6 +5,7 @@ draw.io Desktop does the .vsdx conversion; this module fixes what its importer g
   - connectors go back behind the devices, in the .vsdx stacking order (draw.io puts attached links on top)
   - each device's name label and note box become children of its icon, so they move together. The .vsdx
     device groups are flattened first: in draw.io a click then selects the icon, which holds the data
+  - rack-unit lines go back behind the equipment, for the same reason
   - runs of spaces in text are kept, so space-padded table columns stay aligned
 
 Usage (from scripts\\):
@@ -25,6 +26,7 @@ from xml.etree import ElementTree as ET
 from .build_ooxml import RNS, V, VNS, R, _xml_bytes, build_ooxml_diagram
 
 LINK_NAME = re.compile(r"^(connector_\d+|note_.+_leader)$")   # the generators' names for links and note leaders
+RACK_LINE = re.compile(r"^rack_.+_u\d+$")   # rack-unit lines
 PIN_REF = re.compile(r"^\s*(?:PNTX\(LOCTOPAR\(PNT\()?Sheet\.(\d+)!(?:Loc)?PinX\b")
 DEVICE_GROUPS = ("group_row_", "group_device_")   # outer first
 
@@ -104,7 +106,8 @@ def _attach_formula_ends(page_root) -> int:
 
 
 def _prepare_vsdx(src: str, dst: str) -> list:
-    """Copy src to dst with every followed end attached. Returns [(page name, [(shape ID, name)], link count)]."""
+    """Copy src to dst with every followed end attached. Returns [(page name, [(shape ID, name)], link count,
+    [(shape ID, name)] including shapes inside groups)]."""
     ET.register_namespace("", VNS)
     ET.register_namespace("r", RNS)
     pages = []
@@ -118,7 +121,8 @@ def _prepare_vsdx(src: str, dst: str) -> list:
                 changed[part] = _xml_bytes(root)
             shapes = [(s.get("ID"), s.get("NameU") or s.get("Name") or "")
                       for s in root.iterfind(f"{V('Shapes')}/{V('Shape')}")]
-            pages.append((name, shapes, sum(bool(LINK_NAME.match(n)) for _, n in shapes)))
+            every = [(s.get("ID"), s.get("NameU") or s.get("Name") or "") for s in root.iter(V("Shape"))]
+            pages.append((name, shapes, sum(bool(LINK_NAME.match(n)) for _, n in shapes), every))
         for item in zin.infolist():
             zout.writestr(item.filename, changed.get(item.filename) or zin.read(item.filename))
     return pages
@@ -144,9 +148,25 @@ def _keep_spaces(root) -> None:
                     for part in re.split(r"(<[^>]*>)", text)))
 
 
-def _fix_page(root, shapes: list) -> dict:
+def _lower_rack_lines(root, every: list) -> None:
+    """Put each rack-unit line back below the equipment drawn after it in the .vsdx."""
+    rank = {sid: i for i, (sid, _) in enumerate(every)}
+    name_of = dict(every)
+    kids = [k for k in root if _cell_of(k) is not None]
+    lines = [k for k in kids if _cell_of(k).get("edge") == "1" and RACK_LINE.match(name_of.get(_vsdx_id(k), ""))]
+    for ln in lines:
+        root.remove(ln)
+    for ln in lines:
+        parent, at = _cell_of(ln).get("parent"), rank[_vsdx_id(ln)]
+        above = next((i for i, k in enumerate(root) if _cell_of(k) is not None and _cell_of(k).get("parent") == parent
+                      and rank.get(_vsdx_id(k), -1) > at), len(root))
+        root.insert(above, ln)
+
+
+def _fix_page(root, shapes: list, every: list) -> dict:
     """Reorder connectors, nest labels and keep padded text columns in one draw.io page's <root>."""
     _keep_spaces(root)
+    _lower_rack_lines(root, every)
     rank = {sid: i for i, (sid, _) in enumerate(shapes)}
     name_of = dict(shapes)
     kids = [k for k in root if _cell_of(k) is not None]
@@ -214,12 +234,12 @@ def export_drawio(vsdx_path: str, output_path: str, *, drawio_exe: str = None, t
         tree = ET.parse(raw)
 
     diagrams = tree.getroot().findall("diagram")
-    if [d.get("name") for d in diagrams] != [name for name, _, _ in pages]:
+    if [d.get("name") for d in diagrams] != [name for name, *_ in pages]:
         raise RuntimeError(f"draw.io returned pages {[d.get('name') for d in diagrams]}, "
-                           f"expected {[name for name, _, _ in pages]}")
+                           f"expected {[name for name, *_ in pages]}")
     stats = []
-    for d, (name, shapes, expected) in zip(diagrams, pages):
-        s = _fix_page(d.find(".//root"), shapes)
+    for d, (name, shapes, expected, every) in zip(diagrams, pages):
+        s = _fix_page(d.find(".//root"), shapes, every)
         stats.append({"page": name, "expected_links": expected, **s})
     tree.write(out, encoding="utf-8")
     return {"output": out, "pages": stats}
